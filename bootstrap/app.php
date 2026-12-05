@@ -20,6 +20,7 @@ use App\Http\Middleware\EnsureThatTutorIsActiveMiddleware;
 use App\Http\Middleware\EnsureThatUserAccountNotBlockedMiddleware;
 use App\Http\Middleware\InitializeTenancyByDomainForLivewire;
 use App\Http\Middleware\LogoutUserWhenInactivityIsTakeLongTimeMiddleware;
+use App\Http\Middleware\OnlyForDirecteurOrTeachersMiddleware;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\RedirectIfHasntCurrentActiveSchoolYearMiddleware;
 use App\Http\Middleware\SecureTenantMaintenancePageToAccessOnlyWhenSiteIsInMaintenance;
@@ -88,6 +89,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'has.valid.access' => CheckIfTeacherHasValidAccessForActiveSchoolYear::class,
             'parent.is.active' => EnsureThatTutorIsActiveMiddleware::class,
             'logout.when.inactivity.too.long' => LogoutUserWhenInactivityIsTakeLongTimeMiddleware::class,
+            'roles.director.and.teachers' => OnlyForDirecteurOrTeachersMiddleware::class,
         ]);
 
     })

@@ -232,136 +232,140 @@
             </div>
         </section>
 
-        {{-- ════════════════ SECTION 3 — MES DEMANDES ════════════════ --}}
-        <section class="border border-white/5 rounded-3xl bg-[#10172A] p-4 sm:p-6 shadow-xl relative overflow-hidden">
-            <div
-                class="absolute bottom-0 right-20 w-80 h-80 bg-purple-500/5 rounded-full blur-[100px] pointer-events-none">
-            </div>
+        @if (count($this->demandes))
+            {{-- ════════════════ SECTION 3 — MES DEMANDES ════════════════ --}}
+            <section
+                class="border border-white/5 rounded-3xl bg-[#10172A] p-4 sm:p-6 shadow-xl relative overflow-hidden">
+                <div
+                    class="absolute bottom-0 right-20 w-80 h-80 bg-purple-500/5 rounded-full blur-[100px] pointer-events-none">
+                </div>
 
-            <div class="relative z-10 mb-6 border-b border-white/[0.05] pb-4">
-                <h2 class="text-lg font-bold text-white tracking-wide">Suivi des demandes</h2>
-                <p class="text-xs text-slate-400 mt-1">Gérez vos demandes d'abonnement et déclarez vos paiements</p>
-            </div>
+                <div class="relative z-10 mb-6 border-b border-white/[0.05] pb-4">
+                    <h2 class="text-lg font-bold text-white tracking-wide">Suivi des demandes</h2>
+                    <p class="text-xs text-slate-400 mt-1">Gérez vos demandes d'abonnement et déclarez vos paiements</p>
+                </div>
 
-            <div class="space-y-4 relative z-10">
-                @forelse ($this->demandes as $demande)
-                    <article wire:key="demande-{{ $demande->id }}"
-                        class="rounded-2xl bg-[#1E293B]/50 border border-white/5 hover:border-white/20 transition-all duration-300">
-                        <div class="flex flex-col sm:flex-row sm:items-center gap-5 p-4 sm:p-5">
+                <div class="space-y-4 relative z-10">
+                    @forelse ($this->demandes as $demande)
+                        <article wire:key="demande-{{ $demande->id }}"
+                            class="rounded-2xl bg-[#1E293B]/50 border border-white/5 hover:border-white/20 transition-all duration-300">
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-5 p-4 sm:p-5">
 
-                            <div class="flex items-center gap-4 min-w-0 flex-1">
-                                <div
-                                    class="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center shrink-0">
-                                    <x-lucide-inbox class="w-5 h-5 text-purple-400" />
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-3 flex-wrap mb-1">
-                                        <p class="text-sm font-bold text-white">{{ $demande->plan?->name }}</p>
-
-                                        @if ($this->activeSubscription && $this->activeSubscription->id === $demande->subscription?->id)
-                                            <span
-                                                class="text-[10px] font-bold uppercase tracking-wider rounded-md px-2 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1 shadow-[0_0_8px_rgba(16,185,129,0.15)]">
-                                                <x-lucide-check-circle class="w-3 h-3" />
-                                                En cours
-                                            </span>
-                                        @elseif ($demande->isApproved() && $demande->subscription && $demande->subscription->isExpired())
-                                            <span
-                                                class="text-[10px] font-bold uppercase tracking-wider rounded-md px-2 py-1 bg-red-500/10 text-red-400 border border-red-500/20 flex items-center gap-1">
-                                                <x-lucide-x-circle class="w-3 h-3" />
-                                                Expiré
-                                            </span>
-                                        @endif
-                                    </div>
+                                <div class="flex items-center gap-4 min-w-0 flex-1">
                                     <div
-                                        class="text-xs text-slate-400 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
-                                        <span>Créée le {{ __formatDateTime($demande->created_at) }}</span>
-                                        <div class="flex items-center gap-3">
-                                            <span
-                                                class="bg-black/30 px-2 py-0.5 rounded font-mono border border-white/5">
-                                                Demande <span class="text-amber-400">#{{ $demande->key }}</span>
-                                            </span>
-                                            @if ($demande->subscription)
+                                        class="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center shrink-0">
+                                        <x-lucide-inbox class="w-5 h-5 text-purple-400" />
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-3 flex-wrap mb-1">
+                                            <p class="text-sm font-bold text-white">{{ $demande->plan?->name }}</p>
+
+                                            @if ($this->activeSubscription && $this->activeSubscription->id === $demande->subscription?->id)
                                                 <span
-                                                    class="bg-black/30 px-2 py-0.5 rounded font-mono border border-white/5">
-                                                    Abon. <span
-                                                        class="text-sky-400">#{{ $demande->subscription->key }}</span>
+                                                    class="text-[10px] font-bold uppercase tracking-wider rounded-md px-2 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1 shadow-[0_0_8px_rgba(16,185,129,0.15)]">
+                                                    <x-lucide-check-circle class="w-3 h-3" />
+                                                    En cours
+                                                </span>
+                                            @elseif ($demande->isApproved() && $demande->subscription && $demande->subscription->isExpired())
+                                                <span
+                                                    class="text-[10px] font-bold uppercase tracking-wider rounded-md px-2 py-1 bg-red-500/10 text-red-400 border border-red-500/20 flex items-center gap-1">
+                                                    <x-lucide-x-circle class="w-3 h-3" />
+                                                    Expiré
                                                 </span>
                                             @endif
                                         </div>
+                                        <div
+                                            class="text-xs text-slate-400 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+                                            <span>Créée le {{ __formatDateTime($demande->created_at) }}</span>
+                                            <div class="flex items-center gap-3">
+                                                <span
+                                                    class="bg-black/30 px-2 py-0.5 rounded font-mono border border-white/5">
+                                                    Demande <span class="text-amber-400">#{{ $demande->key }}</span>
+                                                </span>
+                                                @if ($demande->subscription)
+                                                    <span
+                                                        class="bg-black/30 px-2 py-0.5 rounded font-mono border border-white/5">
+                                                        Abon. <span
+                                                            class="text-sky-400">#{{ $demande->subscription->key }}</span>
+                                                    </span>
+                                                @endif
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div class="flex flex-col items-start sm:items-end gap-2 shrink-0 min-w-[160px]">
-                                <span @class([
-                                    'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold border',
-                                    'bg-amber-500/10 text-amber-400 border-amber-500/30' =>
-                                        $demande->statusColor() === 'amber',
-                                    'bg-sky-500/10 text-sky-400 border-sky-500/30' =>
-                                        $demande->statusColor() === 'sky',
-                                    'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' =>
-                                        $demande->statusColor() === 'emerald',
-                                    'bg-rose-500/10 text-rose-400 border-rose-500/30' =>
-                                        $demande->statusColor() === 'rose',
-                                ])>
-                                    <span
-                                        class="w-1.5 h-1.5 rounded-full {{ $demande->statusColor() === 'amber' ? 'bg-amber-400 shadow-[0_0_5px_rgba(251,191,36,0.8)]' : '' }} {{ $demande->statusColor() === 'sky' ? 'bg-sky-400' : '' }} {{ $demande->statusColor() === 'emerald' ? 'bg-emerald-400' : '' }} {{ $demande->statusColor() === 'rose' ? 'bg-rose-400' : '' }}"></span>
-                                    {{ $demande->statusLabel() }}
-                                </span>
-
-                                @if ($demande->transaction_id)
-                                    <span
-                                        class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-black/40 border border-white/5 text-[11px] font-mono text-slate-300">
-                                        <x-lucide-hash class="w-3 h-3 text-slate-500 shrink-0" />
-                                        <span class="truncate max-w-[120px]">{{ $demande->transaction_id }}</span>
+                                <div class="flex flex-col items-start sm:items-end gap-2 shrink-0 min-w-[160px]">
+                                    <span @class([
+                                        'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold border',
+                                        'bg-amber-500/10 text-amber-400 border-amber-500/30' =>
+                                            $demande->statusColor() === 'amber',
+                                        'bg-sky-500/10 text-sky-400 border-sky-500/30' =>
+                                            $demande->statusColor() === 'sky',
+                                        'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' =>
+                                            $demande->statusColor() === 'emerald',
+                                        'bg-rose-500/10 text-rose-400 border-rose-500/30' =>
+                                            $demande->statusColor() === 'rose',
+                                    ])>
+                                        <span
+                                            class="w-1.5 h-1.5 rounded-full {{ $demande->statusColor() === 'amber' ? 'bg-amber-400 shadow-[0_0_5px_rgba(251,191,36,0.8)]' : '' }} {{ $demande->statusColor() === 'sky' ? 'bg-sky-400' : '' }} {{ $demande->statusColor() === 'emerald' ? 'bg-emerald-400' : '' }} {{ $demande->statusColor() === 'rose' ? 'bg-rose-400' : '' }}"></span>
+                                        {{ $demande->statusLabel() }}
                                     </span>
-                                @endif
 
-                                @if ($demande->payment_reminder_sent_at)
-                                    <p class="text-[10px] text-amber-400 flex items-center gap-1 animate-pulse">
-                                        <x-lucide-bell-ring class="w-3 h-3" />
-                                        Paiement en attente
-                                    </p>
-                                @endif
-                                @if ($demande->isRejected() && $demande->reject_reason)
-                                    <p class="text-[10px] text-rose-400 max-w-[180px] line-clamp-2 text-right">
-                                        Motif : {{ $demande->reject_reason }}
-                                    </p>
-                                @endif
-                            </div>
+                                    @if ($demande->transaction_id)
+                                        <span
+                                            class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-black/40 border border-white/5 text-[11px] font-mono text-slate-300">
+                                            <x-lucide-hash class="w-3 h-3 text-slate-500 shrink-0" />
+                                            <span class="truncate max-w-[120px]">{{ $demande->transaction_id }}</span>
+                                        </span>
+                                    @endif
 
-                            <div
-                                class="shrink-0 sm:pl-4 sm:border-l sm:border-white/10 flex flex-row sm:flex-col justify-end gap-2">
-                                @if (!$demande->isApproved())
-                                    <button wire:click="confirmDelete({{ $demande->id }})"
-                                        wire:loading.attr="disabled" type="button"
-                                        class="h-8 px-3 rounded-lg bg-white/5 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 text-slate-400 hover:text-rose-400 text-xs font-medium transition-all flex items-center gap-1.5">
-                                        <x-lucide-trash-2 class="w-3.5 h-3.5" />
-                                        <span class="hidden sm:inline">Annuler</span>
-                                    </button>
-                                @endif
-                                @if ($demande->canClaimPayment())
-                                    <button wire:click="openClaimModal({{ $demande->id }})" type="button"
-                                        class="h-8 px-4 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-300 text-xs font-bold transition-all flex items-center gap-1.5 shadow-[0_0_10px_rgba(99,102,241,0.15)] hover:shadow-[0_0_15px_rgba(99,102,241,0.3)]">
-                                        <x-lucide-badge-dollar-sign class="w-4 h-4" />
-                                        J’ai payé
-                                    </button>
-                                @endif
+                                    @if ($demande->payment_reminder_sent_at)
+                                        <p class="text-[10px] text-amber-400 flex items-center gap-1 animate-pulse">
+                                            <x-lucide-bell-ring class="w-3 h-3" />
+                                            Paiement en attente
+                                        </p>
+                                    @endif
+                                    @if ($demande->isRejected() && $demande->reject_reason)
+                                        <p class="text-[10px] text-rose-400 max-w-[180px] line-clamp-2 text-right">
+                                            Motif : {{ $demande->reject_reason }}
+                                        </p>
+                                    @endif
+                                </div>
+
+                                <div
+                                    class="shrink-0 sm:pl-4 sm:border-l sm:border-white/10 flex flex-row sm:flex-col justify-end gap-2">
+                                    @if (!$demande->isApproved())
+                                        <button wire:click="confirmDelete({{ $demande->id }})"
+                                            wire:loading.attr="disabled" type="button"
+                                            class="h-8 px-3 rounded-lg bg-white/5 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 text-slate-400 hover:text-rose-400 text-xs font-medium transition-all flex items-center gap-1.5">
+                                            <x-lucide-trash-2 class="w-3.5 h-3.5" />
+                                            <span class="hidden sm:inline">Annuler</span>
+                                        </button>
+                                    @endif
+                                    @if ($demande->canClaimPayment())
+                                        <button wire:click="openClaimModal({{ $demande->id }})" type="button"
+                                            class="h-8 px-4 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-300 text-xs font-bold transition-all flex items-center gap-1.5 shadow-[0_0_10px_rgba(99,102,241,0.15)] hover:shadow-[0_0_15px_rgba(99,102,241,0.3)]">
+                                            <x-lucide-badge-dollar-sign class="w-4 h-4" />
+                                            J’ai payé
+                                        </button>
+                                    @endif
+                                </div>
                             </div>
-                        </div>
-                    </article>
-                @empty
-                    <div class="rounded-2xl border border-dashed border-white/10 py-16 text-center bg-[#1E293B]/20">
+                        </article>
+                    @empty
                         <div
-                            class="w-14 h-14 mx-auto rounded-2xl bg-white/5 border border-white/5 flex items-center justify-center mb-4">
-                            <x-lucide-folder-open class="w-6 h-6 text-slate-600" />
+                            class="rounded-2xl border border-dashed border-white/10 py-16 text-center bg-[#1E293B]/20">
+                            <div
+                                class="w-14 h-14 mx-auto rounded-2xl bg-white/5 border border-white/5 flex items-center justify-center mb-4">
+                                <x-lucide-folder-open class="w-6 h-6 text-slate-600" />
+                            </div>
+                            <p class="text-sm font-medium text-slate-300">Aucune demande en cours</p>
+                            <p class="mt-1 text-xs text-slate-500">Consultez les plans ci-dessous pour démarrer.</p>
                         </div>
-                        <p class="text-sm font-medium text-slate-300">Aucune demande en cours</p>
-                        <p class="mt-1 text-xs text-slate-500">Consultez les plans ci-dessous pour démarrer.</p>
-                    </div>
-                @endforelse
-            </div>
-        </section>
+                    @endforelse
+                </div>
+            </section>
+        @endif
 
         {{-- ════════════════ SECTION 4 — PLANS DISPONIBLES ════════════════ --}}
         <section class="border border-white/5 rounded-3xl bg-[#0D1527] p-4 sm:p-6 shadow-2xl relative">
@@ -417,6 +421,15 @@
                                 </p>
                             @endif
                         </div>
+                        @if (!$selected)
+                            <div class="my-2 flex items-center justify-center w-full">
+                                <div
+                                    class="rounded-lg bg-indigo-700/45 hover:bg-indigo-800 px-3 py-2 flex items-center justify-between w-full text-indigo-400">
+                                    <span>Choisir ce plan</span>
+                                    <x-lucide-check-circle-2 class="w-6 h-6 text-indigo-400" />
+                                </div>
+                            </div>
+                        @endif
                     </div>
                 @endforeach
             </div>

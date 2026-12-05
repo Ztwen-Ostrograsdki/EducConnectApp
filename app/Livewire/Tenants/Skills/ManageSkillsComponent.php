@@ -84,13 +84,15 @@ class ManageSkillsComponent extends Component
     #[Computed]
     public function filiars()
     {
-        return Filiar::query()->orderBy('name')->get(['id', 'name']);
+        return Filiar::query()->module()->orderBy('name')->get(['id', 'name', 'is_new_system']);
     }
 
     #[Computed]
     public function serials()
     {
-        return Serial::query()->orderBy('name')->get(['id', 'name']);
+        return [];
+        
+        // return Serial::query()->orderBy('name')->get(['id', 'name']);
     }
 
     #[Computed]

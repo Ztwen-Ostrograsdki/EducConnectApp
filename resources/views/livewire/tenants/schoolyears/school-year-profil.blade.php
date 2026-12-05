@@ -310,25 +310,41 @@
 
                 @foreach ($school_year_model->periods as $position => $period)
                     @php
-                        $start = \Carbon\Carbon::parse($period['start']);
-                        $end = \Carbon\Carbon::parse($period['end']);
+                        $start = \Carbon\Carbon::parse($period['start'])->startOfDay();
+                        $end = \Carbon\Carbon::parse($period['end'])->startOfDay();
                         $today = now()->startOfDay();
 
                         $totalDays = $start->diffInDays($end) + 1;
                         $weeks = intdiv($totalDays, 7);
                         $remDays = $totalDays % 7;
 
-                        $status = $today->lt($start) ? 'a_venir' : ($today->gt($end) ? 'passe' : 'en_cours');
+                        // Statut purement basé sur la date actuelle
+                        if ($today->lt($start)) {
+                            $status = 'a_venir';
+                        } elseif ($today->gt($end)) {
+                            $status = 'passe';
+                        } else {
+                            $status = 'en_cours';
+                        }
 
-                        $elapsed = max(0, min($totalDays, $start->diffInDays($today) + 1));
-                        $progress = $totalDays > 0 ? min(100, round(($elapsed / $totalDays) * 100)) : 0;
+                        // Progression
+                        if ($status === 'a_venir') {
+                            $progress = 0;
+                            $dayCount = null;
+                        } elseif ($status === 'passe') {
+                            $progress = 100;
+                            $dayCount = null;
+                        } else {
+                            $elapsed = $start->diffInDays($today) + 1;
+                            $progress = $totalDays > 0 ? min(100, round(($elapsed / $totalDays) * 100)) : 0;
+                            $dayCount = $elapsed;
+                        }
 
-                        $dayCount = $today->between($start, $end) ? $start->diffInDays($today) + 1 : null;
-
+                        // Période active (celle définie dans le modèle)
                         $isActivePeriod =
                             str()->lower(
-                                $this->school_year_model->periodLabel() . ' ' . $school_year_model->active_period,
-                            ) == str()->lower($position);
+                                $school_year_model->periodLabel() . ' ' . $school_year_model->active_period,
+                            ) === str()->lower($position);
                     @endphp
 
                     <div class="relative flex gap-4 sm:gap-6 pb-6 last:pb-0"
@@ -338,13 +354,13 @@
                         <div class="relative z-10 shrink-0 mt-5 hidden sm:flex">
                             <div
                                 class="w-[31px] h-[31px] rounded-full flex items-center justify-center border-2
-                                        {{ $isActivePeriod
-                                            ? 'border-emerald-400 bg-emerald-500/20'
-                                            : ($status === 'en_cours'
-                                                ? 'border-indigo-400 bg-indigo-500/20'
-                                                : ($status === 'passe'
-                                                    ? 'border-slate-600 bg-slate-800'
-                                                    : 'border-sky-500/40 bg-sky-500/10')) }}">
+                        {{ $isActivePeriod
+                            ? 'border-emerald-400 bg-emerald-500/20'
+                            : ($status === 'en_cours'
+                                ? 'border-indigo-400 bg-indigo-500/20'
+                                : ($status === 'passe'
+                                    ? 'border-slate-600 bg-slate-800'
+                                    : 'border-sky-500/40 bg-sky-500/10')) }}">
                                 @if ($isActivePeriod || $status === 'en_cours')
                                     <span
                                         class="w-2 h-2 rounded-full {{ $isActivePeriod ? 'bg-emerald-400 animate-pulse' : 'bg-indigo-400' }}"></span>
@@ -359,24 +375,25 @@
                         {{-- Card --}}
                         <div
                             class="flex-1 min-w-0 rounded-2xl border overflow-hidden transition-all duration-300
-                                    {{ $isActivePeriod
-                                        ? 'border-emerald-500/30 bg-emerald-500/[0.04]'
-                                        : ($status === 'passe'
-                                            ? 'border-white/[0.04] bg-white/[0.015] opacity-70 hover:opacity-100'
-                                            : 'border-white/[0.06] bg-white/[0.02] hover:border-white/10') }}">
+                    {{ $isActivePeriod
+                        ? 'border-emerald-500/30 bg-emerald-500/[0.04]'
+                        : ($status === 'passe'
+                            ? 'border-white/[0.04] bg-white/[0.015] opacity-70 hover:opacity-100'
+                            : 'border-white/[0.06] bg-white/[0.02] hover:border-white/10') }}">
 
                             <div class="p-5">
                                 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                                     <div class="flex items-center gap-2.5">
                                         <h3
                                             class="text-sm font-semibold uppercase tracking-wide
-                                                   {{ $isActivePeriod ? 'text-emerald-300' : ($status === 'passe' ? 'text-slate-500' : 'text-white') }}">
+                                    {{ $isActivePeriod ? 'text-emerald-300' : ($status === 'passe' ? 'text-slate-500' : 'text-white') }}">
                                             {{ $position }}
                                         </h3>
+
                                         @if ($isActivePeriod)
                                             <span
                                                 class="px-2 py-0.5 rounded-md text-[10px] font-medium
-                                                         bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+                                               bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
                                                 Actif
                                             </span>
                                         @endif
@@ -385,7 +402,7 @@
                                     @if ($status === 'en_cours')
                                         <span
                                             class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-medium
-                                                     bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                                             bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
                                             <span class="relative flex h-1.5 w-1.5">
                                                 <span
                                                     class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
@@ -397,13 +414,13 @@
                                     @elseif ($status === 'passe')
                                         <span
                                             class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium
-                                                     bg-slate-800 text-slate-500 border border-white/5">
+                                             bg-slate-800 text-slate-500 border border-white/5">
                                             Terminé
                                         </span>
                                     @else
                                         <span
                                             class="px-2 py-0.5 rounded-md text-[10px] font-medium
-                                                     bg-sky-500/10 text-sky-400 border border-sky-500/20">
+                                             bg-sky-500/10 text-sky-400 border border-sky-500/20">
                                             À venir
                                         </span>
                                     @endif
@@ -438,19 +455,26 @@
                                 <div>
                                     <div class="relative h-1.5 rounded-full bg-[#070a12] overflow-hidden">
                                         <div class="absolute inset-y-0 left-0 rounded-full transition-all duration-700
-                                                    {{ $status === 'passe' ? 'bg-slate-600' : ($status === 'en_cours' ? 'bg-gradient-to-r from-violet-500 to-indigo-400' : 'bg-sky-500/30') }}"
+                                    {{ $status === 'passe'
+                                        ? 'bg-slate-600'
+                                        : ($status === 'en_cours'
+                                            ? 'bg-gradient-to-r from-violet-500 to-indigo-400'
+                                            : 'bg-sky-500/30') }}"
                                             style="width: {{ $progress }}%"></div>
+
                                         @if ($status === 'en_cours')
                                             <div class="absolute top-1/2 -translate-y-1/2 h-3 w-3 rounded-full bg-indigo-400 ring-4 ring-indigo-400/20"
                                                 style="left: calc({{ $progress }}% - 6px)"></div>
                                         @endif
                                     </div>
+
                                     <div
                                         class="flex items-center justify-between mt-1.5 text-[10px] text-slate-600 font-mono">
                                         <span>{{ $start->locale('fr')->translatedFormat('d M') }}</span>
                                         @if ($status === 'en_cours' && $dayCount)
-                                            <span class="text-indigo-400 font-medium">Jour {{ $dayCount }} /
-                                                {{ $totalDays }}</span>
+                                            <span class="text-indigo-400 font-medium">
+                                                Jour {{ $dayCount }} / {{ $totalDays }}
+                                            </span>
                                         @endif
                                         <span>{{ $end->locale('fr')->translatedFormat('d M') }}</span>
                                     </div>
@@ -461,6 +485,6 @@
                 @endforeach
             </div>
         </section>
-
     </div>
 </div>
+

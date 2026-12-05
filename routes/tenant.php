@@ -434,7 +434,7 @@ Route::middleware([
 
         Route::get('/profil/mise-a-jour-donnees', UpdateUserProfilePage::class)->name('tenant.update.user.data');
         
-        Route::get('/envoie-des-epreuves', SendEpreuvesComponent::class)->name('tenant.send.epreuves');
+        Route::get('/envoie-des-epreuves', SendEpreuvesComponent::class)->name('tenant.send.epreuves')->middleware('roles.director.and.teachers');
 
         //TESTIMONIALS
         Route::get('/opinions/ajout', CreateTestimonialComponent::class)->name('tenant.testimonials.create')->middleware(['tenant.has.active.subscription']);
@@ -443,11 +443,11 @@ Route::middleware([
 
             Route::get('/mon-profil', MyProfilPage::class)->name('tenant.my.profil');
 
-            Route::get('/documents/telechargeable', UserDownloadableDocumentsPage::class)->name('tenant.documents.page');
+            Route::get('/documents/telechargeable', UserDownloadableDocumentsPage::class)->name('tenant.documents.page')->middleware('roles.director.and.teachers');
 
             Route::get('/mon-profil/editer-photo-profil', UpdateProfilePhoto::class)->name('tenant.update.profil.photo');
 
-            Route::get('/mon-espace-mes-epreuves', MyEpreuvesComponent::class)->name('tenant.my.epreuves');
+            Route::get('/mon-espace-mes-epreuves', MyEpreuvesComponent::class)->name('tenant.my.epreuves')->middleware('roles.director.and.teachers');
             
             // ESPACE ENSEIGNANT
             Route::middleware([

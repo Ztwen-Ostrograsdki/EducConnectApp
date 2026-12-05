@@ -106,9 +106,11 @@
                         };
                     @endphp
 
-                    <div wire:key="notif-{{ $notif['id'] }}"
-                        class="group relative flex gap-4 px-4 sm:px-5 py-4 border-b border-white/[0.04] last:border-0
-                                hover:bg-white/[0.02] transition-colors duration-150
+                    <div @if ($isUnread) wire:click="markAsRead('{{ $notif['id'] }}')" @endif
+                        wire:loading.attr="disabled" wire:target="markAsRead('{{ $notif['id'] }}')"
+                        @if ($isUnread) title="Marquer comme lu" @endif
+                        wire:key="notif-{{ $notif['id'] }}"
+                        class="group relative flex gap-4 px-4 sm:px-5 py-4 border-b border-white/[0.04] last:border-0 @if ($isUnread) cursor-pointer @endif hover:bg-white/[0.02] transition-colors duration-150
                                 {{ $isUnread ? '' : 'opacity-55' }}">
 
                         {{-- Icône type --}}

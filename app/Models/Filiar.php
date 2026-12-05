@@ -281,6 +281,14 @@ class Filiar extends Model
         return $query->where('is_active', true);
     }
 
+    /**
+     * Scope to get only modules filiars.
+     */
+    public function scopeModule(Builder $query): Builder
+    {
+        return $query->where('is_new_system', true);
+    }
+
 
 
     // ─── Helpers ──────────────────────────────────────────────────────

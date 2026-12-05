@@ -135,27 +135,29 @@
                             </div>
                             <span class="s-label">Mon profil</span>
                         </a>
-                        <a wire:navigate data-sidebar-item href="{{ route('tenant.documents.page') }}"
-                            class="s-link {{ request()->routeIs('tenant.documents.page') ? 'active' : '' }}">
-                            <div class="s-icon">
-                                <x-lucide-folder class="h-3 w-3" />
-                            </div>
-                            <span class="s-label">Banque des documents</span>
-                        </a>
-                        <a wire:navigate data-sidebar-item href="{{ route('tenant.send.epreuves') }}"
-                            class="s-link {{ request()->routeIs('tenant.send.epreuves') ? 'active' : '' }}">
-                            <div class="s-icon">
-                                <x-lucide-upload class="h-3 w-3" />
-                            </div>
-                            <span class="s-label">Envoyer épreuves</span>
-                        </a>
-                        <a wire:navigate data-sidebar-item href="{{ route('tenant.my.epreuves') }}"
-                            class="s-link {{ request()->routeIs('tenant.my.epreuves') ? 'active' : '' }}">
-                            <div class="s-icon">
-                                <x-lucide-files class="h-3 w-3" />
-                            </div>
-                            <span class="s-label">Mes épreuves</span>
-                        </a>
+                        @if (auth('tenant')->user()->hasRole(['directeur', 'enseignant']))
+                            <a wire:navigate data-sidebar-item href="{{ route('tenant.documents.page') }}"
+                                class="s-link {{ request()->routeIs('tenant.documents.page') ? 'active' : '' }}">
+                                <div class="s-icon">
+                                    <x-lucide-folder class="h-3 w-3" />
+                                </div>
+                                <span class="s-label">Banque des documents</span>
+                            </a>
+                            <a wire:navigate data-sidebar-item href="{{ route('tenant.send.epreuves') }}"
+                                class="s-link {{ request()->routeIs('tenant.send.epreuves') ? 'active' : '' }}">
+                                <div class="s-icon">
+                                    <x-lucide-upload class="h-3 w-3" />
+                                </div>
+                                <span class="s-label">Envoyer épreuves</span>
+                            </a>
+                            <a wire:navigate data-sidebar-item href="{{ route('tenant.my.epreuves') }}"
+                                class="s-link {{ request()->routeIs('tenant.my.epreuves') ? 'active' : '' }}">
+                                <div class="s-icon">
+                                    <x-lucide-files class="h-3 w-3" />
+                                </div>
+                                <span class="s-label">Mes épreuves</span>
+                            </a>
+                        @endif
                         <a wire:navigate data-sidebar-item href="{{ route('tenant.testimonials.create') }}"
                             class="s-link {{ request()->routeIs('tenant.testimonials.create') ? 'active' : '' }}">
                             <div class="s-icon">

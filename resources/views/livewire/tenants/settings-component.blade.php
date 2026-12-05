@@ -534,7 +534,47 @@
                             </div>
                         </div>
 
-                        <form wire:submit="saveNotifications" class="p-5 sm:p-6 space-y-3">
+                        <div class="min-h-[60vh] flex items-center justify-center px-4">
+                            <div class="max-w-md w-full text-center space-y-5">
+
+                                {{-- Icône --}}
+                                <div
+                                    class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/25 mx-auto">
+                                    <x-lucide-settings class="w-8 h-8 text-amber-400" />
+                                </div>
+
+                                {{-- Badge --}}
+                                <div>
+                                    <span
+                                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-400 border border-amber-500/25">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                                        Temporairement indisponible
+                                    </span>
+                                </div>
+
+                                {{-- Texte --}}
+                                <div class="space-y-2">
+                                    <h2 class="text-xl font-bold text-white tracking-tight">
+                                        Paramétrages des notifications
+                                    </h2>
+                                    <p class="text-sm text-slate-500 leading-relaxed">
+                                        Cette section est en cours de mise en place et sera bientôt accessible.
+                                    </p>
+                                </div>
+
+                                {{-- Info --}}
+                                <div
+                                    class="rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3  flex items-start gap-2.5 text-left">
+                                    <x-lucide-info class="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+                                    <p class="text-xs text-slate-400 leading-relaxed">
+                                        En attendant, vous pouvez configurer les autres options
+                                    </p>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <form wire:submit="saveNotifications" class="p-5 sm:p-6 space-y-3 hidden">
                             @foreach ([['notify_parents_marks', 'Notes aux parents', 'Envoyer une alerte quand de nouvelles notes sont publiées', 'megaphone'], ['notify_teachers_absences', 'Absences aux enseignants', 'Notifier les profs des absences de leurs classes', 'user-x'], ['notify_director_payments', 'Paiements au directeur', 'Alerter en cas de retards de paiement', 'credit-card'], ['email_digest', 'Résumé hebdomadaire', 'Email récapitulatif chaque semaine', 'mail']] as [$model, $title, $desc, $icon])
                                 <label
                                     class="flex items-center justify-between gap-4 rounded-xl bg-[#070b14] border border-white/[0.05] px-4 py-3.5 cursor-pointer">

@@ -108,7 +108,8 @@
                     <form wire:submit="saveSkill" class="space-y-5">
                         <div>
                             <label class="block text-xs font-medium text-slate-500 mb-1.5 uppercase tracking-wider">
-                                Énoncé de la compétence *
+                                Énoncé de la compétence
+                                <span class="text-red-500 mx-0.5">*</span>
                             </label>
                             <textarea wire:model="content" rows="3"
                                 class="w-full rounded-xl bg-[#0b0f19] border border-white/10 px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-violet-500/50 focus:ring-1 focus:ring-violet-500/30 transition-all"
@@ -122,7 +123,7 @@
                             <div>
                                 <label
                                     class="block text-xs font-medium text-slate-500 mb-1.5 uppercase tracking-wider">Code</label>
-                                <input type="text" wire:model="code"
+                                <input placeholder="Ex: C002" type="text" wire:model="code"
                                     class="w-full h-11 rounded-xl bg-[#0b0f19] border border-white/10 px-4 text-sm text-slate-200 focus:outline-none focus:border-violet-500/50 focus:ring-1 focus:ring-violet-500/30 transition-all" />
                                 @error('code')
                                     <p class="mt-1.5 text-xs text-red-400">{{ $message }}</p>
@@ -132,14 +133,14 @@
                             <div>
                                 <label
                                     class="block text-xs font-medium text-slate-500 mb-1.5 uppercase tracking-wider">Poids</label>
-                                <input type="text" wire:model="weight"
+                                <input placeholder="Ex: 4" type="text" wire:model="weight"
                                     class="w-full h-11 rounded-xl bg-[#0b0f19] border border-white/10 px-4 text-sm text-slate-200 focus:outline-none focus:border-violet-500/50 focus:ring-1 focus:ring-violet-500/30 transition-all" />
                             </div>
 
                             <div>
                                 <label
                                     class="block text-xs font-medium text-slate-500 mb-1.5 uppercase tracking-wider">Coefficient</label>
-                                <input type="number" wire:model="coef" min="0"
+                                <input placeholder="Ex: 3" type="number" wire:model="coef" min="0"
                                     class="w-full h-11 rounded-xl bg-[#0b0f19] border border-white/10 px-4 text-sm text-slate-200 focus:outline-none focus:border-violet-500/50 focus:ring-1 focus:ring-violet-500/30 transition-all" />
                             </div>
 
@@ -157,7 +158,7 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div>
+                            <div class="hidden">
                                 <label
                                     class="block text-xs font-medium text-slate-500 mb-1.5 uppercase tracking-wider">Série</label>
                                 <select wire:model="serial_id"

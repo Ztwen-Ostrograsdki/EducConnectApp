@@ -28,17 +28,42 @@
         @php $unaccesses = tenancy()->tenant?->getTeachersWithoutYearlyAccesses(); @endphp
         @if (count($unaccesses))
             <div
-                class="rounded-xl border border-rose-500/25 bg-rose-500/10 px-4 py-3
-                        flex items-start gap-3 text-sm text-rose-300 animate-pulse">
-                <x-lucide-alert-triangle class="w-4 h-4 shrink-0 mt-0.5" />
-                <div>
-                    <p class="font-medium">
-                        {{ __zero(count($unaccesses)) }} enseignant(s) sans accès pour
-                        {{ $this->activeYear?->slug ?? '' }}
-                    </p>
-                    <p class="text-xs text-rose-400/80 mt-0.5">
-                        Accordez les accès depuis le portail enseignants avant d’assigner matières ou classes.
-                    </p>
+                class="relative overflow-hidden rounded-2xl border border-rose-500/20 bg-gradient-to-r from-rose-500/[0.07] to-rose-500/[0.03] px-5 py-4">
+                {{-- Soft glow --}}
+                <div class="absolute -left-8 -top-8 w-32 h-32 rounded-full bg-rose-500/10 blur-2xl pointer-events-none">
+                </div>
+
+                <div class="relative flex flex-col sm:flex-row sm:items-center gap-4">
+                    {{-- Icon + Content --}}
+                    <div class="flex items-start gap-3.5 flex-1 min-w-0">
+                        <div
+                            class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-500/15 border border-rose-500/25">
+                            <x-lucide-alert-triangle class="w-4 h-4 text-rose-400" />
+                        </div>
+
+                        <div class="min-w-0">
+                            <p class="text-sm font-medium text-rose-200 leading-snug">
+                                {{ __zero(count($unaccesses)) }} enseignant(s) sans accès pour
+                                <span class="font-semibold text-rose-100">{{ $this->activeYear?->slug ?? '' }}</span>
+                            </p>
+                            <p class="text-xs text-rose-300/70 mt-1 leading-relaxed">
+                                Accordez les accès depuis le portail enseignants avant d’assigner matières ou classes.
+                            </p>
+                        </div>
+                    </div>
+
+                    {{-- Action --}}
+                    <div class="shrink-0 sm:pl-2">
+                        <a wire:navigate href="{{ route('tenant.teachers.portal') }}"
+                            class="group inline-flex items-center gap-2 h-9 px-4 rounded-xl text-xs font-medium
+                      bg-rose-500/15 text-rose-200 border border-rose-500/25
+                      hover:bg-rose-500/25 hover:border-rose-400/40 hover:text-rose-100
+                      transition-all duration-200">
+                            <x-lucide-layout-dashboard
+                                class="w-3.5 h-3.5 opacity-80 group-hover:opacity-100 transition-opacity" />
+                            Gérer les accès
+                        </a>
+                    </div>
                 </div>
             </div>
         @endif
