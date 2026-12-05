@@ -41,7 +41,7 @@ class ManageClasseYearlyResponsiblesComponent extends Component
 
         $this->classe_slug  = $classe_slug;
 
-        $classe = Classe::withTrashed()->whereSlug($classe_slug)?->first();
+        $classe = Classe::withTrashed()->where('slug', $this->classe_slug)->where('school_year_id', $this->activeYear->id)->first();
 
         if(!$classe) return abort(404);
 

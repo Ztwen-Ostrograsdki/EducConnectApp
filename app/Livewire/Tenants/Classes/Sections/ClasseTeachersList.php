@@ -2,16 +2,9 @@
 
 namespace App\Livewire\Tenants\Classes\Sections;
 
-use App\Events\DataUpdatedEvent;
-use App\Jobs\JobToSendCredentialsToUser;
 use App\Livewire\Tenants\ActionsTraits\TeachersActions;
 use App\Models\Classe;
 use App\Models\SchoolYear;
-use App\Models\Teacher;
-use App\Models\User;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Str;
-use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Component;
 

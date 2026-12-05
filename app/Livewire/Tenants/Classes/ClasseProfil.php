@@ -5,7 +5,6 @@ namespace App\Livewire\Tenants\Classes;
 use App\Models\Classe;
 use App\Models\SchoolYear;
 use App\Models\Student;
-use App\Models\YearlyClasseStudent;
 use App\Services\ClassesServices\ClasseEffectifsService;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -42,7 +41,7 @@ class ClasseProfil extends Component
 
         $this->classe_slug  = $classe_slug;
 
-        $classe = Classe::withTrashed()->whereSlug($classe_slug)?->first();
+        $classe = Classe::withTrashed()->whereSlug($classe_slug)->where('school_year_id', $this->activeYear->id)?->first();
 
         if(!$classe) return abort(404);
 

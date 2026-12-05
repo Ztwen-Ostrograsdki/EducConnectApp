@@ -101,6 +101,7 @@ class ManageTeacherYearlyClassesAssignmentComponent extends Component
                     }
                 });
             })
+            ->where('school_year_id', $this->activeYear->id)
             ->orderBy('name')
             ->paginate(10);
     }

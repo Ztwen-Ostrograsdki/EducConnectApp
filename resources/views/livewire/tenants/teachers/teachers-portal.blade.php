@@ -24,19 +24,6 @@
                         <span class="text-xs text-slate-500 uppercase tracking-wider">Enseignants</span>
                     </div>
 
-                    <button wire:click="printTeachersList"
-                        class="h-11 px-5 rounded-full bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/30 text-sky-300 text-sm font-medium transition-all active:scale-[0.97]">
-                        <span wire:loading.remove wire:target="printTeachersList"
-                            class="inline-flex items-center gap-2">
-                            <x-lucide-save class="w-4 h-4" />
-                            Exporter PDF
-                        </span>
-                        <span wire:loading wire:target="printTeachersList" class="inline-flex items-center gap-2">
-                            <x-lucide-refresh-ccw class="w-4 h-4 animate-spin" />
-                            Document…
-                        </span>
-                    </button>
-
                     <a href="{{ route('tenant.teachers.create') }}"
                         class="h-11 px-5 rounded-full bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium shadow-lg shadow-violet-900/30 transition-all active:scale-[0.97] inline-flex items-center gap-2">
                         <x-lucide-user-plus class="w-4 h-4" />
@@ -226,6 +213,17 @@
                         <x-lucide-refresh-ccw class="w-3.5 h-3.5 animate-spin" /> …
                     </span>
                 </button>
+                <button wire:click="giveAccessesToNextSchoolYearTeachers" wire:loading.attr="disabled"
+                    class="h-9 px-3.5 rounded-lg text-xs font-medium bg-sky-500/10 text-sky-300 border border-sky-500/20 hover:bg-sky-500/20 transition-all disabled:opacity-50">
+                    <span wire:loading.remove wire:target="giveAccessesToNextSchoolYearTeachers"
+                        class="inline-flex items-center gap-1.5">
+                        <x-lucide-history class="w-3.5 h-3.5" /> Reconduire l'an dernier
+                    </span>
+                    <span wire:loading wire:target="giveAccessesToNextSchoolYearTeachers"
+                        class="inline-flex items-center gap-1.5">
+                        <x-lucide-refresh-ccw class="w-3.5 h-3.5 animate-spin" /> …
+                    </span>
+                </button>
                 <button wire:click="unlockTeachers" wire:loading.attr="disabled"
                     class="h-9 px-3.5 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all disabled:opacity-50">
                     <span wire:loading.remove wire:target="unlockTeachers" class="inline-flex items-center gap-1.5">
@@ -269,7 +267,7 @@
         {{-- ===================== LIST ===================== --}}
         <section class="relative mb-16">
             <div wire:loading
-                wire:target="gender,status,promotionInGroups,department,city,restoreTeachers,unlockTeachers,giveAccessesToTeachersForThisSchoolYear,lockTeachers,clearFilters,subject_id,classe_id,promotion_id,filiar_id,forceDeleteTeachers,search,previousPage,nextPage,gotoPage"
+                wire:target="gender,status,promotionInGroups,department,city,restoreTeachers,unlockTeachers,giveAccessesToTeachersForThisSchoolYear,giveAccessesToNextSchoolYearTeachers,lockTeachers,clearFilters,subject_id,classe_id,promotion_id,filiar_id,forceDeleteTeachers,search,previousPage,nextPage,gotoPage"
                 class="absolute inset-0 z-20 flex items-center justify-center bg-[#0b0f19]/70 rounded-2xl">
                 <div class="flex flex-col items-center gap-3 text-slate-400">
                     <svg class="animate-spin w-8 h-8 text-violet-400" fill="none" viewBox="0 0 24 24">
@@ -571,3 +569,4 @@
 
     </div>
 </div>
+

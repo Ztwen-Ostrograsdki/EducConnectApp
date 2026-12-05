@@ -6,6 +6,7 @@ use App\Events\DataUpdatedEvent;
 use App\Events\InitProcessToGrantYearlyAccessToTeachersEvent;
 use App\Events\TeacherWasBlockedEvent;
 use App\Jobs\JobBulkerActionsOnModels;
+use App\Jobs\JobToReconductTeachersFromPreviousYear;
 use App\Jobs\JobToSendCredentialsToUser;
 use App\Models\Classe;
 use App\Models\SchoolYear;
@@ -711,11 +712,11 @@ trait TeachersActions{
     public function giveAccessesToNextSchoolYearTeachers(): void
     {
         $this->dispatch('swal', [
-            'title'              => "Accorder l'accès aux enseignants de l'an dernier ?",
-            'text'               => "Les enseignants de l'an dernier veront leur accès rénouvelés pour ". ($this->activeYear?->slug ?? ''),
+            'title'              => "Reconduire les enseignants de l'an dernier ?",
+            'text'               => "Les enseignants ayant eu un accès valide l'année précédente seront enrôlés pour " . ($this->activeYear?->slug ?? 'l\'année active') . " et leurs matières de l'an dernier seront recopiées.",
             'icon'               => 'info',
             'showCancelButton'   => true,
-            'confirmButtonText'  => 'Oui, renouveller',
+            'confirmButtonText'  => 'Oui, reconduire',
             'cancelButtonText'   => 'Annuler',
             'confirmButtonColor' => '#84cc16',
             'cancelButtonColor'  => '#475569',
@@ -728,18 +729,16 @@ trait TeachersActions{
     {
         $domain = request()->getSchemeAndHttpHost();
 
-        InitProcessToGrantYearlyAccessToTeachersEvent::dispatch(
+        // Job dédié : crée les accès + recopie les matières de l'année précédente
+        JobToReconductTeachersFromPreviousYear::dispatch(
             tenantId: tenant('id'),
-            onlyForSubjects: null,
-            excepts: null,
-            school_year_id: null,
-            domain: $domain,
-            grant_only_teacher_of_next_year: true,
+            domain:   $domain,
+            taskTitle: "RECONDUCTION DES ENSEIGNANTS DE L'ANNEE PRECEDENTE",
         );
-       
+
         $this->notification()->success(
-            title: "Rénouvellement d'accès lancée",
-            description: "Le processus de Rénouvellement d'accès lancé.",
+            title: "Reconduction lancée",
+            description: "Le processus de reconduction des enseignants de l'an dernier (accès + matières) a été lancé en arrière-plan.",
         );
 
         broadcast(new DataUpdatedEvent(tenant('id')));

@@ -202,66 +202,64 @@
         </section>
 
         {{-- ========== MATIÈRE + ACTIONS ========== --}}
-        <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-2">
-
+        <section
+            class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 px-4 py-3 mb-4 rounded-2xl bg-slate-900/70 border border-slate-800/90 backdrop-blur-sm">
             {{-- Badge matière --}}
             <div
-                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl 
-                        bg-amber-500/10 border border-amber-500/25 text-amber-400">
-                <x-lucide-book-open class="w-4 h-4" />
-                <span class="font-medium text-sm sm:text-base">
+                class="inline-flex items-center gap-2.5 self-start lg:self-auto px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300">
+                <x-lucide-book-open class="w-4 h-4 text-amber-400 shrink-0" />
+                <span class="text-sm font-semibold tracking-tight">
                     {{ $subject->name }}
+                </span>
+                <span class="text-xs font-medium px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300/90">
+                    {{ $classe->code }}
                 </span>
             </div>
 
-            {{-- Boutons d'action --}}
-            <div class="flex flex-wrap gap-2">
-                <a wire:navigate
-                    href="{{ route('tenant.teacher.classe.timeplan', ['classe_slug' => $classe->slug, 'subject_slug' => $subject->slug]) }}"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium
-                          bg-purple-500/15 text-purple-400 border border-purple-500/25
-                          hover:bg-purple-500 hover:text-white hover:border-purple-500
-                          transition-all duration-200">
-                    <x-lucide-calendar class="w-4 h-4" />
-                    Emploi du temps de {{ $classe->code }}
-                </a>
-                <a wire:navigate
-                    href="{{ route('tenant.teacher.classe.students', ['classe_slug' => $classe->slug, 'subject_slug' => $subject->slug]) }}"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium
-                          bg-sky-500/15 text-sky-400 border border-sky-500/25
-                          hover:bg-sky-500 hover:text-white hover:border-sky-500
-                          transition-all duration-200">
-                    <x-lucide-users class="w-4 h-4" />
-                    Voir la classe
-                </a>
+            {{-- Boutons d'action (la route active est masquée) --}}
+            <nav aria-label="Actions de la matière" class="flex flex-wrap items-center gap-2">
+                @unless (request()->routeIs('tenant.teacher.classe.timeplan'))
+                    <a wire:navigate
+                        href="{{ route('tenant.teacher.classe.timeplan', ['classe_slug' => $classe->slug, 'subject_slug' => $subject->slug]) }}"
+                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium text-slate-200 bg-slate-800/80 border border-slate-700/70 hover:bg-purple-500/15 hover:text-purple-300 hover:border-purple-500/40 transition-colors duration-150">
+                        <x-lucide-calendar class="w-4 h-4 text-purple-400 shrink-0" />
+                        <span>Emploi du temps de {{ $classe->code }}</span>
+                    </a>
+                @endunless
 
-                <a wire:navigate
-                    href="{{ route('tenant.teacher.classe.marks', ['classe_slug' => $classe->slug, 'subject_slug' => $subject->slug]) }}"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium
-                          bg-emerald-500/15 text-emerald-400 border border-emerald-500/25
-                          hover:bg-emerald-500 hover:text-white hover:border-emerald-500
-                          transition-all duration-200">
-                    <x-lucide-file-text class="w-4 h-4" />
-                    Notes de la classe de {{ $classe->code }}
-                </a>
+                @unless (request()->routeIs('tenant.teacher.classe.students'))
+                    <a wire:navigate
+                        href="{{ route('tenant.teacher.classe.students', ['classe_slug' => $classe->slug, 'subject_slug' => $subject->slug]) }}"
+                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium text-slate-200 bg-slate-800/80 border border-slate-700/70 hover:bg-sky-500/15 hover:text-sky-300 hover:border-sky-500/40 transition-colors duration-150">
+                        <x-lucide-users class="w-4 h-4 text-sky-400 shrink-0" />
+                        <span>Voir la classe</span>
+                    </a>
+                @endunless
+
+                @unless (request()->routeIs('tenant.teacher.classe.marks'))
+                    <a wire:navigate
+                        href="{{ route('tenant.teacher.classe.marks', ['classe_slug' => $classe->slug, 'subject_slug' => $subject->slug]) }}"
+                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium text-slate-200 bg-slate-800/80 border border-slate-700/70 hover:bg-emerald-500/15 hover:text-emerald-300 hover:border-emerald-500/40 transition-colors duration-150">
+                        <x-lucide-file-text class="w-4 h-4 text-emerald-400 shrink-0" />
+                        <span>Notes de la classe de {{ $classe->code }}</span>
+                    </a>
+                @endunless
 
                 @if (
-                    $this->activeYear &&
+                    !request()->routeIs('tenant.teacher.classe.marks.manager') &&
+                        $this->activeYear &&
                         $this->activeYear->active_period &&
                         $classe->is_active &&
                         !$classe->is_locked &&
                         auth('tenant')->user()->teacher->canAccessIntoClasse($classe->id))
                     <a wire:navigate
                         href="{{ route('tenant.teacher.classe.marks.manager', ['classe_slug' => $classe->slug, 'subject_slug' => $subject->slug]) }}"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium
-                              bg-blue-500/15 text-blue-400 border border-blue-500/25
-                              hover:bg-blue-500 hover:text-white hover:border-blue-500
-                              transition-all duration-200">
-                        <x-lucide-pen-line class="w-4 h-4" />
-                        Insertion de notes
+                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 border border-blue-500/60 shadow-sm shadow-blue-950/50 transition-colors duration-150">
+                        <x-lucide-pen-line class="w-4 h-4 shrink-0" />
+                        <span>Insertion de notes</span>
                     </a>
                 @endif
-            </div>
+            </nav>
         </section>
     @endif
 </div>

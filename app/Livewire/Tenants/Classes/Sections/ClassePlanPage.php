@@ -50,7 +50,7 @@ class ClassePlanPage extends Component
             return null;
         }
 
-        $classe = Classe::firstWhere('slug', $this->classe_slug);
+        $classe = Classe::where('slug', $this->classe_slug)->where('school_year_id', $this->activeYear->id)->first();
 
         if (!$classe) {
             return abort(404);

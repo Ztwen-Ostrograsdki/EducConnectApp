@@ -38,7 +38,7 @@ class ManageYearlyClasseSubjectsTeacherComponent extends Component
     {
         if(!$classe_slug) return abort(404);
 
-        $classe = Classe::withTrashed()->whereSlug($classe_slug)?->first();
+       $classe = Classe::withTrashed()->where('slug', $this->classe_slug)->where('school_year_id', $this->activeYear->id)->first();
 
         $this->classe_slug  = $classe_slug;
 

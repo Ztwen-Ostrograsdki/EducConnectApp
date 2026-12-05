@@ -206,28 +206,37 @@ class ManageTeacherSubjectsComponent extends Component
 
     public function linkSubject(int $subjectId): void
     {
-        if (!$this->teacherId || !$this->activeYear) return;
+        if (!$this->teacherId || !$this->activeYear) {
+            return;
+        }
 
-        TeacherYearlySubject::firstOrCreate([
-            'teacher_id'     => $this->teacherId,
-            'subject_id'     => $subjectId,
-            'school_year_id' => $this->activeYear->id,
-        ], [
-            'is_active' => true,
-        ]);
+        $subject = Subject::find($subjectId);
 
-        TeacherYearlySubject::where('teacher_id', $this->teacherId)
-            ->where('subject_id', $subjectId)
-            ->where('school_year_id', $this->activeYear->id)
-            ->update(['is_active' => true]);
+        if (!$subject) {
+            $this->notification()->error(
+                title: 'Erreur',
+                description: 'Matière introuvable.',
+            );
+            return;
+        }
+
+        TeacherYearlySubject::updateOrCreate(
+            [
+                'teacher_id'     => $this->teacherId,
+                'subject_id'     => $subjectId,
+                'school_year_id' => $this->activeYear->id,
+            ],
+            [
+                'is_active' => true,
+            ]
+        );
 
         broadcast(new DataUpdatedEvent(tenant('id')));
 
-        $subject = Subject::find($subjectId);
-        $this->notification()->success(
-            title: 'Matière liée',
-            description: "« {$subject->name} » a été liée au prof avec succès.",
-        );
+        // $this->notification()->success(
+        //     title: 'Matière liée',
+        //     description: "« {$subject->name} » a été liée au prof avec succès.",
+        // );
 
         unset($this->linkedSubjects);
     }
@@ -259,10 +268,10 @@ class ManageTeacherSubjectsComponent extends Component
 
         broadcast(new DataUpdatedEvent(tenant('id')));
 
-        $this->notification()->warning(
-            title: 'Matière retirée',
-            description: "« {$subject->name} » a été retirée du prof.",
-        );
+        // $this->notification()->warning(
+        //     title: 'Matière retirée',
+        //     description: "« {$subject->name} » a été retirée du prof.",
+        // );
 
         unset($this->linkedSubjects);
     }

@@ -335,7 +335,7 @@ class TeacherClasseMarksViewer extends Component
     {
         if(!$this->classe_slug) return abort(404);
 
-        $classe = Classe::firstWhere('slug', $this->classe_slug);
+        $classe = Classe::where('slug', $this->classe_slug)->where('school_year_id', $this->activeYear->id)->first();
 
         if(!$classe) return abort(404);
 

@@ -47,7 +47,7 @@ class EditClasseComponent extends Component
 
         $this->classe_slug = $classe_slug;
 
-        $classe = Classe::firstWhere('slug', $classe_slug);
+        $classe = Classe::where('slug', $this->classe_slug)->where('school_year_id', $this->activeYear->id)->first();
 
         if(!$classe) abort(404);
 

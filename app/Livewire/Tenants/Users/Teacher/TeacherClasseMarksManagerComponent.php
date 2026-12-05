@@ -159,7 +159,7 @@ class TeacherClasseMarksManagerComponent extends Component
     {
         if (!$this->classe_slug) return abort(404);
 
-        $classe = Classe::firstWhere('slug', $this->classe_slug);
+        $classe = Classe::where('slug', $this->classe_slug)->where('school_year_id', $this->activeYear->id)->first();
 
         if (!$classe) return abort(404);
 
@@ -869,17 +869,22 @@ class TeacherClasseMarksManagerComponent extends Component
 
     // ─── Actions globales ───────────────────────────────────────────────
 
-    public function resetAllInputs(): void
+    public function resetAllInputs(bool $notify = true): void
     {
         $this->inputs = [];
 
-        $this->notification()->send([
-            'icon'  => 'info',
-            'title' => 'Saisies non enregistrées effacées',
-        ]);
+        if($notify){
+
+            $this->notification()->send([
+                'icon'  => 'info',
+                'title' => 'Saisies non enregistrées effacées',
+            ]);
+        }
+            
+        
     }
 
-    public function resetAllPendingMarks(): void
+    public function resetAllPendingMarks(bool $notify = true): void
     {
         $this->pendingMarks = [];
 
@@ -887,10 +892,13 @@ class TeacherClasseMarksManagerComponent extends Component
             session()->forget($this->pendingSessionKey());
         }
 
-        $this->notification()->send([
-            'icon'  => 'success',
-            'title' => 'Toutes les notes en attente ont été réinitialisées',
-        ]);
+        if($notify){
+
+            $this->notification()->send([
+                'icon'  => 'success',
+                'title' => 'Toutes les notes en attente ont été réinitialisées',
+            ]);
+        }
     }
 
     public function validateAllMarks(): void
@@ -976,9 +984,9 @@ class TeacherClasseMarksManagerComponent extends Component
                 'description' => count($this->finalMarksPayload) . " apprenant(s) prêt(s) pour l'enregistrement.",
             ]);
 
-            $this->resetAllInputs();
+            $this->resetAllInputs(false);
 
-            $this->resetAllPendingMarks();
+            $this->resetAllPendingMarks(false);
 
         } catch (\Throwable $th) {
             //throw $th;
