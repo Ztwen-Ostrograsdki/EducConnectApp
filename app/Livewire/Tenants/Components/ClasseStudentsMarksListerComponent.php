@@ -174,9 +174,20 @@ class ClasseStudentsMarksListerComponent extends Component
     {
         $devoirsType = tenant()->devoirs_type ?? 'devoir1-devoir2';
 
-        return $devoirsType === 'devoir1-compo'
-            ? ['devoir1' => 'Devoir 1', 'compo' => 'Composition']
-            : ['devoir1' => 'Devoir 1', 'devoir2' => 'Devoir 2'];
+        if($this->classe->is_new_system){
+
+            return [
+                'devoir1' => 'Examen',
+                'devoir2' => 'Rattrap.',
+            ];
+
+        }
+        else{
+
+            return $devoirsType === 'devoir1-compo'
+                ? ['devoir1' => 'Devoir 1', 'compo' => 'Compo']
+                : ['devoir1' => 'Devoir 1', 'devoir2' => 'Devoir 2'];
+        }
     }
 
     #[Computed]

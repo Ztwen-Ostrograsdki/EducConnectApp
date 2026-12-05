@@ -269,9 +269,11 @@
                                 @if (!$this->subject->isConduite())
                                     <th
                                         class="px-3 py-3 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500 min-w-[130px]">
-                                        Devoirs
-                                        <span class="block font-normal normal-case text-slate-600 mt-0.5">max 2 ·
-                                            séparées par -</span>
+                                        {{ $this->classe->is_new_system ? 'Notes: Examen-Rattrap ex: 06-17' : 'Devoirs' }}
+                                        <span class="block font-normal normal-case text-slate-600 mt-0.5">
+                                            {{ $this->classe->is_new_system ? "la note obtenue à l'examen et rattrapage séparées par - " : 'max 2 · séparées par -' }}
+
+                                        </span>
                                     </th>
                                 @else
                                     <th
@@ -336,7 +338,8 @@
                                                 @if (!$this->subject->isConduite())
                                                     <span class="text-[12px] text-slate-400 truncate">
                                                         Int : {{ $existingInterroCount }}/4 · Dev :
-                                                        {{ $existingDevoirCount }}/2
+                                                        {{ $existingDevoirCount }}/
+                                                        {{ '2' }}
                                                     </span>
                                                 @else
                                                     <span class="text-[10px] text-slate-600">
@@ -363,7 +366,8 @@
 
                                     <td class="px-3 py-2.5">
                                         @if (!$this->subject->isConduite())
-                                            <input type="text" placeholder="14-16"
+                                            <input type="text"
+                                                placeholder='{{ $this->classe->is_new_system ? "la note d'examen-note rattrapage" : '14-17' }}'
                                                 wire:model="inputs.{{ $student->id }}.devoir"
                                                 @disabled($pending)
                                                 class="w-full h-9 rounded-lg bg-[#070a12] border border-white/[0.08]
@@ -396,7 +400,8 @@
                                     </td>
 
                                     @if (!$this->subject->isConduite() || ($this->subject->isConduite() && !($existingDevoirCount > 0)))
-                                        <td class="px-3 py-2.5">
+                                        <td class="px-3
+                                                py-2.5">
                                             <div class="flex items-center justify-center gap-1">
                                                 @if ($pending)
                                                     <button title="Editer les notes de {{ $student->getFullName() }}"

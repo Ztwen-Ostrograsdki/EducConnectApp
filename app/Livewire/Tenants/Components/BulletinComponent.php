@@ -5,7 +5,6 @@ namespace App\Livewire\Tenants\Components;
 use App\Livewire\Tenants\ActionsTraits\StudentBulletinActions;
 use App\Models\Classe;
 use App\Models\ClasseSubjectOfSchoolYear;
-use App\Models\SchoolYear;
 use App\Models\Student;
 use App\Services\ClassesServices\ClasseEffectifsService;
 use App\Services\ClassesServices\ClasseYearlyAveragesCacheService;
@@ -33,6 +32,17 @@ class BulletinComponent extends Component
     public int $counter = 0;
 
 
+    // public function cleanDev2FormNSClasses()
+    // {
+    //     $classes = Classe::where('is_new_system', true)->get();
+
+    //     foreach($classes as $classe){
+
+    //         $classe->marks()->where('type', 'devoir2')->forceDelete();
+    //     }
+    // }
+
+
     public function mount()
     {
         $this->loadActivePeriod();
@@ -58,9 +68,20 @@ class BulletinComponent extends Component
     {
         $devoirsType = tenant()->devoirs_type ?? 'devoir1-devoir2';
 
-        return $devoirsType === 'devoir1-compo'
-            ? ['devoir1' => 'Devoir 1', 'compo' => 'Composition']
-            : ['devoir1' => 'Devoir 1', 'devoir2' => 'Devoir 2'];
+        if($this->classe->is_new_system){
+
+            return [
+                'devoir1' => 'Examen',
+                'devoir2' => 'Rattrap.',
+            ];
+
+        }
+        else{
+
+            return $devoirsType === 'devoir1-compo'
+                ? ['devoir1' => 'Devoir 1', 'compo' => 'Compo']
+                : ['devoir1' => 'Devoir 1', 'devoir2' => 'Devoir 2'];
+        }
     }
 
     #[Computed]

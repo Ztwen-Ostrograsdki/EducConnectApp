@@ -5,6 +5,8 @@ namespace App\Services\MarksServices;
 
 use Illuminate\Support\Collection;
 
+use function PHPUnit\Framework\isNull;
+
 class SubjectAverageCalculator
 {
     protected const INTERRO_TYPES = ['interro1', 'interro2', 'interro3', 'interro4'];
@@ -61,7 +63,8 @@ class SubjectAverageCalculator
     public static function moyForNewSystem(array $studentMarks, ?array $devoirColumns = null): ?float
     {
         $moyInterro = self::moyInterro($studentMarks);
-        $moyDevoirs = self::moyDevoirs($studentMarks, $devoirColumns);
+        
+        $moyDevoirs = self::moyDevoirsForNewSystem($studentMarks, $devoirColumns);
 
         if (!is_null($moyInterro) && !is_null($moyDevoirs)) {
 
@@ -73,6 +76,38 @@ class SubjectAverageCalculator
         }
 
         return $moyInterro ?? $moyDevoirs ?? null;
+    }
+
+    public static function moyDevoirsForNewSystem(array $studentMarks, ?array $devoirColumns = null): ?float
+    {
+        $devoirColumns ??= self::devoirColumns();
+
+        $values = collect($devoirColumns)
+            ->map(fn ($type) => $studentMarks[$type]['value'] ?? null)
+            ->filter(fn ($v) => !is_null($v));
+
+        $exam = $values->count() > 0 ? (float)$values->get(0) : null;
+
+        $rattrap = $values->count() > 1 ? (float)$values->get(1) : null;
+
+
+        if($values->count() < 1 || $values->isEmpty() || is_null($exam)) return null;
+
+        if(!is_null($exam)){
+
+            if(is_null($rattrap)){
+
+                return (float)$exam;
+            }
+            else{
+
+                if($exam >= $rattrap) return (float)$exam; 
+
+                else return config('metier.rattrap_exam_limit_value') ? (float)config('metier.rattrap_exam_limit_value') : $rattrap;
+            }
+        }
+
+        return null;
     }
 
 

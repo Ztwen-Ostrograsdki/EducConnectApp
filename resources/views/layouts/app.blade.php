@@ -189,7 +189,7 @@
 
                                 @foreach ($classes as $kls)
                                     <a data-sidebar-item wire:navigate
-                                        href="{{ route('tenant.teacher.classe.students', [
+                                        href="{{ route('tenant.teacher.classe.marks', [
                                             'classe_slug' => $kls->classe->slug,
                                             'subject_slug' => $kls->subject->slug,
                                         ]) }}"

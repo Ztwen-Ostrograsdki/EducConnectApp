@@ -319,10 +319,20 @@ class TeacherClasseMarksManagerComponent extends Component
     {
         $types = $this->devoirTypesForTenant();
 
-        return [
-            'devoir1' => 'Devoir 1',
-            'devoir2' => $types[1] === 'compo' ? 'Composition' : 'Devoir 2',
-        ];
+        if($this->classe->is_new_system){
+
+            return [
+                'devoir1' => 'Examen',
+                'devoir2' => 'Rattrap.',
+            ];
+        }
+        else{
+
+            return [
+                'devoir1' => 'Devoir 1',
+                'devoir2' => $types[1] === 'compo' ? 'Composition' : 'Devoir 2',
+            ];
+        }
     }
 
     /**
@@ -518,11 +528,6 @@ class TeacherClasseMarksManagerComponent extends Component
                 'devoir'  => $this->formatMarksForInput($devoirMarks, $this->devoirTypesForTenant()),
             ];
 
-            // $this->notification()->send([
-            //     'icon'        => 'success',
-            //     'title'       => 'Notes ajoutées',
-            //     'description' => "Les notes de {$student->getFullName()} ont été ajoutées à la liste en attente.",
-            // ]);
 
         } catch (\InvalidArgumentException $e) {
             $this->notification()->send([
@@ -551,10 +556,6 @@ class TeacherClasseMarksManagerComponent extends Component
 
         $this->savePendingMarksToSession();
 
-        // $this->notification()->send([
-        //     'icon'  => 'success',
-        //     'title' => 'Notes retirées de la liste en attente',
-        // ]);
     }
 
     public function resetStudentInputs(int $studentId): void
