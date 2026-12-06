@@ -83,13 +83,15 @@
                 <div class="flex flex-wrap gap-2" wire:loading.class="opacity-50 pointer-events-none"
                     wire:target="activateSchoolYear('{{ $school_year_model->slug }}'),deactivateSchoolYear('{{ $school_year_model->slug }}'),closeSchoolYear('{{ $school_year_model->slug }}'),reopenSchoolYear('{{ $school_year_model->slug }}'),deleteSchoolYear('{{ $school_year_model->slug }}'),restoreSchoolYear('{{ $school_year_model->slug }}'),activateYearlyBulletin('{{ $school_year_model->slug }}'),desactivateYearlyBulletin('{{ $school_year_model->slug }}')">
 
-                    <a href="{{ route('tenant.schoolYears.edit', ['school_year' => $school_year_model->slug]) }}"
-                        class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-medium
+                    @if ($school_year_model->is_active)
+                        <a href="{{ route('tenant.schoolYears.edit', ['school_year' => $school_year_model->slug]) }}"
+                            class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-medium
                               bg-white/[0.05] border border-white/[0.1] text-slate-300
                               hover:bg-white/[0.1] hover:text-white transition-all">
-                        <x-lucide-pen class="w-3.5 h-3.5" />
-                        Éditer
-                    </a>
+                            <x-lucide-pen class="w-3.5 h-3.5" />
+                            Éditer
+                        </a>
+                    @endif
 
                     <button
                         wire:click="{{ $school_year_model->is_active ? "deactivateSchoolYear('{$school_year_model->slug}')" : "activateSchoolYear('{$school_year_model->slug}')" }}"

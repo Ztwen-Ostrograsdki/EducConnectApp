@@ -5,6 +5,7 @@ namespace App\Services\BulletinsServices;
 use App\Models\Classe;
 use App\Models\ClasseSubjectOfSchoolYear;
 use App\Models\ModuleClasseValidation;
+use App\Models\SchoolYear;
 use App\Models\Student;
 use App\Services\MarksServices\ClasseSubjectMarksCacheService;
 use Illuminate\Support\Collection;
@@ -24,14 +25,20 @@ class NewSystemBulletinService
     public const NOT_VALIDATED = 'not_validated';
     public const NOT_GRADED    = 'not_graded';
 
-    public static function defaultLimit(): float
+
+    public static function activeSchoolYear(Classe $classe) : SchoolYear
     {
-        return (float) config('metier.default_module_limit', 10);
+        return $classe->school_year;
     }
 
-    public static function requiredPercentage(): float
+    public static function defaultLimit(Classe $classe): float
     {
-        return (float) config('metier.percentage_to_be_declared_successed', 50);
+        return (float) self::activeSchoolYear($classe)->default_module_limit_to_be_validated;
+    }
+
+    public static function requiredPercentage(Classe $classe): float
+    {
+        return (float) self::activeSchoolYear($classe)->percentage_to_be_declared_successed;
     }
 
     /**
@@ -78,7 +85,7 @@ class NewSystemBulletinService
         array $effectifs = []
     ): array {
         $marksService = app(ClasseSubjectMarksCacheService::class);
-        $default      = self::defaultLimit();
+        $default      = self::defaultLimit($classe);
 
         $rows      = [];
         $validated = 0;
@@ -113,7 +120,7 @@ class NewSystemBulletinService
         // Décision uniquement à la dernière période
         $decision = null;
         if ($isLastPeriod) {
-            $required = self::requiredPercentage();
+            $required = self::requiredPercentage($classe);
 
             $decision = [
                 'admitted'   => $total > 0 && $percentage >= $required,

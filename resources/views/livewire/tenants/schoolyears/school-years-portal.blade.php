@@ -207,13 +207,15 @@
                                     Voir
                                 </a>
 
-                                <a href="{{ route('tenant.schoolYears.edit', ['school_year' => $school_year->slug]) }}"
-                                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium
+                                @if ($school_year->is_active)
+                                    <a href="{{ route('tenant.schoolYears.edit', ['school_year' => $school_year->slug]) }}"
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium
                                           bg-white/[0.04] text-slate-400 border border-white/[0.08]
                                           hover:bg-white/[0.08] hover:text-white transition-all duration-200">
-                                    <x-lucide-pen class="w-3.5 h-3.5" />
-                                    Modifier
-                                </a>
+                                        <x-lucide-pen class="w-3.5 h-3.5" />
+                                        Modifier
+                                    </a>
+                                @endif
 
                                 <div class="flex-1"></div>
 
@@ -379,3 +381,4 @@
 
     </div>
 </div>
+

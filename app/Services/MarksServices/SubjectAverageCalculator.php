@@ -2,10 +2,10 @@
 
 namespace App\Services\MarksServices;
 
+use App\Models\Classe;
+use App\Models\SchoolYear;
 
-use Illuminate\Support\Collection;
 
-use function PHPUnit\Framework\isNull;
 
 class SubjectAverageCalculator
 {
@@ -13,11 +13,16 @@ class SubjectAverageCalculator
 
     public static function devoirColumns(): array
     {
-        $devoirsType = tenant()->devoirs_type ?? 'devoir1-devoir2';
+        $devoirsType = self::activeSchoolYear()?->devoirs_type ?? 'devoir1-devoir2';
 
         return $devoirsType === 'devoir1-compo'
             ? ['devoir1', 'compo']
             : ['devoir1', 'devoir2'];
+    }
+
+    public static function activeSchoolYear(?Classe $classe = null) : SchoolYear
+    {
+        return $classe ? $classe->school_year : SchoolYear::current()->first();
     }
 
     public static function moyInterro(array $studentMarks): ?float
@@ -60,7 +65,7 @@ class SubjectAverageCalculator
      * Moyenne de matière : (moyInterro + moyDevoirs) / 2 si les deux existent,
      * sinon celle qui existe, sinon null.
      */
-    public static function moyForNewSystem(array $studentMarks, ?array $devoirColumns = null): ?float
+    public static function moyForNewSystem(array $studentMarks, ?array $devoirColumns = null, ?Classe $classe = null): ?float
     {
         $moyInterro = self::moyInterro($studentMarks);
         
@@ -68,9 +73,13 @@ class SubjectAverageCalculator
 
         if (!is_null($moyInterro) && !is_null($moyDevoirs)) {
 
-            $moyInt = config('metier.interro_percentage') * $moyInterro;
+            $int_per = self::activeSchoolYear($classe)?->module_interro_percentage_for_moy;
 
-            $moyDev = config('metier.dev_percentage') * $moyDevoirs;
+            $moyInt = $int_per ? $int_per * $moyInterro : config('metier.interro_percentage') * $moyInterro;
+
+            $dev_per = self::activeSchoolYear($classe)?->module_dev_percentage_for_moy;
+
+            $moyDev = $dev_per ? $dev_per * $moyInterro : config('metier.dev_percentage') * $moyDevoirs;
 
             return round(($moyInt + $moyDev), 2);
         }
@@ -78,7 +87,7 @@ class SubjectAverageCalculator
         return $moyInterro ?? $moyDevoirs ?? null;
     }
 
-    public static function moyDevoirsForNewSystem(array $studentMarks, ?array $devoirColumns = null): ?float
+    public static function moyDevoirsForNewSystem(array $studentMarks, ?array $devoirColumns = null, ?Classe $classe = null): ?float
     {
         $devoirColumns ??= self::devoirColumns();
 
@@ -101,9 +110,24 @@ class SubjectAverageCalculator
             }
             else{
 
-                if($exam >= $rattrap) return (float)$exam; 
+                if($exam >= $rattrap){
 
-                else return config('metier.rattrap_exam_limit_value') ? (float)config('metier.rattrap_exam_limit_value') : $rattrap;
+                    (float)$exam; 
+                }
+                else{
+
+                    $r = self::activeSchoolYear($classe)?->rattrap_exam_limit_value;
+
+                    if($r){
+
+                        return $r;
+                    }
+                    else{
+
+                        return config('metier.rattrap_exam_limit_value') ? (float)config('metier.rattrap_exam_limit_value') : $rattrap;
+                    }
+                }
+
             }
         }
 

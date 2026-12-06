@@ -104,7 +104,7 @@ class ClasseSubjectMarksCacheService
             $moyDevoirs = SubjectAverageCalculator::moyDevoirs($marksForStudent, $devoirColumns);
             
             if($classe->is_new_system){
-                $moy = SubjectAverageCalculator::moyForNewSystem($marksForStudent, $devoirColumns);
+                $moy = SubjectAverageCalculator::moyForNewSystem($marksForStudent, $devoirColumns, $classe);
                 $moyCoef = SubjectAverageCalculator::moyCoef($moy, $coefficient);
             }
             else{
