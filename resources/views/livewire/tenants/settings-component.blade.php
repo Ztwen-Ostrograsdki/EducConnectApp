@@ -20,7 +20,7 @@
 
             {{-- Sidebar tabs --}}
             <nav class="lg:w-56 shrink-0 space-y-1">
-                @foreach ([['general', 'Général', 'building-2'], ['academic', 'Académique', 'graduation-cap'], ['notifications', 'Notifications', 'bell'], ['home-page', "Page d'acceuil", 'image'], ['security', 'Sécurité', 'shield']] as [$key, $label, $icon])
+                @foreach ([['general', 'Général', 'building-2'], ['academic', 'Académique', 'graduation-cap'], ['new-trades', 'Nouveaux métiers', 'briefcase'], ['notifications', 'Notifications', 'bell'], ['home-page', "Page d'acceuil", 'image'], ['security', 'Sécurité', 'shield']] as [$key, $label, $icon])
                     <button wire:click="setTab('{{ $key }}')"
                         class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all
                                    {{ $activeTab === $key
@@ -33,6 +33,10 @@
 
                             @case('graduation-cap')
                                 <x-lucide-graduation-cap class="w-4 h-4 shrink-0" />
+                            @break
+
+                            @case('briefcase')
+                                <x-lucide-briefcase class="w-4 h-4 shrink-0" />
                             @break
 
                             @case('bell')
@@ -509,6 +513,142 @@
                                         Enregistrer
                                     </span>
                                     <span wire:loading wire:target="saveAcademic"
+                                        class="inline-flex items-center gap-2">
+                                        <x-lucide-loader-2 class="w-4 h-4 animate-spin" />
+                                        Enregistrement…
+                                    </span>
+                                </button>
+                            </div>
+                        </form>
+                    </section>
+                @endif
+
+                {{-- ═══ NOUVEAUX MÉTIERS ═══ --}}
+                @if ($activeTab === 'new-trades')
+                    <section
+                        class="rounded-2xl bg-[#0f1523] border border-white/[0.06] overflow-hidden shadow-xl shadow-black/10">
+                        <div
+                            class="px-5 sm:px-6 py-4 border-b border-white/[0.05] flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/20 flex items-center justify-center">
+                                    <x-lucide-briefcase class="w-4 h-4 text-emerald-400" />
+                                </div>
+                                <div>
+                                    <h2 class="text-sm font-semibold text-white">Paramètres nouveaux métiers pour
+                                        l'année scolaire
+                                        <span class="text-sky-500 trebuchet"> {{ $activeSchoolYearSlug }}</span>
+                                    </h2>
+                                    <p class="text-[11px] text-slate-500 ">Pourcentages et seuils de
+                                        validation des
+                                        modules</p>
+                                </div>
+                            </div>
+
+                            @if ($activeSchoolYearSlug)
+                                <span
+                                    class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.06] text-slate-400">
+                                    {{ $activeSchoolYearSlug }}
+                                </span>
+                            @endif
+                        </div>
+
+                        <form wire:submit="saveNewTrades" class="p-5 sm:p-6 space-y-5">
+                            <div class="grid sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label
+                                        class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                                        Part interro (moyenne module)
+                                    </label>
+                                    <div class="relative">
+                                        <input type="number" step="0.01" min="0" max="1"
+                                            wire:model.live="module_interro_percentage_for_moy" placeholder="Ex: 0.40"
+                                            class="w-full h-11 rounded-xl bg-[#070b14] border border-white/10 px-3.5 text-sm text-slate-200 focus:outline-none focus:border-emerald-500/50 transition-all">
+                                    </div>
+                                    <p class="mt-1 text-[10px] text-slate-500">Valeur entre 0 et 1 — interro + devoir =
+                                        1</p>
+                                    @error('module_interro_percentage_for_moy')
+                                        <p class="mt-1 text-[11px] text-rose-400">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                <div>
+                                    <label
+                                        class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                                        Part devoir (moyenne module)
+                                    </label>
+                                    <div class="relative">
+                                        <input type="number" step="0.01" min="0" max="1"
+                                            wire:model.live="module_dev_percentage_for_moy" placeholder="Ex: 0.60"
+                                            class="w-full h-11 rounded-xl bg-[#070b14] border border-white/10 px-3.5 text-sm text-slate-200 focus:outline-none focus:border-emerald-500/50 transition-all">
+                                    </div>
+                                    <p class="mt-1 text-[10px] text-slate-500">Complété auto pour totaliser 1</p>
+                                    @error('module_dev_percentage_for_moy')
+                                        <p class="mt-1 text-[11px] text-rose-400">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                <div>
+                                    <label
+                                        class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                                        % pour être déclaré réussi
+                                    </label>
+                                    <div class="relative">
+                                        <input type="number" step="0.01" min="0" max="100"
+                                            wire:model="percentage_to_be_declared_successed" placeholder="Ex: 50"
+                                            class="w-full h-11 rounded-xl bg-[#070b14] border border-white/10 px-3.5 pr-10 text-sm text-slate-200 focus:outline-none focus:border-emerald-500/50 transition-all">
+                                        <span
+                                            class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">%</span>
+                                    </div>
+                                    @error('percentage_to_be_declared_successed')
+                                        <p class="mt-1 text-[11px] text-rose-400">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                <div>
+                                    <label
+                                        class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                                        Seuil validation module
+                                    </label>
+                                    <div class="relative">
+                                        <input type="number" step="0.01" min="0" max="100"
+                                            wire:model="default_module_limit_to_be_validated" placeholder="Ex: 10"
+                                            class="w-full h-11 rounded-xl bg-[#070b14] border border-white/10 px-3.5 pr-10 text-sm text-slate-200 focus:outline-none focus:border-emerald-500/50 transition-all">
+                                        <span
+                                            class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">/20</span>
+                                    </div>
+                                    @error('default_module_limit_to_be_validated')
+                                        <p class="mt-1 text-[11px] text-rose-400">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                <div class="sm:col-span-2">
+                                    <label
+                                        class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                                        Valeur maximale des notes d'examen de rattrapage
+                                    </label>
+                                    <div class="relative max-w-xs">
+                                        <input type="number" step="0.01" min="0" max="20"
+                                            wire:model="rattrap_exam_limit_value" placeholder="Ex: 8"
+                                            class="w-full h-11 rounded-xl bg-[#070b14] border border-white/10 px-3.5 pr-10 text-sm text-slate-200 focus:outline-none focus:border-emerald-500/50 transition-all">
+                                        <span
+                                            class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">/20</span>
+                                    </div>
+                                    @error('rattrap_exam_limit_value')
+                                        <p class="mt-1 text-[11px] text-rose-400">{{ $message }}</p>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            <div class="pt-2 flex justify-end">
+                                <button type="submit" wire:loading.attr="disabled"
+                                    class="h-11 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold text-white transition-all disabled:opacity-50 inline-flex items-center gap-2">
+                                    <span wire:loading.remove wire:target="saveNewTrades"
+                                        class="inline-flex items-center gap-2">
+                                        <x-lucide-save class="w-4 h-4" />
+                                        Enregistrer
+                                    </span>
+                                    <span wire:loading wire:target="saveNewTrades"
                                         class="inline-flex items-center gap-2">
                                         <x-lucide-loader-2 class="w-4 h-4 animate-spin" />
                                         Enregistrement…

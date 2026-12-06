@@ -115,7 +115,12 @@ class SettingsComponent extends Component
 
     public ?int $mark_updatable_time_delay = 72;
 
-
+    // ── Nouveaux métiers ──
+    public ?float $module_interro_percentage_for_moy = null;
+    public ?float $module_dev_percentage_for_moy = null;
+    public ?float $percentage_to_be_declared_successed = null;
+    public ?float $default_module_limit_to_be_validated = null;
+    public ?float $rattrap_exam_limit_value = null;
 
     /**
      * Liste des périodes disponibles selon periode_type.
@@ -157,6 +162,13 @@ class SettingsComponent extends Component
             $this->yearly_average_is_visible = $school_year->yearly_average_is_visible;
             $this->is_current_school_year = $school_year->is_current_school_year;
             $this->locked_for_period = $school_year->locked_for_period;
+
+            // Nouveaux métiers
+            $this->module_interro_percentage_for_moy   = $school_year->module_interro_percentage_for_moy;
+            $this->module_dev_percentage_for_moy       = $school_year->module_dev_percentage_for_moy;
+            $this->percentage_to_be_declared_successed = $school_year->percentage_to_be_declared_successed;
+            $this->default_module_limit_to_be_validated = $school_year->default_module_limit_to_be_validated;
+            $this->rattrap_exam_limit_value            = $school_year->rattrap_exam_limit_value;
 
             $this->mark_updatable_time_delay = $tenant->mark_updatable_time_delay;
             $this->tutors_can_see_students_average = $tenant->tutors_can_see_students_average;
@@ -229,6 +241,72 @@ class SettingsComponent extends Component
         $this->notification()->success(
             title: 'Paramètres académiques mis à jour',
             description: 'Les modifications ont été enregistrées avec succès.',
+        );
+    }
+
+    /**
+     * Complète automatiquement l'autre part pour que interro + devoir = 1.
+     */
+    public function updatedModuleInterroPercentageForMoy(mixed $value): void
+    {
+        if ($value === null || $value === '') {
+            return;
+        }
+
+        $interro = (float) $value;
+        $this->module_dev_percentage_for_moy = round(max(0, min(1, 1 - $interro)));
+    }
+
+    public function updatedModuleDevPercentageForMoy(mixed $value): void
+    {
+        if ($value === null || $value === '') {
+            return;
+        }
+
+        $devoir = (float) $value;
+        $this->module_interro_percentage_for_moy = round(max(0, min(1, 1 - $devoir)));
+    }
+
+    public function saveNewTrades(): void
+    {
+        $validated = $this->validate([
+            'module_interro_percentage_for_moy'   => 'nullable|numeric|min:0|max:1',
+            'module_dev_percentage_for_moy'       => 'nullable|numeric|min:0|max:1',
+            'percentage_to_be_declared_successed' => 'nullable|numeric|min:0|max:100',
+            'default_module_limit_to_be_validated' => 'nullable|numeric|min:0|max:100',
+            'rattrap_exam_limit_value'            => 'nullable|numeric|min:0|max:20',
+        ]);
+
+        $interro = $this->module_interro_percentage_for_moy;
+        $devoir  = $this->module_dev_percentage_for_moy;
+
+        if (($interro !== null || $devoir !== null) && ($interro === null || $devoir === null)) {
+            $this->addError('module_interro_percentage_for_moy', 'Les deux pourcentages (interro et devoir) doivent être renseignés ensemble.');
+            return;
+        }
+
+        if ($interro !== null && $devoir !== null && abs(((float) $interro + (float) $devoir)) != 1) {
+            $this->addError('module_interro_percentage_for_moy', 'La somme du % interro et du % devoir doit être égale à 1.');
+            $this->addError('module_dev_percentage_for_moy', 'La somme du % interro et du % devoir doit être égale à 1.');
+            return;
+        }
+
+        $schoolYear = $this->activeYear;
+
+        if (! $schoolYear) {
+            $this->addError('module_interro_percentage_for_moy', "Aucune année scolaire active n'a été trouvée.");
+            return;
+        }
+
+        $schoolYear->update($validated);
+
+        unset($this->activeYear);
+
+        broadcast(new DataUpdatedEvent(tenant('id')));
+
+        $this->notification()->success(
+            title: 'Paramètres nouveaux métiers mis à jour',
+            description: 'Les seuils et pourcentages ont été enregistrés avec succès.',
         );
     }
 

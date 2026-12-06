@@ -19,6 +19,11 @@ return new class extends Migration
             $table->string('slug')->unique();
             $table->integer('active_period')->nullable();
             $table->float('min_average_to_pass')->default(10.0);
+            $table->float('module_interro_percentage_for_moy')->default(0.3);
+            $table->float('module_dev_percentage_for_moy')->default(0.7);
+            $table->float('percentage_to_be_declared_successed')->default(50.0);
+            $table->float('default_module_limit_to_be_validated')->default(10.0);
+            $table->float('rattrap_exam_limit_value')->default(10.0);
             $table->string('devoirs_type')->default('devoir1-devoir2');
             $table->integer('min_year')->unique();
             $table->integer('max_year')->unique();

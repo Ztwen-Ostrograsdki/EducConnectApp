@@ -33,6 +33,12 @@ class SchoolYear extends Model
         'active_period',
         'min_average_to_pass',
         'devoirs_type',
+
+        'module_interro_percentage_for_moy',
+        'module_dev_percentage_for_moy',
+        'percentage_to_be_declared_successed',
+        'default_module_limit_to_be_validated',
+        'rattrap_exam_limit_value',
     ];
 
 
@@ -46,6 +52,14 @@ class SchoolYear extends Model
         'is_closed' => 'boolean',
         'periods' => 'array',
         'marks_locked_for_periods' => 'array',
+        
+
+        #NOUVEAUX CHAMPS POUR LES NOUVEAUX METIERS
+        'module_interro_percentage_for_moy' => 'float',
+        'module_dev_percentage_for_moy' => 'float',
+        'percentage_to_be_declared_successed' => 'float',
+        'default_module_limit_to_be_validated' => 'float',
+        'rattrap_exam_limit_value' => 'float',
 
     ];
 

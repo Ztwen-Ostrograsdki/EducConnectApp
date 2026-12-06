@@ -29,6 +29,13 @@ class CreateSchoolYear extends Component
     public string $periode_type = 'Semestre';
     public array $periods = [];
 
+    // Section nouveaux métiers
+    public ?float $module_interro_percentage_for_moy = null;
+    public ?float $module_dev_percentage_for_moy = null;
+    public ?float $percentage_to_be_declared_successed = null;
+    public ?float $default_module_limit_to_be_validated = null;
+    public ?float $rattrap_exam_limit_value = null;
+
     private const DRAFT_TTL_MINUTES = 120;
 
     public function mount(): void
@@ -69,6 +76,13 @@ class CreateSchoolYear extends Component
         $this->year_max      = $draft['year_max']     ?? null;
         $this->devoirs_type  = $draft['devoirs_type']     ?? 'devoir1-devoir2';
 
+        // Nouveaux métiers
+        $this->module_interro_percentage_for_moy   = $draft['module_interro_percentage_for_moy']   ?? null;
+        $this->module_dev_percentage_for_moy       = $draft['module_dev_percentage_for_moy']       ?? null;
+        $this->percentage_to_be_declared_successed = $draft['percentage_to_be_declared_successed'] ?? null;
+        $this->default_module_limit_to_be_validated = $draft['default_module_limit_to_be_validated'] ?? null;
+        $this->rattrap_exam_limit_value            = $draft['rattrap_exam_limit_value']            ?? null;
+
         if (empty($this->periods)) {
             $this->initPeriods();
         }
@@ -90,6 +104,14 @@ class CreateSchoolYear extends Component
             'year_min'     => $this->year_min,
             'year_max'     => $this->year_max,
             'devoirs_type' => $this->devoirs_type,
+
+            // Nouveaux métiers
+            'module_interro_percentage_for_moy'   => $this->module_interro_percentage_for_moy,
+            'module_dev_percentage_for_moy'       => $this->module_dev_percentage_for_moy,
+            'percentage_to_be_declared_successed' => $this->percentage_to_be_declared_successed,
+            'default_module_limit_to_be_validated' => $this->default_module_limit_to_be_validated,
+            'rattrap_exam_limit_value'            => $this->rattrap_exam_limit_value,
+
             'saved_at'     => now(),
         ]);
     }
@@ -107,7 +129,16 @@ class CreateSchoolYear extends Component
     public function discardDraft(): void
     {
         $this->clearDraft();
-        $this->reset(['schoolYear', 'year_min', 'year_max']);
+        $this->reset([
+            'schoolYear',
+            'year_min',
+            'year_max',
+            'module_interro_percentage_for_moy',
+            'module_dev_percentage_for_moy',
+            'percentage_to_be_declared_successed',
+            'default_module_limit_to_be_validated',
+            'rattrap_exam_limit_value',
+        ]);
         $this->periode_type = 'Semestre';
         $this->initPeriods();
 
@@ -131,7 +162,81 @@ class CreateSchoolYear extends Component
                 'unique:school_years,slug',
             ],
             'periode_type' => ['required', 'string', Rule::in(config('app.periode_types'))],
+
+            // Nouveaux métiers — pourcentages / seuils (interro + devoir = 1)
+            'module_interro_percentage_for_moy'   => ['nullable', 'numeric', 'min:0', 'max:1'],
+            'module_dev_percentage_for_moy'       => ['nullable', 'numeric', 'min:0', 'max:1'],
+            'percentage_to_be_declared_successed' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'default_module_limit_to_be_validated' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'rattrap_exam_limit_value'            => ['nullable', 'numeric', 'min:0', 'max:20'],
         ], $this->periodsRules());
+    }
+
+    /**
+     * Complète automatiquement l'autre part pour que interro + devoir = 1.
+     */
+    public function updatedModuleInterroPercentageForMoy(mixed $value): void
+    {
+        if ($value === null || $value === '') {
+            return;
+        }
+
+        $interro = (float) $value;
+        $this->module_dev_percentage_for_moy = round(max(0, min(1, 1 - $interro)));
+    }
+
+    public function updatedModuleDevPercentageForMoy(mixed $value): void
+    {
+        if ($value === null || $value === '') {
+            return;
+        }
+
+        $devoir = (float) $value;
+        $this->module_interro_percentage_for_moy = round(max(0, min(1, 1 - $devoir)));
+    }
+
+    /**
+     * Vérifie que interro + devoir = 1 (ou les deux vides).
+     * @return bool true si valide
+     */
+    protected function validateModulePercentagesSum(): bool
+    {
+        $interro = $this->module_interro_percentage_for_moy;
+        $devoir  = $this->module_dev_percentage_for_moy;
+
+        // Normalise les chaînes vides en null
+        if ($interro === '' || $interro === null) {
+            $interro = null;
+        }
+        if ($devoir === '' || $devoir === null) {
+            $devoir = null;
+        }
+
+        if ($interro === null && $devoir === null) {
+            return true;
+        }
+
+        if ($interro === null || $devoir === null) {
+            $this->addError(
+                'module_interro_percentage_for_moy',
+                'Les deux pourcentages (interro et devoir) doivent être renseignés ensemble.'
+            );
+            return false;
+        }
+
+        if (abs(((float) $interro + (float) $devoir)) != 1) {
+            $this->addError(
+                'module_interro_percentage_for_moy',
+                'La somme du % interro et du % devoir doit être égale à 1.'
+            );
+            $this->addError(
+                'module_dev_percentage_for_moy',
+                'La somme du % interro et du % devoir doit être égale à 1.'
+            );
+            return false;
+        }
+
+        return true;
     }
 
     /*
@@ -143,6 +248,10 @@ class CreateSchoolYear extends Component
     public function create(): void
     {
         $this->validate();
+
+        if (! $this->validateModulePercentagesSum()) {
+            return;
+        }
 
         try {
             [$startYear, $endYear] = explode('-', $this->schoolYear);
@@ -156,6 +265,13 @@ class CreateSchoolYear extends Component
                 'devoirs_type' => $this->devoirs_type,
                 'locked_for_period' => null,
                 'marks_locked_for_periods' => null,
+
+                // Nouveaux métiers
+                'module_interro_percentage_for_moy'   => $this->module_interro_percentage_for_moy,
+                'module_dev_percentage_for_moy'       => $this->module_dev_percentage_for_moy,
+                'percentage_to_be_declared_successed' => $this->percentage_to_be_declared_successed,
+                'default_module_limit_to_be_validated' => $this->default_module_limit_to_be_validated,
+                'rattrap_exam_limit_value'            => $this->rattrap_exam_limit_value,
             ]);
 
             if ($done) {
