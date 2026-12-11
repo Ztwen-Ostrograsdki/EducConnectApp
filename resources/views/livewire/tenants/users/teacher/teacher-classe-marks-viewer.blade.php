@@ -259,7 +259,7 @@
                                     @endif
                                 </td>
 
-                                @if ($showActionsColumn && isset($row['moy_coef']))
+                                @if (!$this->classe->is_locked && !$this->classe->is_closed && $showActionsColumn && isset($row['moy_coef']))
                                     <td class="px-3 py-3 text-center">
                                         <button title="Modifier les notes de {{ $student->getFullName() }}"
                                             wire:click="editStudentMark({{ $student->id }})"
@@ -284,7 +284,7 @@
                             </tr>
 
                             {{-- ===== ÉDITION INLINE ===== --}}
-                            @if ($editingStudentId === $student->id)
+                            @if (!$this->classe->is_locked && !$this->classe->is_closed && $editingStudentId === $student->id)
                                 <tr wire:key="edit-row-{{ $student->id }}" class="bg-indigo-500/[0.04]">
                                     <td colspan="{{ $totalColumns }}" class="p-0">
                                         <div

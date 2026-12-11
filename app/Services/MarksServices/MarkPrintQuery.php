@@ -86,10 +86,7 @@ class MarkPrintQuery
                   ->where('classe_id', $classe->id)
                   ->whereNull('ended_at')
             ),
-            'withLeaves' => $query->whereHas('yearlyStudentsLeaves', fn ($q) =>
-                $q->where('school_year_id', $classe->school_year_id)
-                  ->where('classe_id', $classe->id)
-                  ->whereNull('ended_at')),
+            'withLeaves' => $query->where('is_active', true),
             default => $query->where('is_active', true),
         };
 
@@ -124,9 +121,12 @@ class MarkPrintQuery
      */
     public static function computeSubjectMoy(array $studentMarks, array $devoirColumns, float $coefficient): array
     {
+        
+
         $values = [];
+
         foreach (array_merge(self::INTERRO_TYPES, $devoirColumns) as $type) {
-            $values[$type] = $studentMarks[$type]['value'] ?? null;
+            $values[$type] = $studentMarks['marks'][$type]['value'] ?? null;
         }
 
         $interroValues = array_filter(array_intersect_key($values, array_flip(self::INTERRO_TYPES)), fn ($v) => ! is_null($v));
@@ -185,6 +185,7 @@ class MarkPrintQuery
         ?int $subjectId
     ): array {
         $devoirColumns = array_keys(self::devoirColumns($devoirsType));
+
         $cacheService = app(ClasseSubjectMarksCacheService::class);
 
         $allRows = [];
@@ -207,11 +208,15 @@ class MarkPrintQuery
                     // ─── Mode matière unique : détail interro/devoirs/moy/moy_coef ──
                     $cs = $subjects->first();
                     $marksData = $cacheService->get($classe->id, $cs->subject_id, $period, $schoolYearId);
+
                     $studentMarks = $marksData[$student->id] ?? [];
 
                     $coef = $classe->getCoefValueOfSubject($cs->subject_id);
 
                     $computed = self::computeSubjectMoy($studentMarks, $devoirColumns, (float) $coef);
+
+                    // dd($marksData, $computed);
+
 
                     $classeRows[] = [
                         'student'          => $student,
@@ -298,6 +303,7 @@ class MarkPrintQuery
 
     public static function resolveDocTitle(array $config, ?int $subjectId = null, ?int $period = null, ?int $schoolYearId = null): string
     {
+        
         $doc_title = 'Liste des notes';
 
         if ($period && $schoolYearId) {
@@ -312,6 +318,10 @@ class MarkPrintQuery
             }
 
            
+        }
+        else{
+
+            $schoolYear = SchoolYear::find($schoolYearId);
         }
 
         if ($subjectId) {

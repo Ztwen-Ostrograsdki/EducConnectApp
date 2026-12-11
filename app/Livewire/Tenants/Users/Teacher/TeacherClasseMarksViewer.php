@@ -12,9 +12,11 @@ use App\Services\ClassesServices\ClasseEffectifsService;
 use App\Services\MarksServices\ClasseSubjectMarksCacheService;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 use WireUi\Traits\WireUiActions;
 
+#[Title("Notes de classe")]
 class TeacherClasseMarksViewer extends Component
 {
     use WireUiActions;

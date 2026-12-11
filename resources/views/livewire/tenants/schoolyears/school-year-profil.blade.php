@@ -83,7 +83,7 @@
                 <div class="flex flex-wrap gap-2" wire:loading.class="opacity-50 pointer-events-none"
                     wire:target="activateSchoolYear('{{ $school_year_model->slug }}'),deactivateSchoolYear('{{ $school_year_model->slug }}'),closeSchoolYear('{{ $school_year_model->slug }}'),reopenSchoolYear('{{ $school_year_model->slug }}'),deleteSchoolYear('{{ $school_year_model->slug }}'),restoreSchoolYear('{{ $school_year_model->slug }}'),activateYearlyBulletin('{{ $school_year_model->slug }}'),desactivateYearlyBulletin('{{ $school_year_model->slug }}')">
 
-                    @if ($school_year_model->is_active)
+                    @if ($school_year_model->is_active && !$school_year_model->is_closed)
                         <a href="{{ route('tenant.schoolYears.edit', ['school_year' => $school_year_model->slug]) }}"
                             class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-medium
                               bg-white/[0.05] border border-white/[0.1] text-slate-300
@@ -196,17 +196,19 @@
 
         {{-- ========== TOGGLE BULLETINS ========== --}}
         <div class="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5">
-            <label class="group flex items-center justify-between gap-4 cursor-pointer select-none"
+            <label
+                title="Cliquer pour {{ $school_year_model->yearly_average_is_visible ? ' masquer ' : ' rendre accessibles ' }} les bulletins annuels aux parents et enseignants!"
+                class="group flex items-center justify-between gap-4 cursor-pointer select-none hover:shadow hover:shadow-slate-500 hover:rounded-2xl p-2"
                 wire:loading.class="opacity-60 pointer-events-none"
                 wire:target="activateYearlyBulletin('{{ $school_year_model->slug }}'),desactivateYearlyBulletin('{{ $school_year_model->slug }}')">
 
                 <div class="min-w-0">
                     <p
                         class="text-sm font-medium
-                              {{ $school_year_model->yearly_average_is_visible ? 'text-emerald-400' : 'text-slate-300' }}">
+                              {{ $school_year_model->yearly_average_is_visible ? 'text-emerald-400' : 'text-red-500' }}">
                         <span wire:loading.remove
                             wire:target="activateYearlyBulletin('{{ $school_year_model->slug }}'),desactivateYearlyBulletin('{{ $school_year_model->slug }}')">
-                            {{ $school_year_model->yearly_average_is_visible ? 'Bulletins annuels visibles' : 'Bulletins annuels masqués' }}
+                            {{ $school_year_model->yearly_average_is_visible ? 'Les bulletins annuels sont visibles' : 'Les bulletins annuels sont masqués' }}
                         </span>
                         <span wire:loading
                             wire:target="activateYearlyBulletin('{{ $school_year_model->slug }}'),desactivateYearlyBulletin('{{ $school_year_model->slug }}')"
@@ -215,9 +217,10 @@
                             Mise à jour…
                         </span>
                     </p>
-                    <p class="text-xs text-slate-500 mt-0.5">
+                    <p
+                        class="text-xs {{ $school_year_model->yearly_average_is_visible ? 'text-green-600/60' : 'text-red-300' }}  mt-0.5">
                         {{ $school_year_model->yearly_average_is_visible
-                            ? 'Les élèves peuvent consulter leurs bulletins annuels'
+                            ? 'Les enseignants et les parents peuvent consulter les bulletins annuels'
                             : 'Les bulletins annuels ne sont pas accessibles' }}
                     </p>
                 </div>
@@ -241,7 +244,7 @@
                                  transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]">
                         <x-lucide-eye
                             class="w-3 h-3 text-emerald-600 opacity-0 peer-checked:opacity-100 absolute transition-opacity" />
-                        <x-lucide-eye-off class="w-3 h-3 text-slate-400 peer-checked:opacity-0 transition-opacity" />
+                        <x-lucide-eye-off class="w-3 h-3 text-red-400 peer-checked:opacity-0 transition-opacity" />
                     </span>
                 </span>
             </label>

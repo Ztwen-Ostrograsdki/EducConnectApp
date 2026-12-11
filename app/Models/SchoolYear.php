@@ -2,6 +2,16 @@
 
 namespace App\Models;
 
+use App\Exceptions\SchoolYearCannotBeDeleteException;
+use App\Models\Classe;
+use App\Models\ClasseSubjectOfSchoolYear;
+use App\Models\Mark;
+use App\Models\Payment;
+use App\Models\Presence;
+use App\Models\TeacherYearlyAccess;
+use App\Models\TutorYearlyAccess;
+use App\Models\User;
+use App\Notifications\RealTimeNotification;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -76,6 +86,40 @@ class SchoolYear extends Model
 
             }
 
+        });
+
+
+        static::deleting(function ($model) {
+
+            $director = User::first();
+
+            $schoolYear = $model;
+
+            $schoolYearSlug = $schoolYear->slug;
+
+
+            $is_deletable = count($schoolYear->classes) == 0;
+
+            if(!$is_deletable){
+
+                $message = "L'année scolaire {$schoolYearSlug} ne peut être supprimée car, elle est réferencée à des données sensibles comme des classes, des matières,...";
+
+                if($director){
+
+                    $director->notify(new RealTimeNotification(
+                        userEmail: $director?->email,
+                        tenantId: $director->tenant_id,
+                        title:             "Vous ne pouvez pas supprimer cette classe!",
+                        message:           $message,
+                        type:              'error',
+                    ));
+                }
+
+                throw new SchoolYearCannotBeDeleteException(
+                    $message
+                );
+
+            }
         });
     }
 

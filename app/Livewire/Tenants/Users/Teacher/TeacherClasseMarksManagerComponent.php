@@ -66,6 +66,8 @@ class TeacherClasseMarksManagerComponent extends Component
         $this->subject_slug  = $subject_slug;
         $this->classe_subject_id = $this->classe_subject->id;
 
+        if(!$this->classe || $this->classe->is_locked || !$this->classe->is_active) return abort(403);
+
         $this->loadActivePeriod();
 
         // $this->period = session()->get($this->lastPeriodSessionKey());

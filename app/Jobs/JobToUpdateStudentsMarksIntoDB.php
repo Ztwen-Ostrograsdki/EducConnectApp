@@ -32,6 +32,8 @@ class JobToUpdateStudentsMarksIntoDB implements ShouldQueue
 
     public string $schoolYearSlug = '';
 
+    public ?User $director;
+
     /**
      * Délai maximum (en heures, depuis la saisie) pendant lequel une note reste
      * modifiable ou supprimable. null = pas de limite.
@@ -41,12 +43,13 @@ class JobToUpdateStudentsMarksIntoDB implements ShouldQueue
 
     public function __construct(
         public string $tenantId,
-        public int $teacherId,
+        public ?int $teacherId,
         public int $classeId,
         public int $subjectId,
         public int $period,
         public array $data,
         public ?int $schoolYearId = null,
+        public bool $is_director = false,
     ) {}
 
     // ─────────────────────────────────────────────────────────────────────
@@ -65,12 +68,14 @@ class JobToUpdateStudentsMarksIntoDB implements ShouldQueue
         // Un seul initialize, avant toute requête sur la base du tenant.
         tenancy()->initialize($tenant);
 
+        $director = User::first();
+
         try {
             $delay = $tenant->mark_updatable_time_delay;
 
             $this->mark_updatable_time_delay = is_null($delay) ? null : (int) $delay;
 
-            if (!User::first()) {
+            if (!$director) {
                 $this->fail("COMPTE DIRECTEUR INEXISTANT : IMPOSSIBLE D'ENREGISTRER DES NOTES AVANT LE COMPTE DIRECTEUR");
                 return;
             }
@@ -80,7 +85,11 @@ class JobToUpdateStudentsMarksIntoDB implements ShouldQueue
             }
 
             try {
+
+                $this->director = $director;
+
                 $this->processUpdates();
+
             } finally {
                 broadcast(new DataUpdatedEvent($this->tenantId));
             }
@@ -125,26 +134,43 @@ class JobToUpdateStudentsMarksIntoDB implements ShouldQueue
 
     private function processUpdates(): void
     {
-        $teacher = Teacher::find($this->teacherId);
+        if(!$this->is_director){
 
-        if (!$teacher) {
-            $this->fail("Compte enseignant introuvable ou supprimé");
-            return;
-        }
+            $teacher = Teacher::find($this->teacherId);
 
-        if ($teacher->blocked || $teacher->user?->blocked) {
-            $this->abortWithNotification($teacher, "Votre compte est bloqué, vous ne pouvez pas mettre à jour de notes!", "Compte enseignant bloqué");
-            return;
-        }
+            if (!$teacher) {
+                $this->fail("Compte enseignant introuvable ou supprimé");
+                return;
+            }
 
-        if (!$teacher->hasValidAccessForYear()) {
-            $this->abortWithNotification($teacher, "Vous n'avez pas d'accès aux classes cette année ou il a été désactivé!");
-            return;
+            if ($teacher->blocked || $teacher->user?->blocked) {
+                $this->abortWithNotification($teacher, "Votre compte est bloqué, vous ne pouvez pas mettre à jour de notes!", "Compte enseignant bloqué");
+                return;
+            }
+
+            if (!$teacher->hasValidAccessForYear()) {
+                $this->abortWithNotification($teacher, "Vous n'avez pas d'accès aux classes cette année ou il a été désactivé!");
+                return;
+            }
         }
 
         $classe = Classe::find($this->classeId);
 
         $subject = Subject::find($this->subjectId);
+
+        if($this->is_director){
+
+            $user = $this->director;
+        }
+        elseif(!$this->is_director && $teacher && $teacher->user){
+
+            $user = $teacher->user;
+            
+        }
+        else{
+
+            return;
+        }
 
         if (!$classe || !$subject) {
 
@@ -169,9 +195,12 @@ class JobToUpdateStudentsMarksIntoDB implements ShouldQueue
             return;
         }
 
-        if ($classe->locked_for_teachers && in_array($this->teacherId, $classe->locked_for_teachers)) {
-            $this->abortWithNotification($teacher, "Votre accès à la classe {$this->classe_name} a été désactivé!");
-            return;
+        if(!$this->is_director){
+            
+            if ($classe->locked_for_teachers && in_array($this->teacherId, $classe->locked_for_teachers)) {
+                $this->abortWithNotification($teacher, "Votre accès à la classe {$this->classe_name} a été désactivé!");
+                return;
+            }
         }
 
         $devoirTypes = $this->devoirTypesForTenant();
@@ -204,8 +233,8 @@ class JobToUpdateStudentsMarksIntoDB implements ShouldQueue
 
                 report($e);
 
-                $this->notifyTeacher(
-                    $teacher,
+                $this->notifyEditor(
+                    $user,
                     "NOTES NON MISES A JOUR",
                     "La mise à jour des notes de {$this->subject_name} de l'apprenant {$student->getFullName()} (classe : {$this->classe_name}) a échoué. Les raisons : " . cutter($e->getMessage(), 1200),
                     'error'
@@ -214,8 +243,8 @@ class JobToUpdateStudentsMarksIntoDB implements ShouldQueue
         }
 
         if ($failures > 0) {
-            $this->notifyTeacher(
-                $teacher,
+            $this->notifyEditor(
+                $user,
                 "MISE A JOUR DE NOTES DE CLASSE TERMINEE AVEC ERREURS",
                 "La mise à jour des notes de {$this->subject_name} de la classe {$this->classe_name} est terminée, mais {$failures} apprenant(s) n'ont pas pu être mis à jour.",
                 'warning'
@@ -224,8 +253,8 @@ class JobToUpdateStudentsMarksIntoDB implements ShouldQueue
             return;
         }
 
-        $this->notifyTeacher(
-            $teacher,
+        $this->notifyEditor(
+            $user,
             "MISE A JOUR DE NOTES DE CLASSE TERMINEE",
             "La mise à jour des notes de {$this->subject_name} de la classe {$this->classe_name} que vous avez lancée est terminée.",
             'success'
@@ -387,11 +416,16 @@ class JobToUpdateStudentsMarksIntoDB implements ShouldQueue
      */
     private function isMarkLocked(Mark $mark): bool
     {
-        if ($this->mark_updatable_time_delay === null) {
-            return false;
+        if(!$this->is_director){
+
+            if ($this->mark_updatable_time_delay === null) {
+                return false;
+            }
+
+            return $mark->created_at->lt(now()->subHours($this->mark_updatable_time_delay));
         }
 
-        return $mark->created_at->lt(now()->subHours($this->mark_updatable_time_delay));
+        return false;
     }
 
     /**
@@ -430,10 +464,10 @@ class JobToUpdateStudentsMarksIntoDB implements ShouldQueue
     //  Notifications
     // ─────────────────────────────────────────────────────────────────────
 
-    private function notifyTeacher(Teacher $teacher, string $title, string $message, string $type): void
+    private function notifyEditor(User $user, string $title, string $message, string $type): void
     {
-        $teacher->user?->notify(new RealTimeNotification(
-            userEmail: $teacher->user?->email,
+        $user?->notify(new RealTimeNotification(
+            userEmail: $user?->email,
             tenantId: $this->tenantId,
             title: $title,
             message: $message,
@@ -444,9 +478,9 @@ class JobToUpdateStudentsMarksIntoDB implements ShouldQueue
     /**
      * Notifie l'enseignant de l'échec global puis marque le job comme échoué.
      */
-    private function abortWithNotification(Teacher $teacher, string $message, ?string $failReason = null): void
+    private function abortWithNotification(User $user, string $message, ?string $failReason = null): void
     {
-        $this->notifyTeacher($teacher, "NOTES DE CLASSE NON MISES A JOUR", $message, 'error');
+        $this->notifyEditor($user, "NOTES DE CLASSE NON MISES A JOUR", $message, 'error');
 
         $this->fail($failReason ?? $message);
     }

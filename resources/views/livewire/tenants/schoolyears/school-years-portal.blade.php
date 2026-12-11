@@ -207,7 +207,7 @@
                                     Voir
                                 </a>
 
-                                @if ($school_year->is_active)
+                                @if ($school_year->is_active && !$school_year->is_closed)
                                     <a href="{{ route('tenant.schoolYears.edit', ['school_year' => $school_year->slug]) }}"
                                         class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium
                                           bg-white/[0.04] text-slate-400 border border-white/[0.08]
@@ -271,7 +271,7 @@
 
                                 {{-- Corbeille / Restaurer --}}
                                 @if ($school_year->trashed())
-                                    <button title="Restaurer {{ $school_year->slug }}"
+                                    <button title="Restaurer l'année scolaire {{ $school_year->slug }}"
                                         wire:click="restoreSchoolYear('{{ $school_year->slug }}')"
                                         wire:loading.attr="disabled"
                                         wire:target="restoreSchoolYear('{{ $school_year->slug }}')"

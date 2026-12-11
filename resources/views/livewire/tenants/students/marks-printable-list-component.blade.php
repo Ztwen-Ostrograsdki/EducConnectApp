@@ -1,5 +1,9 @@
 <div class="print-wrapper">
 
+    @php
+        // dd($rows);
+    @endphp
+
     {{-- ═══ BANDEAU RÉPUBLIQUE (image) ═══ --}}
     @unless (($repeatHeader ?? false) && ($isPdf ?? false))
         <div class="doc-banner">

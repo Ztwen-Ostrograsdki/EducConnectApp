@@ -20,6 +20,7 @@ use App\Livewire\Tenants\Classes\MarkRankingPrintableListComponent;
 use App\Livewire\Tenants\Classes\MarkRankingPrintsManagerComponent;
 use App\Livewire\Tenants\Classes\MarksRankingPrintableDocumentsPage;
 use App\Livewire\Tenants\Classes\MigrateStudentsToClassesComponent;
+use App\Livewire\Tenants\Classes\StudentsMarksManagerComponent;
 use App\Livewire\Tenants\Components\MaintenancePage;
 use App\Livewire\Tenants\Epreuves\ManageEpreuves;
 use App\Livewire\Tenants\Filiars\CreateFiliarComponent;
@@ -287,6 +288,8 @@ Route::middleware([
             Route::get('/classes/nouvelle-classe', CreateClasseComponent::class)->name('classes.create');
 
             Route::get('/classes/{classe_slug}/edition', EditClasseComponent::class)->name('classe.edit');
+
+            Route::get('/classes/{classe_slug}/gestion-notes/{subject_slug?}', StudentsMarksManagerComponent::class)->name('classe.students.marks.manager');
 
             Route::get('/classes/migration-des-apprenants/{classe_slug?}', MigrateStudentsToClassesComponent::class)->name('classe.migrate.students');
 

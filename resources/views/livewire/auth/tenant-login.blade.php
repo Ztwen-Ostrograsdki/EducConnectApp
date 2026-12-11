@@ -263,7 +263,7 @@
             @if (tenant()?->school_name)
                 {{ tenant()->school_name }}
             @endif
-            — Accès sécurisé
+            Gérer votre espace avec expertise
         </p>
     </div>
 </div>

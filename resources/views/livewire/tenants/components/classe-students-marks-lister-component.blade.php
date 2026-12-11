@@ -155,19 +155,32 @@
                 </h2>
 
                 @if ($this->classe_subject && $this->classe_subject->teacher)
-                    <div
-                        class="mt-3 inline-flex flex-wrap items-center gap-x-4 gap-y-1
+                    <div class="mt-3 items-center flex gap-2 justify-between">
+                        <div
+                            class="inline-flex flex-wrap items-center gap-x-4 gap-y-1
                                 px-3.5 py-2 rounded-xl bg-sky-500/10 border border-sky-500/20 text-xs">
-                        <span class="inline-flex items-center gap-1.5 text-slate-400">
-                            <x-lucide-user class="w-3.5 h-3.5 text-sky-400" />
-                            <span class="text-amber-400 font-medium">
-                                {{ $this->classe_subject->teacher->getFullName() }}
+                            <span class="inline-flex items-center gap-1.5 text-slate-400">
+                                <x-lucide-user class="w-3.5 h-3.5 text-sky-400" />
+                                <span class="text-amber-400 font-medium">
+                                    {{ $this->classe_subject->teacher->getFullName() }}
+                                </span>
                             </span>
-                        </span>
-                        <span class="inline-flex items-center gap-1.5 text-slate-500">
-                            <x-lucide-phone class="w-3.5 h-3.5" />
-                            {{ $this->classe_subject->teacher->user->contacts }}
-                        </span>
+                            <span class="inline-flex items-center gap-1.5 text-slate-500">
+                                <x-lucide-phone class="w-3.5 h-3.5" />
+                                {{ $this->classe_subject->teacher->user->contacts }}
+                            </span>
+
+                        </div>
+                        @hasrole('directeur')
+                            @if ($this->subject)
+                                <a wire:navigate
+                                    href="{{ route('tenant.classe.students.marks.manager', ['classe_slug' => $classe->slug, 'subject_slug' => $this->subject->slug]) }}"
+                                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 border border-blue-500/60 shadow-sm shadow-blue-950/50 transition-colors duration-150">
+                                    <x-lucide-pen-line class="w-4 h-4 shrink-0" />
+                                    <span>Editer les notes de cette classe</span>
+                                </a>
+                            @endif
+                        @endhasrole
                     </div>
                 @endif
             </div>

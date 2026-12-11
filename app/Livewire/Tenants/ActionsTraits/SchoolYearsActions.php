@@ -5,6 +5,7 @@ namespace App\Livewire\Tenants\ActionsTraits;
 use App\Events\DataUpdatedEvent;
 use App\Events\NewSchoolYearActivatedEvent;
 use App\Events\SchoolYearDesactivatedEvent;
+use App\Exceptions\SchoolYearCannotBeDeleteException;
 use App\Models\SchoolYear;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\On;
@@ -470,10 +471,11 @@ trait SchoolYearsActions{
 
         try {
             
-            // $done = $schoolYear->delete();
-            $done = rand(0, 1);
+            $is_deletable = count($schoolYear->classes) == 0;
 
-            if($done){
+            if($is_deletable){
+
+                $schoolYear->delete();
 
                 $this->notification()->success(
                     title: "L'année scolaire {$schoolYearSlug} supprimée",
@@ -483,10 +485,14 @@ trait SchoolYearsActions{
                 broadcast(new DataUpdatedEvent(tenant('id')));
             }
             else{
+
+                $message = "L'année scolaire {$schoolYearSlug} ne peut être supprimée car, elle est réferencée à des données sensibles comme des classes, des matières,...";
+
                 $this->notification()->error(
                     title: 'Année scolaire non supprimée',
-                    description: "Une erreur est survenue, veuillez réessayer!",
+                    description: $message,
                 );
+
             }
 
         } catch (\Throwable $th) {

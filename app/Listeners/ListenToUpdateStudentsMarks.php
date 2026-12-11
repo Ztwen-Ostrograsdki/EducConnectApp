@@ -18,6 +18,7 @@ class ListenToUpdateStudentsMarks implements ShouldQueue
             period: $event->period,
             data: $event->data,
             schoolYearId: $event->schoolYearId,
+            is_director: $event->is_director
         );
     }
 }
