@@ -178,8 +178,8 @@
                                             {{ $isExpired ? 'text-red-400' : ($subscription->daysRemaining() < 15 ? 'text-amber-400' : 'text-emerald-400') }}">
                                         <span class="inline-flex gap-2 items-center">
                                             <x-lucide-clock-3 class="h-3 w-3" />
-                                            {{ $isExpired ? 'Expiré' : $subscription->daysRemaining() }}
-                                            jours @if ($subscription->id == $subscription->tenant->activeSubscription?->id)
+                                            {{ $isExpired ? 'Expiré' : $subscription->getRemainingsAsString() }}
+                                            @if ($subscription->id == $subscription->tenant->activeSubscription?->id)
                                                 restants
                                             @endif
                                         </span>

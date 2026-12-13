@@ -182,7 +182,7 @@
                                 class=" text-slate-200">{{ $this->activeSubscription->expire_at->format('d/m/Y à H:i:s') }}</span>
                             <span class="mx-0.5 text-slate-600">·</span>
                             <span class=" tabular-nums text-emerald-300">
-                                {{ $this->activeSubscription->daysRemaining() }} jours
+                                {{ $this->activeSubscription->getRemainingsAsString() }}
                             </span>
                             restants
                         </p>
@@ -285,7 +285,7 @@
                                             <span class="w-1 h-1 rounded-full bg-slate-600"></span>
                                             <span
                                                 class="text-emerald-400  tracking-wide drop-shadow-[0_0_2px_rgba(52,211,153,0.5)]">
-                                                {{ $subscription->daysRemaining() }} jours @if ($subscription->id == $this->activeSubscription?->id)
+                                                {{ $subscription->getRemainingsAsString() }} @if ($subscription->id == $this->activeSubscription?->id)
                                                     restants
                                                 @endif
                                             </span>

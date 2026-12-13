@@ -91,7 +91,7 @@
         --white: #FFFFFF;
         --font-serif: 'Georgia', serif;
         --font-sans: 'Inter', sans-serif;
-        --font-mono: 'DM Mono', monospace;
+        --font-mono: 'DM Mono', 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
     }
 
     *,
@@ -314,7 +314,7 @@
         text-align: right;
         padding: 7px 10px;
         font-size: 1.5em;
-        font-family: monospace;
+        font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
         border: thin solid gray;
         display: inline-flex;
         float: right;

@@ -115,9 +115,42 @@ class Subscription extends Model
             && ! $this->isExpired();
     }
 
-    public function daysRemaining(): int
+    public function daysRemaining(bool $just_days = true): int
     {
-        return max(0, now()->diffInDays($this->expire_at, false));
+        $days  = max(0, now()->diffInDays($this->expire_at, false));
+
+        if($just_days) return $days;
+
+        $hours = max(0, now()->diffInHours($this->expire_at, false));
+
+        $minutes = max(0, now()->diffInMinutes($this->expire_at, false));
+
+        if($days > 1) return $days;
+
+        elseif($hours > 1) return $hours;
+
+        elseif($minutes > 1) return $minutes;
+
+        else return 0;
+    }
+
+
+    public function getRemainingsAsString()
+    {
+        $days  = max(0, now()->diffInDays($this->expire_at, false));
+
+        $hours = max(0, now()->diffInHours($this->expire_at, false));
+
+        $minutes = max(0, now()->diffInMinutes($this->expire_at, false));
+
+
+        if($days > 1) return (int)$days . " jours";
+
+        elseif($hours > 1) return (int)$hours . " heures ";
+
+        elseif($minutes > 1) return (int)$minutes . " minutes";
+
+        else return 0;
     }
     
     public function progress(): float
@@ -126,7 +159,7 @@ class Subscription extends Model
 
         $daysCount = ceil($startedAt->diffInDays($this->expire_at, false));
 
-        $remainingDays = $this->daysRemaining();
+        $remainingDays = $this->daysRemaining(just_days: true);
 
         $progress = ($remainingDays / $daysCount) * 100;
 

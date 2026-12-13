@@ -68,11 +68,10 @@
                             </p>
                         </div>
                         <div class="shrink-0 flex flex-col items-end sm:items-center gap-2">
-                            <div class="text-emerald-400 font-bold text-xl drop-shadow-[0_0_5px_rgba(52,211,153,0.4)]">
-                                {{ $this->activeSubscription->daysRemaining() }} jours
+                            <span class="text-xs text-slate-500">Expire dans </span>
+                            <div class="text-emerald-400 font-bold text-xl">
+                                {{ $this->activeSubscription->getRemainingsAsString() }}
                             </div>
-                            <span class="text-xs text-slate-500">restants</span>
-
                             <div
                                 class="h-2 w-full sm:w-32 rounded-full bg-emerald-950/80 overflow-hidden mt-1 ring-1 ring-emerald-500/20">
                                 @php
@@ -172,9 +171,10 @@
 
                                             @if (!$subscription->isExpired() && $subscription->status === 'active')
                                                 <span class="w-1 h-1 rounded-full bg-slate-600"></span>
+                                                Expire dans
                                                 <span
                                                     class="text-emerald-400 font-medium tracking-wide drop-shadow-[0_0_2px_rgba(52,211,153,0.5)]">
-                                                    {{ $subscription->daysRemaining() }} j restants
+                                                    {{ $subscription->getRemainingsAsString() }}
                                                 </span>
                                             @endif
                                         </p>

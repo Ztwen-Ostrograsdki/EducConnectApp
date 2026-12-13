@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Tenants\Classes;
 
-
 use App\Events\InitProcessToUpdateStudentsMarksEvent;
 use App\Livewire\Tenants\ActionsTraits\ClassesActions;
 use App\Models\Classe;
@@ -15,7 +14,6 @@ use App\Services\MarksServices\ClasseSubjectMarksCacheService;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
-use Livewire\Attributes\Session;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use WireUi\Traits\WireUiActions;
@@ -32,12 +30,11 @@ class StudentsMarksManagerComponent extends Component
 
     public string $classe_slug;
 
-    #[Session('director_classe_students_marks_manage_subject')]
-    public ?string $subject_slug;
+    public ?string $subject_slug = null;
 
-    public ?int $classe_subject_id;
+    public ?int $classe_subject_id = null;
 
-    public ?int $period;
+    public ?int $period = null;
 
     public ?int $editingStudentId = null;
 
@@ -47,30 +44,39 @@ class StudentsMarksManagerComponent extends Component
 
     public function mount(string $classe_slug, ?string $subject_slug = null)
     {
-        if(!$classe_slug) return abort(404);
+        if (!$classe_slug) {
+            abort(404);
+        }
 
-        $this->classe_slug  = $classe_slug;
+        $this->classe_slug = $classe_slug;
 
         $this->loadActivePeriod();
 
-        if($this->subject_slug){
-
-            $this->subject_slug  = $subject_slug;
-
-            $this->classe_subject_id = $this->classe_subject?->id;
-
-            $this->loadPendingEditsFromSession();
+        // Priorité à l'URL
+        if ($subject_slug) {
+            $this->subject_slug = $subject_slug;
+            session()->put($this->subjectSessionKey(), $subject_slug);
+        }
+        // Sinon on regarde la session
+        elseif (session()->has($this->subjectSessionKey())) {
+            $this->subject_slug = session()->get($this->subjectSessionKey());
+        }
+        // Aucune matière → on nettoie les sessions liées aux notes
+        else {
+            $this->clearMarksSessions();
+            $this->subject_slug = null;
         }
 
-        
+        if ($this->subject_slug) {
+            $this->classe_subject_id = $this->classe_subject?->id;
+        }
 
-        
+        $this->loadPendingEditsFromSession();
     }
 
     public function loadActivePeriod()
     {
-        if($this->activeYear && $this->activeYear->is_active && $this->activeYear->active_period){
-
+        if ($this->activeYear && $this->activeYear->is_active && $this->activeYear->active_period) {
             $this->period = $this->activeYear->active_period;
         }
     }
@@ -79,7 +85,6 @@ class StudentsMarksManagerComponent extends Component
     public function reloaddata()
     {
         unset($this->marksData);
-
         $this->counter++;
     }
 
@@ -93,23 +98,69 @@ class StudentsMarksManagerComponent extends Component
         $this->loadPendingEditsFromSession();
     }
 
-    // ─── Session (modifications en attente) ──────────────────────────
+    public function updatedSubjectSlug(?string $slug)
+    {
+        if ($slug && $slug !== '') {
+            return $this->redirectRoute(
+                name: 'tenant.classe.students.marks.manager',
+                parameters: [
+                    'classe_slug'  => $this->classe_slug,
+                    'subject_slug' => $slug,
+                ],
+                navigate: true
+            );
+        }
+
+        // Désélection
+        session()->forget($this->subjectSessionKey());
+        $this->subject_slug = null;
+        $this->classe_subject_id = null;
+
+        return $this->redirectRoute(
+            name: 'tenant.classe.students.marks.manager',
+            parameters: ['classe_slug' => $this->classe_slug],
+            navigate: true
+        );
+    }
+
+    // ─── Session helpers ───────────────────────────────────────────────
+
+    private function subjectSessionKey(): string
+    {
+        return "director_marks_subject:{$this->classe_slug}";
+    }
 
     private function pendingEditsSessionKey(): string
     {
         return "director_marks_edit:{$this->classe_subject_id}:pending:{$this->period}";
     }
 
+    private function clearMarksSessions(): void
+    {
+        session()->forget($this->subjectSessionKey());
+
+        // On nettoie tous les pending edits de cette classe
+        $keys = collect(session()->all())
+            ->keys()
+            ->filter(fn ($k) => str_starts_with($k, "director_marks_edit:"));
+
+        foreach ($keys as $key) {
+            session()->forget($key);
+        }
+    }
+
     private function loadPendingEditsFromSession(): void
     {
-        $this->pendingEdits = $this->period
+        $this->pendingEdits = ($this->period && $this->classe_subject_id)
             ? session()->get($this->pendingEditsSessionKey(), [])
             : [];
     }
 
     private function savePendingEditsToSession(): void
     {
-        if (!$this->period) return;
+        if (!$this->period || !$this->classe_subject_id) {
+            return;
+        }
 
         session()->put($this->pendingEditsSessionKey(), $this->pendingEdits);
     }
@@ -121,24 +172,23 @@ class StudentsMarksManagerComponent extends Component
         return str_replace('.', ',', $formatted);
     }
 
-    // ─── Edition d'un apprenant ────────────────────────────────────────
+    // ─── Édition d'un apprenant ────────────────────────────────────────
 
-    /**
-     * Ouvre le formulaire d'édition pour un apprenant : un champ par note
-     * actuellement non nulle (nombre de champs figé au moment de l'ouverture).
-     */
     public function editStudentMark(int $student_id)
     {
-        if (!$this->period) return;
+        if (!$this->period) {
+            return;
+        }
 
         $student = $this->students->firstWhere('id', $student_id);
 
-        if (!$student) return;
+        if (!$student) {
+            return;
+        }
 
         $currentMarks = [];
 
-        if($this->marksData[$student_id] && $this->marksData[$student_id]['marks']){
-
+        if (isset($this->marksData[$student_id]['marks'])) {
             $currentMarks = $this->marksData[$student_id]['marks'];
         }
 
@@ -160,8 +210,6 @@ class StudentsMarksManagerComponent extends Component
 
         $this->editingStudentId = $student_id;
 
-        // Si une édition est déjà en attente pour cet apprenant, on repart de là où
-        // l'enseignant s'était arrêté ; sinon on part des valeurs actuelles en base.
         $pending = $this->pendingEdits[$student_id] ?? null;
 
         $this->editInputs = [];
@@ -181,21 +229,19 @@ class StudentsMarksManagerComponent extends Component
         $this->editInputs = [];
     }
 
-    /**
-     * Valide et enregistre en session les modifications de l'apprenant en cours d'édition.
-     */
     public function finishEditStudentMark(): void
     {
-        if (!$this->editingStudentId) return;
+        if (!$this->editingStudentId) {
+            return;
+        }
 
         $studentId = $this->editingStudentId;
-        $student = $this->students->firstWhere('id', $studentId);
+        $student   = $this->students->firstWhere('id', $studentId);
 
         try {
             $values = [];
 
             foreach ($this->editInputs as $type => $raw) {
-
                 $raw = trim((string) $raw);
 
                 if ($raw === '') {
@@ -204,7 +250,7 @@ class StudentsMarksManagerComponent extends Component
                 }
 
                 $normalized = str_replace(',', '.', $raw);
-                $label = $this->markColumns()[$type] ?? $type;
+                $label      = $this->markColumns()[$type] ?? $type;
 
                 if (!is_numeric($normalized)) {
                     throw new \InvalidArgumentException("La valeur \"{$raw}\" n'est pas une note valide pour \"{$label}\".");
@@ -220,7 +266,6 @@ class StudentsMarksManagerComponent extends Component
             }
 
             $this->pendingEdits[$studentId] = $values;
-
             $this->savePendingEditsToSession();
 
             $this->editingStudentId = null;
@@ -243,7 +288,6 @@ class StudentsMarksManagerComponent extends Component
     public function removePendingEdit(int $student_id): void
     {
         unset($this->pendingEdits[$student_id]);
-
         $this->savePendingEditsToSession();
     }
 
@@ -251,7 +295,7 @@ class StudentsMarksManagerComponent extends Component
     {
         $this->pendingEdits = [];
 
-        if ($this->period) {
+        if ($this->period && $this->classe_subject_id) {
             session()->forget($this->pendingEditsSessionKey());
         }
 
@@ -261,9 +305,6 @@ class StudentsMarksManagerComponent extends Component
         ]);
     }
 
-    /**
-     * Lance la mise à jour globale : dispatch l'event, puis vide la session.
-     */
     public function confirmMarksUpdate(): void
     {
         if (empty($this->pendingEdits)) {
@@ -281,7 +322,6 @@ class StudentsMarksManagerComponent extends Component
             ])
             ->values()
             ->all();
-        
 
         event(new InitProcessToUpdateStudentsMarksEvent(
             tenantId: tenancy()->tenant->id,
@@ -295,7 +335,6 @@ class StudentsMarksManagerComponent extends Component
         ));
 
         $this->pendingEdits = [];
-
         session()->forget($this->pendingEditsSessionKey());
 
         $this->notification()->send([
@@ -305,30 +344,30 @@ class StudentsMarksManagerComponent extends Component
         ]);
     }
 
-    // ─── Computed existants ────────────────────────────────────────────
+    // ─── Computed ──────────────────────────────────────────────────────
 
     #[Computed]
     public function classe_subject()
     {
-        if(!$this->subject_slug) return null;
+        if (!$this->subject_slug) {
+            return null;
+        }
 
         $classe_subject = ClasseSubjectOfSchoolYear::with(['teacher', 'classe', 'subject'])
-                   ->whereHas('classe', fn($qc) =>
-                        $qc->where('slug', $this->classe_slug)
-                   )
-                   ->whereHas('subject', fn($qs) =>
-                        $qs->where('slug', $this->subject_slug)
-                )->where('school_year_id', $this->activeYear->id)->whereNull('ended_at')->where('is_active', true)->first();
+            ->whereHas('classe', fn ($qc) => $qc->where('slug', $this->classe_slug))
+            ->whereHas('subject', fn ($qs) => $qs->where('slug', $this->subject_slug))
+            ->where('school_year_id', $this->activeYear->id)
+            ->whereNull('ended_at')
+            ->where('is_active', true)
+            ->first();
 
-        if(!$classe_subject) return abort(404);
+        if (!$classe_subject) {
+            abort(404);
+        }
 
         return $classe_subject;
     }
 
-    /**
-     * Matières que ce prof enseigne dans CETTE classe, pour l'année active.
-     * Alimente le select de switch de matière.
-     */
     #[Computed]
     public function availableSubjects()
     {
@@ -346,11 +385,17 @@ class StudentsMarksManagerComponent extends Component
     #[Computed]
     public function classe()
     {
-        if(!$this->classe_slug) return abort(404);
+        if (!$this->classe_slug) {
+            abort(404);
+        }
 
-        $classe = Classe::where('slug', $this->classe_slug)->where('school_year_id', $this->activeYear->id)->first();
+        $classe = Classe::where('slug', $this->classe_slug)
+            ->where('school_year_id', $this->activeYear->id)
+            ->first();
 
-        if(!$classe) return abort(404);
+        if (!$classe) {
+            abort(404);
+        }
 
         return $classe;
     }
@@ -358,15 +403,13 @@ class StudentsMarksManagerComponent extends Component
     #[Computed]
     public function effectifs()
     {
-        $effectifs = app(ClasseEffectifsService::class)->getEffectifs($this->classe->id);
-
-        return $effectifs;
+        return app(ClasseEffectifsService::class)->getEffectifs($this->classe->id);
     }
 
     #[Computed]
     public function students()
     {
-        return Student::whereHas('yearlyClasseStudents', fn($q) =>
+        return Student::whereHas('yearlyClasseStudents', fn ($q) =>
             $q->where('classe_id', $this->classe->id)
               ->where('school_year_id', $this->classe->school_year_id)
               ->where('is_active', true)
@@ -379,16 +422,17 @@ class StudentsMarksManagerComponent extends Component
     #[Computed]
     public function subject()
     {
-        if($this->subject_slug){
-
-            $subject = Subject::firstWhere('slug', $this->subject_slug);
-
-            if(!$subject) return abort(404);
-
-            return $subject;
+        if (!$this->subject_slug) {
+            return null;
         }
 
-        return null;
+        $subject = Subject::firstWhere('slug', $this->subject_slug);
+
+        if (!$subject) {
+            abort(404);
+        }
+
+        return $subject;
     }
 
     #[Computed]
@@ -427,19 +471,23 @@ class StudentsMarksManagerComponent extends Component
     #[Computed]
     public function studentsRows(): array
     {
-        $marksData = $this->marksData; //classe_id, subject_id, period déjà résolus dans marksData()
+        $marksData = $this->marksData;
 
         return $this->students->map(function (Student $student) use ($marksData) {
-
             $data = $marksData[$student->id] ?? [
-                'marks' => [], 'moy_interro' => null, 'moy' => null,
-                'moy_coef' => null, 'rank' => null, 'total' => 0,
+                'marks'       => [],
+                'moy_interro' => null,
+                'moy'         => null,
+                'moy_coef'    => null,
+                'rank'        => null,
+                'total'       => 0,
             ];
 
             return [
                 'student'     => $student,
-                'marks'       => collect(array_keys($this->markColumns))
-                                ->mapWithKeys(fn ($t) => [$t => $data['marks'][$t]['value'] ?? null])->all(),
+                'marks'       => collect(array_keys($this->markColumns()))
+                    ->mapWithKeys(fn ($t) => [$t => $data['marks'][$t]['value'] ?? null])
+                    ->all(),
                 'moy_interro' => $data['moy_interro'],
                 'moy'         => $data['moy'],
                 'moy_coef'    => $data['moy_coef'],
@@ -456,20 +504,16 @@ class StudentsMarksManagerComponent extends Component
     {
         $devoirsType = tenant()->devoirs_type ?? 'devoir1-devoir2';
 
-        if($this->classe->is_new_system){
-
+        if ($this->classe->is_new_system) {
             return [
                 'devoir1' => 'Examen',
                 'devoir2' => 'Rattrap.',
             ];
-
         }
-        else{
 
-            return $devoirsType === 'devoir1-compo'
-                ? ['devoir1' => 'Devoir 1', 'compo' => 'Compo']
-                : ['devoir1' => 'Devoir 1', 'devoir2' => 'Devoir 2'];
-        }
+        return $devoirsType === 'devoir1-compo'
+            ? ['devoir1' => 'Devoir 1', 'compo' => 'Compo']
+            : ['devoir1' => 'Devoir 1', 'devoir2' => 'Devoir 2'];
     }
 
     #[Computed]
@@ -481,18 +525,6 @@ class StudentsMarksManagerComponent extends Component
             'interro3' => 'Interro 3',
             'interro4' => 'Interro 4',
         ] + $this->devoirColumns();
-    }
-
-
-    public function updatedSubjectSlug(?string $slug)
-    {
-        if($slug && $slug !== "" && $slug !== null){
-            return $this->redirectRoute(
-                name: 'tenant.classe.students.marks.manager', 
-                parameters: ['classe_slug' => $this->classe->slug, 'subject_slug' => $slug], 
-                navigate: true
-            );
-        }
     }
 
     public function render()
