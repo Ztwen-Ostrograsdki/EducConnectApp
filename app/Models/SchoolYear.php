@@ -190,6 +190,7 @@ class SchoolYear extends Model
         return $query->where('is_active', true);
     }
 
+
     /**
      * Scope to get only closed school years.
      */

@@ -729,7 +729,6 @@ trait TeachersActions{
     {
         $domain = request()->getSchemeAndHttpHost();
 
-        // Job dédié : crée les accès + recopie les matières de l'année précédente
         JobToReconductTeachersFromPreviousYear::dispatch(
             tenantId: tenant('id'),
             domain:   $domain,

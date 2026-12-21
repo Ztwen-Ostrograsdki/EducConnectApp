@@ -31,19 +31,26 @@
 
                 <div class="flex flex-wrap gap-2">
                     <a wire:navigate href="{{ route('tenant.classes.create') }}"
-                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium
-                              bg-indigo-500 hover:bg-indigo-400 text-white
-                              shadow-lg shadow-indigo-500/20 transition-all duration-200">
+                        class="inline-flex items-center gap-2 px-4 h-9 rounded-xl text-sm font-medium
+                              bg-indigo-500/35 hover:bg-indigo-500/80 text-white
+                              transition-all duration-200">
                         <x-lucide-plus class="w-4 h-4" />
                         Ajouter une classe
                     </a>
-                    <button
-                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium
-                                   bg-white/[0.04] border border-white/[0.08] text-slate-300
-                                   hover:bg-white/[0.08] hover:text-white transition-all duration-200">
-                        <x-lucide-download class="w-4 h-4" />
-                        Exporter
-                    </button>
+                    @if ($this->previousYear)
+                        <button wire:click="createClassesOfThePreviousYear" wire:loading.attr="disabled"
+                            class="h-9 py-2.5 rounded-xl px-4 text-xs font-medium bg-orange-500/40 border hover:bg-orange-500 text-black transition-all disabled:opacity-50">
+                            <span wire:loading.remove wire:target="createClassesOfThePreviousYear"
+                                class="inline-flex items-center gap-1.5">
+                                <x-lucide-recycle class="w-4 h-4" />
+                                Importer et recréer les classes de l'année {{ $this->previousYear->slug }}
+                            </span>
+                            <span wire:loading wire:target="createClassesOfThePreviousYear"
+                                class="inline-flex items-center gap-1.5">
+                                <x-lucide-refresh-ccw class="w-3.5 h-3.5 animate-spin" /> …
+                            </span>
+                        </button>
+                    @endif
                 </div>
             </div>
         </div>

@@ -622,4 +622,34 @@ class Tenant extends BaseTenant implements TenantWithDatabase
     }
 
 
+    public function previousYear() : ?SchoolYear
+    {
+        $currentYear =  SchoolYear::current()?->first();
+
+        if(!$currentYear) return null;
+
+        $previousYear = SchoolYear::query()
+            ->where('max_year', $currentYear->min_year)
+            ->where('id', '!=', $currentYear->id)
+            ->first();
+
+        // Fallback : année immédiatement antérieure par min_year
+        
+        if (!$previousYear) {
+            
+            $previousYear = SchoolYear::query()
+                ->where('min_year', $currentYear->min_year - 1)
+                ->where('id', '!=', $currentYear->id)
+                ->orderByDesc('max_year')
+                ->first();
+            
+        }
+
+        if($previousYear) return $previousYear;
+
+        else return null;
+
+    }
+
+
 }

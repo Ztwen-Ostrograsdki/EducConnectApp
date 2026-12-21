@@ -194,6 +194,11 @@ class JobToUpdateStudentsMarksIntoDB implements ShouldQueue
             $this->abortWithNotification($teacher, "La classe {$this->classe_name} n'est pas active ou a été fermée!");
             return;
         }
+        
+        if (!$this->is_director && $teacher && $teacher->isTeacherLocked($teacher->id)) {
+            $this->abortWithNotification($teacher, "Votre accès à cette classe {$this->classe_name} a été suspensdue temporairement!");
+            return;
+        }
 
         if(!$this->is_director){
             

@@ -5,6 +5,7 @@ namespace App\Livewire\Tenants\ActionsTraits;
 use App\Events\DataUpdatedEvent;
 use App\Events\InitProcessToShareClasseStudentsNotesEvent;
 use App\Jobs\JobToGeneratePrintableClassesDataForThePrintViewComponent;
+use App\Jobs\JobToRecreateClassesOfPreviousYear;
 use App\Models\Classe;
 use App\Models\Filiar;
 use App\Models\Promotion;
@@ -105,6 +106,13 @@ trait ClassesActions{
     public function activeYear(): ?SchoolYear
     {
         return SchoolYear::current()->first();
+    }
+
+
+    #[Computed]
+    public function previousYear(): ?SchoolYear
+    {
+        return tenant()->previousYear();
     }
 
     #[Computed]
@@ -381,6 +389,42 @@ trait ClassesActions{
 
         $this->notification()->success(title: 'Chargement des notes... Génération du document...');
     }
+
+
+    public function createClassesOfThePreviousYear(): void
+    {
+        $this->dispatch('swal', [
+            'title'              => "Reconduire les classes de l'an dernier ?",
+            'text'               => "Les classes actives de l'année précédente seront crées pour " . ($this->activeYear?->slug ?? 'l\'année active'),
+            'icon'               => 'info',
+            'showCancelButton'   => true,
+            'confirmButtonText'  => 'Oui, re-créer',
+            'cancelButtonText'   => 'Annuler',
+            'confirmButtonColor' => '#84cc16',
+            'cancelButtonColor'  => '#475569',
+            'onConfirmed'        => 'RecreateClassesFromPreviousYear',
+        ]);
+    }
+
+    #[On('RecreateClassesFromPreviousYear')]
+    public function OnRecreateClassesFromPreviousYear(): void
+    {
+        $domain = request()->getSchemeAndHttpHost();
+
+        JobToRecreateClassesOfPreviousYear::dispatch(
+            tenantId: tenant('id'),
+            domain:   $domain,
+            taskTitle: "RE-CREATION DES CLASSES DE L'ANNEE PRECEDENTE",
+        );
+
+        $this->notification()->success(
+            title: "Reconduction lancée",
+            description: "Le processus de reconduction des classes de l'an a été lancé en arrière-plan.",
+        );
+
+        broadcast(new DataUpdatedEvent(tenant('id')));
+    }
+
 
 
 
