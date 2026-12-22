@@ -21,8 +21,16 @@
                     </div>
 
                     <div class="min-w-0">
-                        <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight leading-tight">
+                        <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight leading-tight">
                             Gestion des migrations apprenants
+                            @if ($this->selectedClasse)
+                                <span class="inline-flex items-center gap-x-1.5">
+                                    vers la classe de
+                                    <span class="text-orange-500">
+                                        {{ $this->selectedClasse->name }}
+                                    </span>
+                                </span>
+                            @endif
                         </h1>
                         <p class="mt-1.5 text-sm sm:text-base text-slate-400">
                             Ajouts et créations • Migrations utilisateurs apprenants
@@ -32,7 +40,7 @@
 
                 {{-- RIGHT BUTTON --}}
                 <a href="{{ route('tenant.students.crud.tasks') }}"
-                    class="group inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-medium shadow-lg shadow-blue-600/25 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]">
+                    class="group inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-medium transition-all duration-300 hover:text-black">
                     <x-lucide-octagon-alert class="w-5 h-5 group-hover:animate-pulse" />
                     <span>Voir le status des migrations</span>
                 </a>
@@ -45,8 +53,8 @@
         <button wire:click="toggleImportMode"
             class="relative inline-flex items-center gap-3 px-6 py-4 rounded-2xl font-bold text-sm tracking-wide transition-all duration-300 active:scale-95
                        {{ $showImportMode
-                           ? 'bg-slate-800 text-slate-300 border-2 border-slate-600 hover:border-slate-500'
-                           : 'bg-emerald-500 text-white border-2 border-emerald-400 shadow-[0_8px_0_0_#059669] hover:shadow-[0_4px_0_0_#059669] hover:translate-y-[4px]' }}">
+                           ? 'bg-green-600/50 text-slate-300 hover:bg-green-500 hover:text-black'
+                           : 'bg-emerald-500/40 hover:bg-emerald-500 text-white hover:text-black' }}">
 
             <span wire:loading.remove wire:target="toggleImportMode" class="flex items-center gap-2.5">
                 @if ($showImportMode)
@@ -58,10 +66,80 @@
                 @endif
             </span>
             <span wire:loading wire:target="toggleImportMode" class="flex items-center gap-2.5">
-                <x-lucide-loader-2 class="w-5 h-5 animate-spin" />
-                Chargement...
+                <span class="inline-flex items-center gap-1.5">
+                    <x-lucide-loader-2 class="w-5 h-5 animate-spin" />
+                    Chargement...
+                </span>
             </span>
         </button>
+    </div>
+
+    <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+        <label class="block text-xs font-medium text-slate-400 mb-2">
+            Classe de destination <span class="text-sky-400 text-xs">(facultative)</span>
+        </label>
+        <select wire:model.live="to_classe_id"
+            class="w-full rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm text-white focus:border-indigo-500 focus:outline-none transition">
+            <option @if (!empty($classes)) disabled @endif value="">— Sélectionner une classe —
+            </option>
+            @foreach ($this->classes as $classe)
+                <option wire:selected='{{ $this->selectedClasse?->id === $classe->id }}' value="{{ $classe->id }}">
+                    {{ $classe->name }}
+                    {{ $classe->promotion ? '· ' . $classe->promotion->name : '' }}
+                    {{ $classe->filiar ? '· ' . $classe->filiar->code : '' }}
+                    {{ $classe->serial ? '· ' . $classe->serial->name : '' }}
+                </option>
+            @endforeach
+        </select>
+        @if ($this->selectedClasse)
+            <div class="mt-3 flex flex-col gap-2">
+                <span class=" inline-flex items-center gap-x-1 text-orange-600 trebuchet">
+                    Les apprnenants que vous aller ajouter seront automatiquement insérés dans la classe de
+                    <a wire:navigate
+                        href="{{ route('tenant.classe.profil', ['classe_slug' => $this->selectedClasse->slug]) }}"
+                        class="px-2.5 py-1 text-indigo-400 hover:underline underline-offset-2 hover:text-sky-500">{{ $this->selectedClasse->name }}
+                    </a>
+                </span>
+                <span class="w-full flex justify-end">
+                    <button wire:click="clearClasseId"
+                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-600/50 hover:bg-red-500 text-white text-sm font-medium transition-all">
+                        <span wire:loading.remove wire:target="clearClasseId" class="flex items-center gap-2">
+                            <x-lucide-trash-2 class="w-4 h-4" />
+                            Vider la sélection
+                        </span>
+                        <span wire:loading wire:target="clearClasseId" class="inline-flex items-center gap-2">
+                            <span class="items-center inline-flex gap-x-2">
+                                <x-lucide-loader-2 class="w-4 h-4 animate-spin" />
+                                <span>En cours...</span>
+                            </span>
+                        </span>
+                    </button>
+                </span>
+            </div>
+        @endif
+    </div>
+
+    <div>
+        <div x-data="{ enabled: $wire.entangle('by_only_names').live }"
+            class="flex items-center justify-between gap-4 rounded-xl bg-[#070b14] border border-white/[0.05] px-4 py-3.5 cursor-pointer shadow-xs hover:shadow-rose-300"
+            @click="enabled = !enabled">
+            <div class="flex items-center gap-3 min-w-0">
+                <x-lucide-pen-line class="w-4 h-4 text-rose-400 shrink-0" />
+                <div>
+                    <p class="text-sm font-medium text-slate-200">Création et Ajout Juste à partir des noms et prénoms
+                    </p>
+                    <p class="text-[11px] text-slate-500">
+                        Si vous cocher cette case, alors aucune rigueur ne sera prise sur les autres données
+                    </p>
+                </div>
+            </div>
+            <span class="relative h-6 w-11 rounded-full transition-colors duration-200 shrink-0"
+                :class="enabled ? 'bg-rose-500' : 'bg-slate-700'">
+                <span
+                    class="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200"
+                    :class="enabled ? 'translate-x-5' : 'translate-x-0'"></span>
+            </span>
+        </div>
     </div>
 
     {{-- ===================== ALERTE DONNÉES EN ATTENTE ===================== --}}
@@ -87,7 +165,7 @@
                 </span>
                 <span wire:loading wire:target="clearAddedData" class="flex items-center gap-2">
                     <x-lucide-loader-2 class="w-4 h-4 animate-spin" />
-                    ...
+                    En cours...
                 </span>
             </button>
         </div>
@@ -96,8 +174,10 @@
     {{-- ===================== LOADING GLOBAL TOGGLE ===================== --}}
     <div wire:loading wire:target="toggleImportMode"
         class="flex flex-col items-center justify-center py-16 gap-4 text-slate-400">
-        <x-lucide-loader-2 class="w-12 h-12 animate-spin text-indigo-400" />
-        <p class="text-lg font-medium">Chargement en cours...</p>
+        <span class="inline-flex items-center gap-x-1">
+            <x-lucide-loader-2 class="w-12 h-12 animate-spin text-indigo-400" />
+            <p class="text-lg font-medium">Chargement en cours...</p>
+        </span>
     </div>
 
     <div wire:loading.remove wire:target="toggleImportMode" class="space-y-6">
@@ -119,8 +199,12 @@
                     <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
                         <span class="font-medium text-slate-300">Colonnes attendues :</span><br>
                         <span class="font-mono text-[11px] sm:text-xs text-indigo-300/90">
-                            A=Nom • B=Prénoms • C=Pays • D=Ville • E=Sexe • F=N° EducMaster • G=Department • H=Date de
-                            naissance • I=Lieu de naissance • J=Contacts • K=Email • L=Nom de la mère • M=Nom du Père
+                            Nom • Prénoms
+
+                            @if (!$this->by_only_names)
+                                • Pays • Ville • Sexe • N° EducMaster • Department • Date de
+                                naissance • Lieu de naissance • Contacts • Email • Nom de la mère • Nom du Père
+                            @endif
                         </span>
                     </p>
                 </div>
@@ -212,218 +296,224 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-5">
-                        <div>
-                            <label class="block text-sm font-medium text-slate-300 mb-2" for="educMaster">
-                                N° EducMaster <span class="text-red-400">*</span>
-                            </label>
-                            <input wire:model.live="educMaster" type="text" id="educMaster"
-                                class="w-full bg-slate-950/60 border border-slate-700/80 rounded-xl py-3 px-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50 transition-all"
-                                placeholder="N° EducMaster">
-                            @error('educMaster')
-                                <p class="mt-1.5 flex items-center gap-1.5 text-sm text-red-400">
-                                    <x-lucide-octagon-alert class="w-4 h-4" /> {{ $message }}
-                                </p>
-                            @enderror
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-slate-300 mb-2" for="contacts">
-                                Contact parent <span class="text-red-400">*</span>
-                            </label>
-                            <input wire:model.live="contacts" type="text" id="contacts"
-                                class="w-full bg-slate-950/60 border border-slate-700/80 rounded-xl py-3 px-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50 transition-all"
-                                placeholder="01617777777">
-                            @error('contacts')
-                                <p class="mt-1.5 flex items-center gap-1.5 text-sm text-red-400">
-                                    <x-lucide-octagon-alert class="w-4 h-4" /> {{ $message }}
-                                </p>
-                            @enderror
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-slate-300 mb-2" for="email">
-                                Email <span class="text-sky-400 text-xs font-normal">(facultatif)</span>
-                            </label>
-                            <input wire:model.live="email" type="email" id="email"
-                                class="w-full bg-slate-950/60 border border-slate-700/80 rounded-xl py-3 px-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50 transition-all"
-                                placeholder="email@exemple.com">
-                            @error('email')
-                                <p class="mt-1.5 flex items-center gap-1.5 text-sm text-red-400">
-                                    <x-lucide-octagon-alert class="w-4 h-4" /> {{ $message }}
-                                </p>
-                            @enderror
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                        <div>
-                            <label class="block text-sm font-medium text-slate-300 mb-2" for="birth_date">
-                                Date de naissance <span class="text-red-400">*</span>
-                            </label>
-                            <input wire:model.live="birth_date" type="date" id="birth_date"
-                                class="w-full bg-slate-950/60 border border-slate-700/80 rounded-xl py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50 transition-all">
-                            @error('birth_date')
-                                <p class="mt-1.5 flex items-center gap-1.5 text-sm text-red-400">
-                                    <x-lucide-octagon-alert class="w-4 h-4" /> {{ $message }}
-                                </p>
-                            @enderror
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-slate-300 mb-2" for="birth_place">
-                                Lieu de naissance
-                            </label>
-                            <input wire:model.live="birth_place" type="text" id="birth_place"
-                                class="w-full bg-slate-950/60 border border-slate-700/80 rounded-xl py-3 px-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50 transition-all"
-                                placeholder="Lieu de naissance">
-                            @error('birth_place')
-                                <p class="mt-1.5 flex items-center gap-1.5 text-sm text-red-400">
-                                    <x-lucide-octagon-alert class="w-4 h-4" /> {{ $message }}
-                                </p>
-                            @enderror
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-slate-300 mb-2" for="gender">
-                                Genre <span class="text-red-400">*</span>
-                            </label>
-                            <select wire:model.live="gender" id="gender"
-                                class="w-full bg-slate-950/60 border border-slate-700/80 rounded-xl py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50 transition-all">
-                                <option value="">Sélectionnez</option>
-                                @foreach ($this->genders as $gk => $g)
-                                    <option value="{{ $gk }}">{{ $g }}</option>
-                                @endforeach
-                            </select>
-                            @error('gender')
-                                <p class="mt-1.5 flex items-center gap-1.5 text-sm text-red-400">
-                                    <x-lucide-octagon-alert class="w-4 h-4" /> {{ $message }}
-                                </p>
-                            @enderror
-                        </div>
-                    </div>
-                </div>
-
-                {{-- ===== Section 2 : Adresse ===== --}}
-                <div
-                    class="rounded-3xl bg-slate-900/70 border border-sky-500/30 p-5 sm:p-7 shadow-xl shadow-sky-500/5 transition-all duration-300 hover:border-sky-500/50">
-                    <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-700/70">
-                        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/15 text-sky-300">
-                            <x-lucide-map-pin class="w-5 h-5" />
-                        </div>
-                        <h3 class="font-semibold text-white">Adresse actuelle</h3>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
-                        <div>
-                            <label class="block text-sm font-medium text-slate-300 mb-2" for="country">
-                                Pays <span class="text-red-400">*</span>
-                            </label>
-                            <select wire:model.live="country" id="country"
-                                class="w-full bg-slate-950/60 border border-slate-700/80 rounded-xl py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-500/50 transition-all">
-                                <option value="">Sélectionnez le pays</option>
-                                @foreach ($this->countries as $ck => $ctn)
-                                    <option value="{{ $ctn }}">{{ $ctn }}</option>
-                                @endforeach
-                            </select>
-                            @error('country')
-                                <p class="mt-1.5 flex items-center gap-1.5 text-sm text-red-400">
-                                    <x-lucide-octagon-alert class="w-4 h-4" /> {{ $message }}
-                                </p>
-                            @enderror
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <div>
-                            <label class="block text-sm font-medium text-slate-300 mb-2" for="department">
-                                Département <span class="text-red-400">*</span>
-                            </label>
-                            <select wire:model.live="department" id="department"
-                                class="w-full bg-slate-950/60 border border-slate-700/80 rounded-xl py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-500/50 transition-all">
-                                <option value="">Sélectionnez le département</option>
-                                @foreach ($this->departments as $dk => $dn)
-                                    <option value="{{ $dn }}">{{ $dn }}</option>
-                                @endforeach
-                            </select>
-                            @error('department')
-                                <p class="mt-1.5 flex items-center gap-1.5 text-sm text-red-400">
-                                    <x-lucide-octagon-alert class="w-4 h-4" /> {{ $message }}
-                                </p>
-                            @enderror
-                        </div>
-
-                        <div>
-                            <div wire:loading wire:target="department"
-                                class="flex items-center gap-2 py-3 text-slate-400">
-                                <x-lucide-loader-2 class="w-5 h-5 animate-spin" />
-                                <span>Chargement des villes...</span>
+                    @if (!$this->by_only_names)
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-5">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-2" for="educMaster">
+                                    N° EducMaster <span class="text-red-400">*</span>
+                                </label>
+                                <input wire:model.live="educMaster" type="text" id="educMaster"
+                                    class="w-full bg-slate-950/60 border border-slate-700/80 rounded-xl py-3 px-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50 transition-all"
+                                    placeholder="N° EducMaster">
+                                @error('educMaster')
+                                    <p class="mt-1.5 flex items-center gap-1.5 text-sm text-red-400">
+                                        <x-lucide-octagon-alert class="w-4 h-4" /> {{ $message }}
+                                    </p>
+                                @enderror
                             </div>
 
-                            @if ($department)
-                                <div wire:loading.remove wire:target="department">
-                                    <label class="block text-sm font-medium text-slate-300 mb-2" for="city">
-                                        Ville <span class="text-red-400">*</span>
-                                    </label>
-                                    <select wire:model.live="city" id="city"
-                                        class="w-full bg-slate-950/60 border border-slate-700/80 rounded-xl py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-500/50 transition-all">
-                                        <option value="">Sélectionnez la ville</option>
-                                        @foreach ($cities as $ck => $cn)
-                                            <option value="{{ $cn }}">{{ $cn }}</option>
-                                        @endforeach
-                                    </select>
-                                    @error('city')
-                                        <p class="mt-1.5 flex items-center gap-1.5 text-sm text-red-400">
-                                            <x-lucide-octagon-alert class="w-4 h-4" /> {{ $message }}
-                                        </p>
-                                    @enderror
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-2" for="contacts">
+                                    Contact parent <span class="text-red-400">*</span>
+                                </label>
+                                <input wire:model.live="contacts" type="text" id="contacts"
+                                    class="w-full bg-slate-950/60 border border-slate-700/80 rounded-xl py-3 px-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50 transition-all"
+                                    placeholder="01617777777">
+                                @error('contacts')
+                                    <p class="mt-1.5 flex items-center gap-1.5 text-sm text-red-400">
+                                        <x-lucide-octagon-alert class="w-4 h-4" /> {{ $message }}
+                                    </p>
+                                @enderror
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-2" for="email">
+                                    Email <span class="text-sky-400 text-xs font-normal">(facultatif)</span>
+                                </label>
+                                <input wire:model.live="email" type="email" id="email"
+                                    class="w-full bg-slate-950/60 border border-slate-700/80 rounded-xl py-3 px-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50 transition-all"
+                                    placeholder="email@exemple.com">
+                                @error('email')
+                                    <p class="mt-1.5 flex items-center gap-1.5 text-sm text-red-400">
+                                        <x-lucide-octagon-alert class="w-4 h-4" /> {{ $message }}
+                                    </p>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-2" for="birth_date">
+                                    Date de naissance <span class="text-red-400">*</span>
+                                </label>
+                                <input wire:model.live="birth_date" type="date" id="birth_date"
+                                    class="w-full bg-slate-950/60 border border-slate-700/80 rounded-xl py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50 transition-all">
+                                @error('birth_date')
+                                    <p class="mt-1.5 flex items-center gap-1.5 text-sm text-red-400">
+                                        <x-lucide-octagon-alert class="w-4 h-4" /> {{ $message }}
+                                    </p>
+                                @enderror
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-2" for="birth_place">
+                                    Lieu de naissance
+                                </label>
+                                <input wire:model.live="birth_place" type="text" id="birth_place"
+                                    class="w-full bg-slate-950/60 border border-slate-700/80 rounded-xl py-3 px-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50 transition-all"
+                                    placeholder="Lieu de naissance">
+                                @error('birth_place')
+                                    <p class="mt-1.5 flex items-center gap-1.5 text-sm text-red-400">
+                                        <x-lucide-octagon-alert class="w-4 h-4" /> {{ $message }}
+                                    </p>
+                                @enderror
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-2" for="gender">
+                                    Genre <span class="text-red-400">*</span>
+                                </label>
+                                <select wire:model.live="gender" id="gender"
+                                    class="w-full bg-slate-950/60 border border-slate-700/80 rounded-xl py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500/50 transition-all">
+                                    <option value="">Sélectionnez</option>
+                                    @foreach ($this->genders as $gk => $g)
+                                        <option value="{{ $gk }}">{{ $g }}</option>
+                                    @endforeach
+                                </select>
+                                @error('gender')
+                                    <p class="mt-1.5 flex items-center gap-1.5 text-sm text-red-400">
+                                        <x-lucide-octagon-alert class="w-4 h-4" /> {{ $message }}
+                                    </p>
+                                @enderror
+                            </div>
+                        </div>
+                    @endif
+                </div>
+
+                @if (!$this->by_only_names)
+                    {{-- ===== Section 2 : Adresse ===== --}}
+                    <div
+                        class="rounded-3xl bg-slate-900/70 border border-sky-500/30 p-5 sm:p-7 shadow-xl shadow-sky-500/5 transition-all duration-300 hover:border-sky-500/50">
+                        <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-700/70">
+                            <div
+                                class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/15 text-sky-300">
+                                <x-lucide-map-pin class="w-5 h-5" />
+                            </div>
+                            <h3 class="font-semibold text-white">Adresse actuelle</h3>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-2" for="country">
+                                    Pays <span class="text-red-400">*</span>
+                                </label>
+                                <select wire:model.live="country" id="country"
+                                    class="w-full bg-slate-950/60 border border-slate-700/80 rounded-xl py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-500/50 transition-all">
+                                    <option value="">Sélectionnez le pays</option>
+                                    @foreach ($this->countries as $ck => $ctn)
+                                        <option value="{{ $ctn }}">{{ $ctn }}</option>
+                                    @endforeach
+                                </select>
+                                @error('country')
+                                    <p class="mt-1.5 flex items-center gap-1.5 text-sm text-red-400">
+                                        <x-lucide-octagon-alert class="w-4 h-4" /> {{ $message }}
+                                    </p>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-2" for="department">
+                                    Département <span class="text-red-400">*</span>
+                                </label>
+                                <select wire:model.live="department" id="department"
+                                    class="w-full bg-slate-950/60 border border-slate-700/80 rounded-xl py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-500/50 transition-all">
+                                    <option value="">Sélectionnez le département</option>
+                                    @foreach ($this->departments as $dk => $dn)
+                                        <option value="{{ $dn }}">{{ $dn }}</option>
+                                    @endforeach
+                                </select>
+                                @error('department')
+                                    <p class="mt-1.5 flex items-center gap-1.5 text-sm text-red-400">
+                                        <x-lucide-octagon-alert class="w-4 h-4" /> {{ $message }}
+                                    </p>
+                                @enderror
+                            </div>
+
+                            <div>
+                                <div wire:loading wire:target="department"
+                                    class="flex items-center gap-2 py-3 text-slate-400">
+                                    <x-lucide-loader-2 class="w-5 h-5 animate-spin" />
+                                    <span>Chargement des villes...</span>
                                 </div>
-                            @endif
+
+                                @if ($department)
+                                    <div wire:loading.remove wire:target="department">
+                                        <label class="block text-sm font-medium text-slate-300 mb-2" for="city">
+                                            Ville <span class="text-red-400">*</span>
+                                        </label>
+                                        <select wire:model.live="city" id="city"
+                                            class="w-full bg-slate-950/60 border border-slate-700/80 rounded-xl py-3 px-4 text-white focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-500/50 transition-all">
+                                            <option value="">Sélectionnez la ville</option>
+                                            @foreach ($cities as $ck => $cn)
+                                                <option value="{{ $cn }}">{{ $cn }}</option>
+                                            @endforeach
+                                        </select>
+                                        @error('city')
+                                            <p class="mt-1.5 flex items-center gap-1.5 text-sm text-red-400">
+                                                <x-lucide-octagon-alert class="w-4 h-4" /> {{ $message }}
+                                            </p>
+                                        @enderror
+                                    </div>
+                                @endif
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                {{-- ===== Section 3 : Géniteurs ===== --}}
-                <div class="rounded-3xl bg-slate-900/70 border border-slate-700/60 p-5 sm:p-7 shadow-xl">
-                    <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-700/70">
-                        <div
-                            class="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
-                            <x-lucide-users class="w-5 h-5" />
+                    {{-- ===== Section 3 : Géniteurs ===== --}}
+                    <div class="rounded-3xl bg-slate-900/70 border border-slate-700/60 p-5 sm:p-7 shadow-xl">
+                        <div class="flex items-center gap-3 mb-6 pb-4 border-b border-slate-700/70">
+                            <div
+                                class="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+                                <x-lucide-users class="w-5 h-5" />
+                            </div>
+                            <h3 class="font-semibold text-white">Informations sur les géniteurs <span
+                                    class="text-slate-400 text-sm font-normal">(si vivant)</span></h3>
                         </div>
-                        <h3 class="font-semibold text-white">Informations sur les géniteurs <span
-                                class="text-slate-400 text-sm font-normal">(si vivant)</span></h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-2" for="father_full_name">
+                                    Nom et prénoms du père <span class="text-sky-400 text-xs">(facultatif)</span>
+                                </label>
+                                <input wire:model.live="father_full_name" type="text" id="father_full_name"
+                                    class="w-full bg-slate-950/60 border border-slate-700/80 rounded-xl py-3 px-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition-all"
+                                    placeholder="Nom complet du père">
+                                @error('father_full_name')
+                                    <p class="mt-1.5 flex items-center gap-1.5 text-sm text-red-400">
+                                        <x-lucide-octagon-alert class="w-4 h-4" /> {{ $message }}
+                                    </p>
+                                @enderror
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-slate-300 mb-2" for="mother_full_name">
+                                    Nom et prénoms de la mère <span class="text-sky-400 text-xs">(facultatif)</span>
+                                </label>
+                                <input wire:model.live="mother_full_name" type="text" id="mother_full_name"
+                                    class="w-full bg-slate-950/60 border border-slate-700/80 rounded-xl py-3 px-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition-all"
+                                    placeholder="Nom complet de la mère">
+                                @error('mother_full_name')
+                                    <p class="mt-1.5 flex items-center gap-1.5 text-sm text-red-400">
+                                        <x-lucide-octagon-alert class="w-4 h-4" /> {{ $message }}
+                                    </p>
+                                @enderror
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <div>
-                            <label class="block text-sm font-medium text-slate-300 mb-2" for="father_full_name">
-                                Nom et prénoms du père <span class="text-sky-400 text-xs">(facultatif)</span>
-                            </label>
-                            <input wire:model.live="father_full_name" type="text" id="father_full_name"
-                                class="w-full bg-slate-950/60 border border-slate-700/80 rounded-xl py-3 px-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition-all"
-                                placeholder="Nom complet du père">
-                            @error('father_full_name')
-                                <p class="mt-1.5 flex items-center gap-1.5 text-sm text-red-400">
-                                    <x-lucide-octagon-alert class="w-4 h-4" /> {{ $message }}
-                                </p>
-                            @enderror
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-slate-300 mb-2" for="mother_full_name">
-                                Nom et prénoms de la mère <span class="text-sky-400 text-xs">(facultatif)</span>
-                            </label>
-                            <input wire:model.live="mother_full_name" type="text" id="mother_full_name"
-                                class="w-full bg-slate-950/60 border border-slate-700/80 rounded-xl py-3 px-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition-all"
-                                placeholder="Nom complet de la mère">
-                            @error('mother_full_name')
-                                <p class="mt-1.5 flex items-center gap-1.5 text-sm text-red-400">
-                                    <x-lucide-octagon-alert class="w-4 h-4" /> {{ $message }}
-                                </p>
-                            @enderror
-                        </div>
-                    </div>
-                </div>
+                @endif
 
                 {{-- Bouton Ajouter / Mettre à jour --}}
                 <button type="button" wire:click="{{ $editingUuid ? 'updateStudent' : 'addStudent' }}"

@@ -76,6 +76,13 @@ class EditClasseComponent extends Component
         return SchoolYear::orderByDesc('min_year')->get(['id', 'slug', 'is_active']);
     }
 
+
+    #[Computed]
+    public function activeYear(): ?SchoolYear
+    {
+        return SchoolYear::current()->first();
+    }
+
     #[Computed]
     public function promotions()
     {

@@ -6,6 +6,7 @@ use App\Events\AStudentCreationFailedEvent;
 use App\Events\StudentCreatedEvent;
 use App\Events\StudentsCreationStatusUpdatedEvent;
 use App\Helpers\Robot;
+use App\Models\Classe;
 use App\Models\ImportTask;
 use App\Models\Student;
 use App\Models\User;
@@ -33,6 +34,7 @@ class JobToCreateStudent implements ShouldQueue
         public string $tenantId,
         public int    $taskId,
         public ?string $domain,
+        public ?int $to_classe_id = null,
     ) {
     }
 
@@ -133,6 +135,23 @@ class JobToCreateStudent implements ShouldQueue
             $task->update(['status' => 'success']);
 
             $student->update(['is_active' => true, 'status' => 'active']);
+
+            if($this->to_classe_id){
+
+                $to_classe = Classe::find($this->to_classe_id);
+
+                if($to_classe){
+
+                    JobToMigrateStudentsToClasses::dispatch(
+                        tenantId:     $this->tenantId,
+                        classeId:     $this->to_classe_id,
+                        studentIds:   [$student->id],
+                        schoolYearId: $to_classe->school_year_id,
+                        authorId:     $director->id,
+                    );
+                }
+
+            }
 
         } 
         catch (\Throwable $th){

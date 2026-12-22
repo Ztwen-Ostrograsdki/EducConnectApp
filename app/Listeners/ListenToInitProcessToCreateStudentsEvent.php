@@ -56,6 +56,7 @@ class ListenToInitProcessToCreateStudentsEvent
                 tenantId: $tenantId,
                 taskId:   $task->id,
                 domain:   $event->domain,
+                to_classe_id: $event->to_classe_id
             );
         });
 

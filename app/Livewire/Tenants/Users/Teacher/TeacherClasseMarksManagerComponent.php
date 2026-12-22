@@ -3,6 +3,7 @@
 namespace App\Livewire\Tenants\Users\Teacher;
 
 use App\Events\InitProcessToCreateStudentsMarksEvent;
+use App\Livewire\Tenants\ActionsTraits\MarksManagerActions;
 use App\Models\Classe;
 use App\Models\ClasseSubjectOfSchoolYear;
 use App\Models\Mark;
@@ -14,20 +15,16 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Session;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
-use PhpOffice\PhpSpreadsheet\IOFactory;
 use WireUi\Traits\WireUiActions;
 
-
-#[Title("Edition de ma photo de profil")]
+#[Title("Gestion - Edition des notes de classes")]
 class TeacherClasseMarksManagerComponent extends Component
 {
-    use WireUiActions, WithFileUploads;
-
-    private const INTERRO_TYPES = ['interro1', 'interro2', 'interro3', 'interro4'];
+    use WireUiActions, WithFileUploads, MarksManagerActions;
 
     public $counter = 0;
 
@@ -41,6 +38,7 @@ class TeacherClasseMarksManagerComponent extends Component
     public ?int $period = null;
 
     /** 'manual' ou 'excel' */
+    #[Session(key: 'mode')]
     public string $mode = 'manual';
 
     /** Fichier Excel temporairement uploadé */
@@ -567,308 +565,292 @@ class TeacherClasseMarksManagerComponent extends Component
 
     // ─── Import Excel ───────────────────────────────────────────────────
 
-   /**
- * Assigne dans l'ordre les valeurs lues à la liste des types de note encore disponibles.
- * Ex: [12, 15] + ['interro2', 'interro3'] => ['interro2' => 12, 'interro3' => 15]
- */
-    private function assignToAvailableSlots(array $values, array $availableTypes): array
-    {
-        $assigned = [];
-
-        foreach ($values as $index => $value) {
-            if (!isset($availableTypes[$index])) break;
-
-            $assigned[$availableTypes[$index]] = $value;
-        }
-
-        return $assigned;
-    }
-
-    public function loadExcelFile(): void
-    {
-        if($this->subject->isConduite()){
-
-            $this->mode = 'manual';
-
-            $this->excelPreviewErrors = [];
-
-            $this->reset('excelFile');
-
-            $this->notification()->send([
-                'icon'        => 'error',
-                'title'       => 'ERREUR',
-                'description' => "Le mode lecture de fichier n'est pas disponible pour les conduites",
-            ]);
-
-            return;
-        }
-
-
-        $this->excelPreviewErrors = [];
-
-        try {
-            $this->validate([
-                'excelFile' => 'required|file|mimes:xlsx,xls|max:5120',
-            ], [], [
-                'excelFile' => 'fichier Excel',
-            ]);
-
-            if (!$this->period) {
-                throw new \InvalidArgumentException('Veuillez sélectionner une période avant de charger un fichier.');
-            }
-
-            $spreadsheet = IOFactory::load($this->excelFile->getRealPath());
-            $sheet = $spreadsheet->getActiveSheet();
-
-            $highestRow = $sheet->getHighestDataRow();
-            $highestColumnIndex = Coordinate::columnIndexFromString($sheet->getHighestDataColumn());
-
-            $devoirLabels = $this->devoirColumnLabels();
-
-            $knownHeaders = [
-                'matricule'          => 'matricule',
-                'nom'                => 'nom',
-                'noms'               => 'nom',
-                'prenoms'            => 'prenoms',
-                'prenom'             => 'prenoms',
-                'interro 1'          => 'interro_1',
-                'interro1'           => 'interro_1',
-                'interrogation 1'    => 'interro_1',
-                'interro 2'          => 'interro_2',
-                'interro2'           => 'interro_2',
-                'interrogation 2'    => 'interro_2',
-                'interro 3'          => 'interro_3',
-                'interro3'           => 'interro_3',
-                'interrogation 3'    => 'interro_3',
-                'interro 4'          => 'interro_4',
-                'interro4'           => 'interro_4',
-                'interrogation 4'    => 'interro_4',
-                $this->normalizeText($devoirLabels['devoir1']) => 'devoir_1',
-                $this->normalizeText($devoirLabels['devoir2']) => 'devoir_2',
-            ];
-
-            // ─── Lecture des en-têtes (ligne 1) ───
-            $headerMap = [];
-
-            for ($col = 1; $col <= $highestColumnIndex; $col++) {
-                $coordinate = Coordinate::stringFromColumnIndex($col) . '1';
-                $headerValue = $this->normalizeText((string) $sheet->getCell($coordinate)->getValue());
-
-                if ($headerValue !== '' && isset($knownHeaders[$headerValue])) {
-                    $headerMap[$col] = $knownHeaders[$headerValue];
-                }
-            }
-
-            $hasMatricule = in_array('matricule', $headerMap, true);
-            $hasNomPrenoms = in_array('nom', $headerMap, true) && in_array('prenoms', $headerMap, true);
-
-            if (!$hasMatricule && !$hasNomPrenoms) {
-                throw new \InvalidArgumentException(
-                    "Le fichier doit contenir une colonne \"Matricule\", ou à défaut les colonnes \"Nom\" et \"Prénoms\", pour identifier les apprenants."
-                );
-            }
-
-            [$matriculeIndex, $nameIndex] = $this->buildStudentIdentificationIndexes();
+    // Systeme de chargement des notes de la classe pour les classes nouveau métier: $classe->is_new_system = true
+    // public function loadExcelFileForNewSystemClasse(): void
+    // {
+    //     if($this->subject->isConduite()){
+
+    //         $this->mode = 'manual';
+
+    //         $this->excelPreviewErrors = [];
+
+    //         $this->reset('excelFile');
+
+    //         $this->notification()->send([
+    //             'icon'        => 'error',
+    //             'title'       => 'ERREUR',
+    //             'description' => "Le mode lecture de fichier n'est pas disponible pour les conduites",
+    //         ]);
+
+    //         return;
+    //     }
+
+
+    //     $this->excelPreviewErrors = [];
+
+    //     try {
+    //         $this->validate([
+    //             'excelFile' => 'required|file|mimes:xlsx,xls|max:5120',
+    //         ], [], [
+    //             'excelFile' => 'fichier Excel',
+    //         ]);
+
+    //         if (!$this->period) {
+    //             throw new \InvalidArgumentException('Veuillez sélectionner une période avant de charger un fichier.');
+    //         }
+
+    //         $spreadsheet = IOFactory::load($this->excelFile->getRealPath());
+    //         $sheet = $spreadsheet->getActiveSheet();
+
+    //         $highestRow = $sheet->getHighestDataRow();
+    //         $highestColumnIndex = Coordinate::columnIndexFromString($sheet->getHighestDataColumn());
+
+    //         $devoirLabels = $this->devoirColumnLabels();
+
+    //         $knownHeaders = [
+    //             'matricule'          => 'matricule',
+    //             'nom'                => 'nom',
+    //             'noms'               => 'nom',
+    //             'prenoms'            => 'prenoms',
+    //             'prenom'             => 'prenoms',
+    //             'interro 1'          => 'interro_1',
+    //             'interro1'           => 'interro_1',
+    //             'interrogation 1'    => 'interro_1',
+    //             'interro 2'          => 'interro_2',
+    //             'interro2'           => 'interro_2',
+    //             'interrogation 2'    => 'interro_2',
+    //             'interro 3'          => 'interro_3',
+    //             'interro3'           => 'interro_3',
+    //             'interrogation 3'    => 'interro_3',
+    //             'interro 4'          => 'interro_4',
+    //             'interro4'           => 'interro_4',
+    //             'interrogation 4'    => 'interro_4',
+    //             $this->normalizeText($devoirLabels['devoir1']) => 'devoir_1',
+    //             $this->normalizeText($devoirLabels['devoir2']) => 'devoir_2',
+    //         ];
+
+    //         // ─── Lecture des en-têtes (ligne 1) ───
+    //         $headerMap = [];
+
+    //         for ($col = 1; $col <= $highestColumnIndex; $col++) {
+    //             $coordinate = Coordinate::stringFromColumnIndex($col) . '1';
+    //             $headerValue = $this->normalizeText((string) $sheet->getCell($coordinate)->getValue());
+
+    //             if ($headerValue !== '' && isset($knownHeaders[$headerValue])) {
+    //                 $headerMap[$col] = $knownHeaders[$headerValue];
+    //             }
+    //         }
+
+    //         $hasMatricule = in_array('matricule', $headerMap, true);
+    //         $hasNomPrenoms = in_array('nom', $headerMap, true) && in_array('prenoms', $headerMap, true);
+
+    //         if (!$hasMatricule && !$hasNomPrenoms) {
+    //             throw new \InvalidArgumentException(
+    //                 "Le fichier doit contenir une colonne \"Matricule\", ou à défaut les colonnes \"Nom\" et \"Prénoms\", pour identifier les apprenants."
+    //             );
+    //         }
+
+    //         [$matriculeIndex, $nameIndex] = $this->buildStudentIdentificationIndexes();
+
+    //         // Nettoyage des saisies manuelles non encore insérées avant de charger le fichier
+    //         foreach (array_keys($this->inputs) as $studentId) {
+    //             if (!isset($this->pendingMarks[$studentId])) {
+    //                 unset($this->inputs[$studentId]);
+    //             }
+    //         }
+
+    //         $errors = [];
+    //         $loadedCount = 0;
+    //         $processedRowByStudent = [];
+
+    //         for ($row = 2; $row <= $highestRow; $row++) {
+
+    //             $rowData = [];
 
-            // Nettoyage des saisies manuelles non encore insérées avant de charger le fichier
-            foreach (array_keys($this->inputs) as $studentId) {
-                if (!isset($this->pendingMarks[$studentId])) {
-                    unset($this->inputs[$studentId]);
-                }
-            }
+    //             foreach ($headerMap as $col => $key) {
+    //                 $coordinate = Coordinate::stringFromColumnIndex($col) . $row;
+    //                 $rowData[$key] = $sheet->getCell($coordinate)->getValue();
+    //             }
 
-            $errors = [];
-            $loadedCount = 0;
-            $processedRowByStudent = [];
+    //             if (empty($rowData) || collect($rowData)->every(fn($v) => trim((string) $v) === '')) {
+    //                 continue;
+    //             }
 
-            for ($row = 2; $row <= $highestRow; $row++) {
+    //             // ─── Identification de l'apprenant ───
+    //             $studentId = null;
+    //             $matriculeCell = trim((string) ($rowData['matricule'] ?? ''));
 
-                $rowData = [];
+    //             if ($matriculeCell !== '') {
+    //                 $key = Str::lower($matriculeCell);
 
-                foreach ($headerMap as $col => $key) {
-                    $coordinate = Coordinate::stringFromColumnIndex($col) . $row;
-                    $rowData[$key] = $sheet->getCell($coordinate)->getValue();
-                }
+    //                 if (!isset($matriculeIndex[$key])) {
+    //                     $errors[] = "Ligne {$row} : aucun apprenant trouvé avec le matricule \"{$matriculeCell}\".";
+    //                     continue;
+    //                 }
 
-                if (empty($rowData) || collect($rowData)->every(fn($v) => trim((string) $v) === '')) {
-                    continue;
-                }
+    //                 if (count($matriculeIndex[$key]) > 1) {
+    //                     $errors[] = "Ligne {$row} : plusieurs apprenants partagent le matricule \"{$matriculeCell}\", ligne ignorée.";
+    //                     continue;
+    //                 }
 
-                // ─── Identification de l'apprenant ───
-                $studentId = null;
-                $matriculeCell = trim((string) ($rowData['matricule'] ?? ''));
+    //                 $studentId = $matriculeIndex[$key][0];
+    //             } else {
+    //                 $nom = trim((string) ($rowData['nom'] ?? ''));
+    //                 $prenoms = trim((string) ($rowData['prenoms'] ?? ''));
 
-                if ($matriculeCell !== '') {
-                    $key = Str::lower($matriculeCell);
+    //                 if ($nom === '' || $prenoms === '') {
+    //                     $errors[] = "Ligne {$row} : nom, prénoms ou matricule manquant, ligne ignorée.";
+    //                     continue;
+    //                 }
 
-                    if (!isset($matriculeIndex[$key])) {
-                        $errors[] = "Ligne {$row} : aucun apprenant trouvé avec le matricule \"{$matriculeCell}\".";
-                        continue;
-                    }
+    //                 $key = $this->normalizeText($nom . ' ' . $prenoms);
+    //                 $altKey = $this->normalizeText($prenoms . ' ' . $nom);
 
-                    if (count($matriculeIndex[$key]) > 1) {
-                        $errors[] = "Ligne {$row} : plusieurs apprenants partagent le matricule \"{$matriculeCell}\", ligne ignorée.";
-                        continue;
-                    }
+    //                 $candidateIds = array_values(array_unique(array_merge(
+    //                     $nameIndex[$key] ?? [],
+    //                     $nameIndex[$altKey] ?? []
+    //                 )));
 
-                    $studentId = $matriculeIndex[$key][0];
-                } else {
-                    $nom = trim((string) ($rowData['nom'] ?? ''));
-                    $prenoms = trim((string) ($rowData['prenoms'] ?? ''));
+    //                 if (empty($candidateIds)) {
+    //                     $errors[] = "Ligne {$row} : aucun apprenant trouvé pour \"{$nom} {$prenoms}\".";
+    //                     continue;
+    //                 }
 
-                    if ($nom === '' || $prenoms === '') {
-                        $errors[] = "Ligne {$row} : nom, prénoms ou matricule manquant, ligne ignorée.";
-                        continue;
-                    }
+    //                 if (count($candidateIds) > 1) {
+    //                     $errors[] = "Ligne {$row} : plusieurs apprenants correspondent à \"{$nom} {$prenoms}\", utilisez le matricule pour lever l'ambiguïté.";
+    //                     continue;
+    //                 }
 
-                    $key = $this->normalizeText($nom . ' ' . $prenoms);
-                    $altKey = $this->normalizeText($prenoms . ' ' . $nom);
+    //                 $studentId = $candidateIds[0];
+    //             }
 
-                    $candidateIds = array_values(array_unique(array_merge(
-                        $nameIndex[$key] ?? [],
-                        $nameIndex[$altKey] ?? []
-                    )));
+    //             $student = $this->students->firstWhere('id', $studentId);
 
-                    if (empty($candidateIds)) {
-                        $errors[] = "Ligne {$row} : aucun apprenant trouvé pour \"{$nom} {$prenoms}\".";
-                        continue;
-                    }
+    //             if (!$student) {
+    //                 $errors[] = "Ligne {$row} : apprenant introuvable dans cette classe.";
+    //                 continue;
+    //             }
 
-                    if (count($candidateIds) > 1) {
-                        $errors[] = "Ligne {$row} : plusieurs apprenants correspondent à \"{$nom} {$prenoms}\", utilisez le matricule pour lever l'ambiguïté.";
-                        continue;
-                    }
+    //             if (isset($processedRowByStudent[$studentId])) {
+    //                 $errors[] = "Ligne {$row} : doublon pour {$student->getFullName()} (déjà traité à la ligne {$processedRowByStudent[$studentId]}), ligne ignorée.";
+    //                 continue;
+    //             }
 
-                    $studentId = $candidateIds[0];
-                }
-
-                $student = $this->students->firstWhere('id', $studentId);
-
-                if (!$student) {
-                    $errors[] = "Ligne {$row} : apprenant introuvable dans cette classe.";
-                    continue;
-                }
-
-                if (isset($processedRowByStudent[$studentId])) {
-                    $errors[] = "Ligne {$row} : doublon pour {$student->getFullName()} (déjà traité à la ligne {$processedRowByStudent[$studentId]}), ligne ignorée.";
-                    continue;
-                }
-
-                if (isset($this->pendingMarks[$studentId])) {
-                    $errors[] = "Ligne {$row} : des notes sont déjà en attente pour {$student->getFullName()}, ses notes existantes n'ont pas été modifiées. Retirez-les d'abord si vous voulez les remplacer depuis Excel.";
-                    continue;
-                }
-
-                // ─── Lecture et validation des notes ───
-                $existingTypes = $this->getExistingTypesForStudent($studentId);
-
-                $availableInterroTypes = array_values(array_diff(self::INTERRO_TYPES, $existingTypes));
-                $availableDevoirTypes  = array_values(array_diff($this->devoirTypesForTenant(), $existingTypes));
-
-                $interroValues = [];
-
-                foreach (['interro_1', 'interro_2', 'interro_3', 'interro_4'] as $colKey) {
-
-                    $raw = $rowData[$colKey] ?? null;
-
-                    if ($raw === null || trim((string) $raw) === '') continue;
-
-                    $normalized = str_replace(',', '.', trim((string) $raw));
-
-                    if (!is_numeric($normalized) || (float) $normalized < 0 || (float) $normalized > 20) {
-                        $errors[] = "Ligne {$row} ({$student->getFullName()}) : valeur d'interrogation \"{$raw}\" invalide, cellule ignorée.";
-                        continue;
-                    }
-
-                    $interroValues[] = round((float) $normalized, 2);
-                }
-
-                if (count($interroValues) > count($availableInterroTypes)) {
-                    $errors[] = "Ligne {$row} ({$student->getFullName()}) : trop de notes d'interrogation, seules les " . count($availableInterroTypes) . " première(s) ont été prises en compte.";
-                    $interroValues = array_slice($interroValues, 0, count($availableInterroTypes));
-                }
-
-                $devoirValues = [];
-
-                foreach (['devoir_1', 'devoir_2'] as $colKey) {
-
-                    $raw = $rowData[$colKey] ?? null;
-
-                    if ($raw === null || trim((string) $raw) === '') continue;
-
-                    $normalized = str_replace(',', '.', trim((string) $raw));
-
-                    if (!is_numeric($normalized) || (float) $normalized < 0 || (float) $normalized > 20) {
-                        $errors[] = "Ligne {$row} ({$student->getFullName()}) : valeur de devoir \"{$raw}\" invalide, cellule ignorée.";
-                        continue;
-                    }
-
-                    $devoirValues[] = round((float) $normalized, 2);
-                }
-
-                if (count($devoirValues) > count($availableDevoirTypes)) {
-                    $errors[] = "Ligne {$row} ({$student->getFullName()}) : trop de notes de devoir, seules les " . count($availableDevoirTypes) . " première(s) ont été prises en compte.";
-                    $devoirValues = array_slice($devoirValues, 0, count($availableDevoirTypes));
-                }
-
-                if (empty($interroValues) && empty($devoirValues)) {
-                    continue;
-                }
-
-                // ─── Assignation aux créneaux disponibles (même logique que la saisie manuelle) ───
-                $interroMarks = $this->assignToAvailableSlots($interroValues, $availableInterroTypes);
-                $devoirMarks  = $this->assignToAvailableSlots($devoirValues, $availableDevoirTypes);
-
-                // Insertion directe en pending : pas besoin que l'enseignant clique "Insérer"
-                $this->pendingMarks[$studentId] = [
-                    'interro' => $interroMarks,
-                    'devoir'  => $devoirMarks,
-                ];
-
-                $this->inputs[$studentId] = [
-                    'interro' => $this->formatMarksForInput($interroMarks, self::INTERRO_TYPES),
-                    'devoir'  => $this->formatMarksForInput($devoirMarks, $this->devoirTypesForTenant()),
-                ];
-
-                $processedRowByStudent[$studentId] = $row;
-                $loadedCount++;
-            }
-
-            $this->savePendingMarksToSession();
-
-            $this->excelPreviewErrors = $errors;
-            $this->reset('excelFile');
-            $this->mode = 'manual';
-
-            if ($loadedCount > 0) {
-                $this->notification()->send([
-                    'icon'        => 'success',
-                    'title'       => 'Notes importées et ajoutées',
-                    'description' => "{$loadedCount} apprenant(s) ajouté(s) automatiquement à la liste en attente" . (count($errors) ? ', ' . count($errors) . ' ligne(s)/cellule(s) ignorée(s) (voir détails ci-dessous).' : '.'),
-                ]);
-            } else {
-                $this->notification()->send([
-                    'icon'        => 'error',
-                    'title'       => 'Aucune note importée',
-                    'description' => 'Vérifiez le format du fichier et les messages ci-dessous.',
-                ]);
-            }
-        } catch (\InvalidArgumentException $e) {
-            $this->notification()->send([
-                'icon'        => 'error',
-                'title'       => 'Erreur de chargement',
-                'description' => $e->getMessage(),
-            ]);
-        } catch (\Throwable $e) {
-            report($e);
-
-            $this->notification()->send([
-                'icon'        => 'error',
-                'title'       => 'Erreur inattendue',
-                'description' => "Le fichier n'a pas pu être lu. Vérifiez qu'il s'agit bien d'un fichier Excel valide (.xlsx ou .xls).",
-            ]);
-        }
-    }
+    //             if (isset($this->pendingMarks[$studentId])) {
+    //                 $errors[] = "Ligne {$row} : des notes sont déjà en attente pour {$student->getFullName()}, ses notes existantes n'ont pas été modifiées. Retirez-les d'abord si vous voulez les remplacer depuis Excel.";
+    //                 continue;
+    //             }
+
+    //             // ─── Lecture et validation des notes ───
+    //             $existingTypes = $this->getExistingTypesForStudent($studentId);
+
+    //             $availableInterroTypes = array_values(array_diff(self::INTERRO_TYPES, $existingTypes));
+    //             $availableDevoirTypes  = array_values(array_diff($this->devoirTypesForTenant(), $existingTypes));
+
+    //             $interroValues = [];
+
+    //             foreach (['interro_1', 'interro_2', 'interro_3', 'interro_4'] as $colKey) {
+
+    //                 $raw = $rowData[$colKey] ?? null;
+
+    //                 if ($raw === null || trim((string) $raw) === '') continue;
+
+    //                 $normalized = str_replace(',', '.', trim((string) $raw));
+
+    //                 if (!is_numeric($normalized) || (float) $normalized < 0 || (float) $normalized > 20) {
+    //                     $errors[] = "Ligne {$row} ({$student->getFullName()}) : valeur d'interrogation \"{$raw}\" invalide, cellule ignorée.";
+    //                     continue;
+    //                 }
+
+    //                 $interroValues[] = round((float) $normalized, 2);
+    //             }
+
+    //             if (count($interroValues) > count($availableInterroTypes)) {
+    //                 $errors[] = "Ligne {$row} ({$student->getFullName()}) : trop de notes d'interrogation, seules les " . count($availableInterroTypes) . " première(s) ont été prises en compte.";
+    //                 $interroValues = array_slice($interroValues, 0, count($availableInterroTypes));
+    //             }
+
+    //             $devoirValues = [];
+
+    //             foreach (['devoir_1', 'devoir_2'] as $colKey) {
+
+    //                 $raw = $rowData[$colKey] ?? null;
+
+    //                 if ($raw === null || trim((string) $raw) === '') continue;
+
+    //                 $normalized = str_replace(',', '.', trim((string) $raw));
+
+    //                 if (!is_numeric($normalized) || (float) $normalized < 0 || (float) $normalized > 20) {
+    //                     $errors[] = "Ligne {$row} ({$student->getFullName()}) : valeur de devoir \"{$raw}\" invalide, cellule ignorée.";
+    //                     continue;
+    //                 }
+
+    //                 $devoirValues[] = round((float) $normalized, 2);
+    //             }
+
+    //             if (count($devoirValues) > count($availableDevoirTypes)) {
+    //                 $errors[] = "Ligne {$row} ({$student->getFullName()}) : trop de notes de devoir, seules les " . count($availableDevoirTypes) . " première(s) ont été prises en compte.";
+    //                 $devoirValues = array_slice($devoirValues, 0, count($availableDevoirTypes));
+    //             }
+
+    //             if (empty($interroValues) && empty($devoirValues)) {
+    //                 continue;
+    //             }
+
+    //             // ─── Assignation aux créneaux disponibles (même logique que la saisie manuelle) ───
+    //             $interroMarks = $this->assignToAvailableSlots($interroValues, $availableInterroTypes);
+    //             $devoirMarks  = $this->assignToAvailableSlots($devoirValues, $availableDevoirTypes);
+
+    //             // Insertion directe en pending : pas besoin que l'enseignant clique "Insérer"
+    //             $this->pendingMarks[$studentId] = [
+    //                 'interro' => $interroMarks,
+    //                 'devoir'  => $devoirMarks,
+    //             ];
+
+    //             $this->inputs[$studentId] = [
+    //                 'interro' => $this->formatMarksForInput($interroMarks, self::INTERRO_TYPES),
+    //                 'devoir'  => $this->formatMarksForInput($devoirMarks, $this->devoirTypesForTenant()),
+    //             ];
+
+    //             $processedRowByStudent[$studentId] = $row;
+    //             $loadedCount++;
+    //         }
+
+    //         $this->savePendingMarksToSession();
+
+    //         $this->excelPreviewErrors = $errors;
+    //         $this->reset('excelFile');
+    //         $this->mode = 'manual';
+
+    //         if ($loadedCount > 0) {
+    //             $this->notification()->send([
+    //                 'icon'        => 'success',
+    //                 'title'       => 'Notes importées et ajoutées',
+    //                 'description' => "{$loadedCount} apprenant(s) ajouté(s) automatiquement à la liste en attente" . (count($errors) ? ', ' . count($errors) . ' ligne(s)/cellule(s) ignorée(s) (voir détails ci-dessous).' : '.'),
+    //             ]);
+    //         } else {
+    //             $this->notification()->send([
+    //                 'icon'        => 'error',
+    //                 'title'       => 'Aucune note importée',
+    //                 'description' => 'Vérifiez le format du fichier et les messages ci-dessous.',
+    //             ]);
+    //         }
+    //     } catch (\InvalidArgumentException $e) {
+    //         $this->notification()->send([
+    //             'icon'        => 'error',
+    //             'title'       => 'Erreur de chargement',
+    //             'description' => $e->getMessage(),
+    //         ]);
+    //     } catch (\Throwable $e) {
+    //         report($e);
+
+    //         $this->notification()->send([
+    //             'icon'        => 'error',
+    //             'title'       => 'Erreur inattendue',
+    //             'description' => "Le fichier n'a pas pu être lu. Vérifiez qu'il s'agit bien d'un fichier Excel valide (.xlsx ou .xls).",
+    //         ]);
+    //     }
+    // }
 
     // ─── Actions globales ───────────────────────────────────────────────
 
@@ -995,8 +977,6 @@ class TeacherClasseMarksManagerComponent extends Component
             //throw $th;
         }
     }
-
-   
 
     public function render()
     {

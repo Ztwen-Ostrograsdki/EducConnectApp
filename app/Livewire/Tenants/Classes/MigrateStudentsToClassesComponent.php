@@ -11,6 +11,7 @@ use App\Services\StudentMigrationSession;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Session;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -31,7 +32,6 @@ class MigrateStudentsToClassesComponent extends Component
 
     // ─── Classe cible ─────────────────────────────────────────────────
     public ?string $classe_slug = null;
-    public ?int $classeId = null;
     public ?Classe $selectedClasse = null;
     public array $draftStudents = [];
 
@@ -50,6 +50,9 @@ class MigrateStudentsToClassesComponent extends Component
     public string $errorMessage = '';
     public array  $notFoundIds  = [];
     public bool   $migrating    = false;
+
+    #[Session('to_classe_id')]
+    public ?int $classeId = null;
 
     // ─── Lifecycle ────────────────────────────────────────────────────
     #[On('DataUpdatedEventLiveEvent')]
@@ -71,6 +74,8 @@ class MigrateStudentsToClassesComponent extends Component
             if($classe){
 
                 $this->classeId = $classe->id;
+
+
 
                 StudentMigrationSession::setClasse($classe->id);
 

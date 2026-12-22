@@ -48,9 +48,6 @@
                 @foreach ($this->classes as $classe)
                     <option wire:selected='{{ $selectedClasse?->id === $classe->id }}' value="{{ $classe->id }}">
                         {{ $classe->name }}
-                        {{ $classe->promotion ? '· ' . $classe->promotion->name : '' }}
-                        {{ $classe->filiar ? '· ' . $classe->filiar->code : '' }}
-                        {{ $classe->serial ? '· ' . $classe->serial->name : '' }}
                     </option>
                 @endforeach
             </select>
@@ -78,6 +75,29 @@
             @endforeach
         </div>
 
+        <div class="space-y-3 w-full flex flex-col  border-2 border-gray-700 p-2 rounded-2xl">
+            <a class="rounded-xl px-3 py-4 bg-green-600/50 hover:bg-green-600 hover:text-black w-full flex justify-between"
+                wire:navigate href="{{ route('tenant.students.create') }}">
+                <span class="inline-flex items-center gap-3">
+                    <span>
+                        <x-lucide-user-plus class="h-5 w-5" />
+                    </span>
+                    Cliquer ici pour créer et ajouter directement de nouveaux apprenants vers cette classe
+                    @if ($selectedClasse)
+                        <span class="underline underline-offset-1">
+                            {{ $selectedClasse->name }}
+                        </span>
+                    @endif
+                </span>
+                <span>
+                    <x-lucide-chevron-right class="h-5 w-5" />
+                </span>
+            </a>
+            <p class="text-xs text-gray-500 font-mono ml-2">
+                — Cette action concerne seulement les apprenants qui n'existent
+                pas encore dans la base de données: Des apprenants pas encore créés
+            </p>
+        </div>
         @if ($errorMessage)
             <div
                 class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 flex items-center gap-3 text-sm text-rose-400">
@@ -514,7 +534,7 @@
                 <div>
                     <p class="text-sm font-medium text-emerald-400">Migration lancée avec succès</p>
                     <p class="text-xs text-slate-500 mt-0.5">Les apprenants seront affectés dans quelques instants via
-                        le job en arrière-plan.</p>
+                        la file en attente en arrière-plan.</p>
                 </div>
             </div>
         @endif

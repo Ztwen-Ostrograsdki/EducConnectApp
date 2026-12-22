@@ -172,23 +172,44 @@
                                                     class="text-slate-200">Prénoms</span>
                                             </span>
                                         </li>
-                                        <li class="flex items-start gap-2">
-                                            <span class="w-1 h-1 rounded-full bg-indigo-400 mt-1.5 shrink-0"></span>
-                                            <span>
-                                                <span class="text-slate-200 font-medium">Interro 1–4</span>
-                                                — notes /20 (facultatives)
-                                            </span>
-                                        </li>
-                                        <li class="flex items-start gap-2">
-                                            <span class="w-1 h-1 rounded-full bg-indigo-400 mt-1.5 shrink-0"></span>
-                                            <span>
-                                                <span
-                                                    class="text-slate-200 font-medium">{{ $this->devoirColumnLabels()['devoir1'] }}</span>,
-                                                <span
-                                                    class="text-slate-200 font-medium">{{ $this->devoirColumnLabels()['devoir2'] }}</span>
-                                                — notes /20 (facultatives)
-                                            </span>
-                                        </li>
+                                        @if (!$this->classe->is_new_system)
+                                            <li class="flex items-start gap-2">
+                                                <span class="w-1 h-1 rounded-full bg-indigo-400 mt-1.5 shrink-0"></span>
+                                                <span>
+                                                    <span class="text-slate-200 font-medium">Interro 1–4</span>
+                                                    — notes /20 (facultatives)
+                                                </span>
+                                            </li>
+                                            <li class="flex items-start gap-2">
+                                                <span class="w-1 h-1 rounded-full bg-indigo-400 mt-1.5 shrink-0"></span>
+                                                <span>
+                                                    <span
+                                                        class="text-slate-200 font-medium">{{ $this->devoirColumnLabels()['devoir1'] }}</span>,
+                                                    <span
+                                                        class="text-slate-200 font-medium">{{ $this->devoirColumnLabels()['devoir2'] }}</span>
+                                                    — notes /20 (facultatives)
+                                                </span>
+                                            </li>
+                                        @else
+                                            <li class="flex items-start gap-2">
+                                                <span class="w-1 h-1 rounded-full bg-indigo-400 mt-1.5 shrink-0"></span>
+                                                <span>
+                                                    <span class="text-slate-200 font-medium">Interro 1–4 ou CCF 1 et CCF
+                                                        2</span>
+                                                    — notes /20 (facultatives)
+                                                </span>
+                                            </li>
+                                            <li class="flex items-start gap-2">
+                                                <span class="w-1 h-1 rounded-full bg-indigo-400 mt-1.5 shrink-0"></span>
+                                                <span>
+                                                    <span
+                                                        class="text-slate-200 font-medium">{{ $this->devoirColumnLabels()['devoir1'] }}</span>,
+                                                    <span
+                                                        class="text-slate-200 font-medium">{{ $this->devoirColumnLabels()['devoir2'] }}</span>
+                                                    — notes /20 (facultatives)
+                                                </span>
+                                            </li>
+                                        @endif
                                     </ul>
                                 </div>
 

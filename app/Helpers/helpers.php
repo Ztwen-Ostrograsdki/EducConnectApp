@@ -5,11 +5,24 @@ use App\Models\SchoolYear;
 use App\Models\Tenant;
 use App\Tools\CentralTools;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 
+
+if (! function_exists('clearAppCache')) {
+    function clearAppCache(): string
+    {
+        // Exécuté en contexte central, même si l'appel vient d'un tenant
+        return tenancy()->central(function () {
+            Artisan::call('optimize:clear');
+
+            return Artisan::output();
+        });
+    }
+}
 if (! function_exists('__check_route')) {
     function __check_route(string $routeName) : bool
     {

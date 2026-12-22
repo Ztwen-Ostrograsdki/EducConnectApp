@@ -58,6 +58,13 @@ class CreateClasseComponent extends Component
         $this->counter++;
     }
 
+
+    #[Computed]
+    public function activeYear(): ?SchoolYear
+    {
+        return SchoolYear::current()->first();
+    }
+
     // ─── Computed ─────────────────────────────────────────────────────
 
     #[Computed]

@@ -4,15 +4,19 @@ namespace App\Livewire\Tenants\Students;
 
 use App\Events\InitProcessToCreateStudentsEvent;
 use App\Livewire\Traits\ValidatorTrait;
+use App\Models\Classe;
+use App\Models\SchoolYear;
 use App\Models\Student;
 use App\Tools\BeninData;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Session;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
 use WireUi\Traits\WireUiActions;
 
 #[Layout('livewire.layouts.tenant-auth-layout')]
@@ -65,6 +69,13 @@ class CreateStudents extends Component
 
     public int $step = 1;
 
+    #[Session(key: 'by_only_names')]
+    public bool $by_only_names = true;
+
+
+    #[Session('to_classe_id')]
+    public ?int $to_classe_id = null;
+    
     public function mount(): void
     {
         // session()->forget('pending_students');
@@ -76,6 +87,13 @@ class CreateStudents extends Component
 
     protected function rules(): array
     {
+        if($this->by_only_names){
+
+            return [
+                'name'                 => 'required|string|max:255',
+                'prenames'             => 'required|string|max:255',
+            ];
+        }
         return [
             'name'                 => 'required|string|max:255',
             'prenames'             => 'required|string|max:255',
@@ -91,6 +109,12 @@ class CreateStudents extends Component
             'mother_full_name'     => 'string|nullable',
             'father_full_name'     => 'string|nullable',
         ];
+    }
+
+    #[Computed]
+    public function activeYear(): ?SchoolYear
+    {
+        return SchoolYear::current()->first();
     }
 
     public function updatedDepartment(?string $department)
@@ -420,7 +444,7 @@ class CreateStudents extends Component
 
         $domain = request()->getSchemeAndHttpHost();
 
-        InitProcessToCreateStudentsEvent::dispatch(tenant('id'), $students, $domain);
+        InitProcessToCreateStudentsEvent::dispatch(tenant('id'), $students, $domain, $this->to_classe_id);
 
         $this->resetExcept('showImportMode');
 
@@ -445,11 +469,23 @@ class CreateStudents extends Component
         
     }
 
+    /** Champ => titres d'en-tête acceptés (déjà normalisés), par ordre de priorité. */
+    private const EXCEL_HEADERS = [
+        'name'             => ['nom', 'noms'],
+        'prenames'         => ['prenoms', 'prenom'],
+        'email'            => ['email', 'e mail'],
+        'city'             => ['ville'],
+        'department'       => ['departement', 'commune'],
+        'contacts'         => ['contacts', 'contact', 'tel', 'telephone'],
+        'educMaster'       => ['educmaster', 'educ master', 'educ'],
+        'gender'           => ['sexe', 'genre'],
+        'country'          => ['pays', 'nationalite'],
+        'birth_date'       => ['date de naissance', 'naissance', 'anniversaire', 'ne le'],
+        'birth_place'      => ['lieu de naissance', 'ne a'],
+        'father_full_name' => ['pere', 'nom du pere'],
+        'mother_full_name' => ['mere', 'nom de la mere'],
+    ];
 
-
-    /**
-     * Déclenché quand un fichier est uploadé
-     */
     public function updatedExcelFile(): void
     {
         $this->importErrors = [];
@@ -459,163 +495,166 @@ class CreateStudents extends Component
         ]);
 
         try {
-            $path = $this->excelFile->getRealPath();
-
-            $spreadsheet = IOFactory::load($path);
+            $spreadsheet = IOFactory::load($this->excelFile->getRealPath());
             $sheet       = $spreadsheet->getActiveSheet();
             $rows        = $sheet->toArray(null, true, true, true);
 
-            // Retire la ligne d'en-tête
-            array_shift($rows);
+            // La 1re ligne contient les titres : on en déduit la lettre de chaque champ
+            $columns    = [];
+            $headerLine = null;
 
-            $students        = session('pending_students', []);
+             foreach (array_slice($rows, 0, 10, true) as $number => $row) {
+                $found = $this->mapExcelColumns($row);
 
-            $errors          = [];
-
-            foreach ($rows as $index => $row) {
-                $line  = $index + 2; // ligne Excel (header = 1)
-                $name = strtolower(trim($row['A'] ?? ''));
-                $prenames = strtolower(trim($row['B'] ?? ''));
-                $email = trim($row['K'] ?? '');
-
-                $educMaster = $row['F'];
-
-                $contacts = $row['J'];
-
-                // Colonnes attendues dans le fichier Excel :
-                // A = name, B = prenames, C = country, D = city,
-                // E = sexe, F = educMaster, G = department, H = birth_date,
-                // I = birth_place, J = contacts, K = email, L = mother_full_name, M = father_full_name
-
-                if (empty($name)) {
-                    $errors[] = "Ligne {$line} : nom manquant.";
-                    continue;
+                if (isset($found['name'], $found['prenames'])) {
+                    $columns    = $found;
+                    $headerLine = $number;
+                    break;
                 }
-                
-                if (empty($prenames)) {
-                    $errors[] = "Ligne {$line} : prénoms manquant.";
-                    continue;
-                }
+            }
 
-                if (empty($educMaster)) {
-                    $errors[] = "Ligne {$line} : N° EducMaster manquant.";
+            if (! isset($columns['name'], $columns['prenames'])) {
+                $this->excelFile = null;
+                $this->notification()->error(
+                    title: 'Colonnes manquantes',
+                    description: 'Le fichier doit contenir les colonnes « Nom » et « Prénoms » dans ses 10 premières lignes.',
+                );
+
+                return;
+            }
+
+            $students = session('pending_students', []);
+            $errors   = [];
+            $loaded   = 0;
+
+            foreach ($rows as $line => $row) { // $line = numéro de ligne Excel
+                if ($line <= $headerLine) {
                     continue;
                 }
 
-                if (empty($contacts)) {
-                    $errors[] = "Ligne {$line} : N° contact manquant.";
+                // Valeur d'un champ, ou null si la colonne est absente ou la cellule vide
+                $get = function (string $field) use ($row, $columns): ?string {
+                    $value = trim((string) ($row[$columns[$field] ?? ''] ?? ''));
+
+                    return $value === '' ? null : $value;
+                };
+
+                // Ligne entièrement vide : ignorée sans message
+                if (trim(implode('', array_map('strval', $row))) === '') {
                     continue;
                 }
 
-                if (!empty($contacts)) {
-                    $phoneError = $this->validatePhoneNumberSilently((string) $contacts);
+                $name     = $get('name');
+                $prenames = $get('prenames');
 
-                    if ($phoneError !== null) {
-                        $errors[] = "Ligne {$line} : {$phoneError}";
-                        continue;
-                    }
+                if ($name === null || $prenames === null) {
+                    $errors[] = "Ligne {$line} : nom ou prénoms manquant.";
+                    continue;
                 }
 
-                if(!empty($email)){
-                    
-                    $emailError = $this->validateEmailSilently($email, false);
+                $name     = Str::upper($name);
+                $prenames = mb_convert_case($prenames, MB_CASE_TITLE, 'UTF-8');
 
-                    if ($emailError !== null) {
-                        $errors[] = "Ligne {$line} : {$emailError}";
-                        continue;
-                    }
+                $email      = $get('email');
+                $educMaster = $get('educMaster');
+                $contacts   = $get('contacts');
+                $gender     = $get('gender');
+
+                if ($contacts !== null && ($error = $this->validatePhoneNumberSilently($contacts)) !== null) {
+                    $errors[] = "Ligne {$line} : {$error}";
+                    continue;
                 }
 
-                foreach($students as $st){
-
-                    if($st['name'] === $name && $st['prenames'] === $prenames){
-
-                        $errors[] = "Ligne {$line} : Nom et prénoms {$name} {$prenames} exite déjà dans la liste.";
-                        continue;
-                    }
-
-                    if($email && $st['email'] === $email){
-
-                        $errors[] = "Ligne {$line} : Email {$email} existe déjà dans la liste.";
-                        continue;
-                    }
-
-                    if($educMaster && $st['educMaster'] === $educMaster){
-
-                        $errors[] = "Ligne {$line} : Le N° EducMaster {$educMaster} est déjà dans la liste.";
-                        continue;
-                    }
+                if ($email !== null && ($error = $this->validateEmailSilently($email, false)) !== null) {
+                    $errors[] = "Ligne {$line} : {$error}";
+                    continue;
                 }
 
-                $existed_in_db = Student::where('name', $name)->where('prenames', $prenames);
+                // Doublons dans la liste en attente
+                $duplicate = $this->findPendingDuplicate($students, $name, $prenames, $email, $educMaster);
 
-                if($email) $existed_in_db->orWhere('email', $email);
-
-                if($educMaster) $existed_in_db->orWhere('educMaster', $educMaster);
-
-                if($existed_in_db->count() > 0){
-
-                    $errors[] = "Ligne {$line} : Les données existent apparemment déjà dans la base de données.";
-                        continue;
-
+                if ($duplicate !== null) {
+                    $errors[] = "Ligne {$line} : {$duplicate}";
+                    continue;
                 }
 
-                $gender = trim($row['E'] ?? '');
+                // Doublons en base
+                $exists = Student::where(function ($query) use ($name, $prenames, $email, $educMaster) {
+                    $query->where(fn ($q) => $q->where('name', $name)->where('prenames', $prenames));
 
-                $gender = genderFormatter($gender);
+                    if ($email !== null) {
+                        $query->orWhere('email', $email);
+                    }
+
+                    if ($educMaster !== null) {
+                        $query->orWhere('educMaster', $educMaster);
+                    }
+                })->exists();
+
+                if ($exists) {
+                    $errors[] = "Ligne {$line} : les données existent apparemment déjà dans la base de données.";
+                    continue;
+                }
+
+                // Date facultative, mais une date illisible est signalée plutôt que perdue
+                $rawDate   = isset($columns['birth_date'])
+                    ? $sheet->getCell($columns['birth_date'] . $line)->getCalculatedValue()
+                    : null;
+                $birthDate = $this->readExcelDate($rawDate);
+
+                if ($birthDate === null && trim((string) $rawDate) !== '') {
+                    $errors[] = "Ligne {$line} : date de naissance invalide (format attendu JJ/MM/AAAA).";
+                    continue;
+                }
+
+                $country    = $get('country');
+                $department = $get('department');
+                $city       = $get('city');
 
                 $students[] = [
-                    'uuid'              => (string) Str::uuid(),
-                    'name'              => Str::upper(trim($row['A']) ?? ''),
-                    'prenames'          => ucwords(trim($row['B'] ) ?? ''),
-                    'contacts'          =>$contacts,
-                    'gender'            => $gender,
-                    'country'           => Str::upper(trim($row['C']) ?? ''),
-                    'department'        => Str::upper(trim($row['G']) ?? ''),
-                    'city'              => Str::upper(trim($row['D']) ?? ''),
-                    'birth_date'        => trim($row['H'] ?? '') ?: null,
-                    'birth_place'       => trim($row['I'] ?? '') ?: null,
-                    'father_full_name'  => trim($row['M'] ?? '') ?: null,
-                    'mother_full_name'  => trim($row['L'] ?? '') ?: null,
-                    'educMaster'        => $educMaster,
-                    'email'             => $email,
+                    'uuid'             => (string) Str::uuid(),
+                    'name'             => $name,
+                    'prenames'         => $prenames,
+                    'contacts'         => $contacts,
+                    'gender'           => $gender !== null ? genderFormatter($gender) : null,
+                    'country'          => $country !== null ? Str::upper($country) : null,
+                    'department'       => $department !== null ? Str::upper($department) : null,
+                    'city'             => $city !== null ? Str::upper($city) : null,
+                    'birth_date'       => $birthDate,
+                    'birth_place'      => $get('birth_place'),
+                    'father_full_name' => $get('father_full_name'),
+                    'mother_full_name' => $get('mother_full_name'),
+                    'educMaster'       => $educMaster,
+                    'email'            => $email,
                 ];
 
-                $existedData[] = $name . ' ' . $prenames;
+                $loaded++;
             }
 
             session(['pending_students' => $students]);
 
-            $this->importErrors = $errors;
-            $this->excelFile    = null;
+            $this->importErrors   = $errors;
+            $this->excelFile      = null;
             $this->showImportMode = false;
 
-            if(count($students)){
-                if (! empty($errors)) {
-                    $this->notification()->warning(
-                        title: 'Importation partiellement réussi',
-                        description: count($students) . ' élève(s) chargé(s) depuis le fichier. Avec ' . count($errors) . ' ligne(s) ignorée(s). Voir les détails.',
-                    );
-                }
-                else{
-                    $this->notification()->success(
-                        title: 'Importation des données réussie',
-                        description: count($students) . ' élève(s) chargé(s) depuis le fichier.',
-                    );
-                }
+            if ($loaded && $errors) {
+                $this->notification()->warning(
+                    title: 'Importation partiellement réussie',
+                    description: $loaded . ' élève(s) chargé(s), ' . count($errors) . ' ligne(s) ignorée(s). Voir les détails.',
+                );
+            } elseif ($loaded) {
+                $this->notification()->success(
+                    title: 'Importation des données réussie',
+                    description: $loaded . ' élève(s) chargé(s) depuis le fichier.',
+                );
+            } else {
+                $this->notification()->error(
+                    title: 'Échec du chargement des données depuis le fichier',
+                    description: $errors
+                        ? count($errors) . ' ligne(s) ignorée(s). Voir les détails.'
+                        : 'Le fichier ne contient aucune ligne de données.',
+                );
             }
-            else{
-
-                if (! empty($errors)) {
-                    $this->notification()->error(
-                        title: 'Echec du chargement des données depuis le fichier',
-                        description: count($errors) . ' ligne(s) ignorée(s). Voir les détails.',
-                    );
-                }
-            }
-
-            
-
         } catch (\Throwable $e) {
             $this->notification()->error(
                 title: 'Erreur de lecture',
@@ -623,6 +662,265 @@ class CreateStudents extends Component
             );
         }
     }
+
+    /** « N° EducMaster », « Prénom(s) », « Né(e) le » => « educmaster », « prenoms », « ne le » */
+    private function normalizeHeader(?string $header): string
+    {
+        $header = preg_replace('/\bn\s*[°º]\s*/iu', '', (string) $header);
+        $header = str_ireplace(['(s)', '(e)'], ['s', ''], $header);
+        $header = Str::lower(Str::ascii($header));
+
+        $header = trim(preg_replace('/[^a-z0-9]+/', ' ', $header));
+
+        // Singulier : retire le s ou x final des mots de 3 lettres et plus
+        return preg_replace('/(?<=[a-z]{2})[sx]\b/', '', $header);
+    }
+
+    /** @return array<string, string> champ => lettre de colonne */
+    private function mapExcelColumns(array $headerRow): array
+    {
+        $found = [];
+
+        foreach ($headerRow as $letter => $title) {
+            $found[$this->normalizeHeader($title)] ??= $letter;
+        }
+
+        $columns = [];
+
+        foreach (self::EXCEL_HEADERS as $field => $aliases) {
+            foreach ($aliases as $alias) {
+                // L'alias passe par la même normalisation que le titre du fichier
+                $key = $this->normalizeHeader($alias);
+
+                if (isset($found[$key])) {
+                    $columns[$field] = $found[$key];
+                    break;
+                }
+            }
+        }
+
+        return $columns;
+    }
+
+    private function findPendingDuplicate(array $students, string $name, string $prenames, ?string $email, ?string $educMaster): ?string
+    {
+        $key = Str::lower("{$name}|{$prenames}");
+
+        foreach ($students as $st) {
+            if (Str::lower("{$st['name']}|{$st['prenames']}") === $key) {
+                return "{$name} {$prenames} existe déjà dans la liste.";
+            }
+
+            if ($email !== null && Str::lower((string) ($st['email'] ?? '')) === Str::lower($email)) {
+                return "l'email {$email} existe déjà dans la liste.";
+            }
+
+            if ($educMaster !== null && (string) ($st['educMaster'] ?? '') === $educMaster) {
+                return "le N° EducMaster {$educMaster} est déjà dans la liste.";
+            }
+        }
+
+        return null;
+    }
+
+    /** Accepte une vraie date Excel ou un texte JJ/MM/AAAA ; renvoie AAAA-MM-JJ. */
+    private function readExcelDate(mixed $value): ?string
+    {
+        if ($value === null || trim((string) $value) === '') {
+            return null;
+        }
+
+        if (is_numeric($value)) {
+            // Une année seule (ex. 2010) n'est pas un numéro de série Excel
+            return $value > 3000 ? ExcelDate::excelToDateTimeObject($value)->format('Y-m-d') : null;
+        }
+
+        // Jour et mois sur 1 ou 2 chiffres, année sur 4
+        if (! preg_match('#^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$#', trim((string) $value), $m)
+            || ! checkdate((int) $m[2], (int) $m[1], (int) $m[3])) {
+            return null;
+        }
+
+        return sprintf('%04d-%02d-%02d', $m[3], $m[2], $m[1]);
+    }
+
+
+    // /**
+    //  * Déclenché quand un fichier est uploadé
+    //  */
+    // public function updatedExcelFile(): void
+    // {
+    //     $this->importErrors = [];
+
+    //     $this->validate([
+    //         'excelFile' => 'required|file|mimes:xlsx,xls|max:2048',
+    //     ]);
+
+    //     try {
+    //         $path = $this->excelFile->getRealPath();
+
+    //         $spreadsheet = IOFactory::load($path);
+    //         $sheet       = $spreadsheet->getActiveSheet();
+    //         $rows        = $sheet->toArray(null, true, true, true);
+
+    //         // Retire la ligne d'en-tête
+    //         array_shift($rows);
+
+    //         $students        = session('pending_students', []);
+
+    //         $errors          = [];
+
+    //         foreach ($rows as $index => $row) {
+    //             $line  = $index + 2; // ligne Excel (header = 1)
+    //             $name = strtolower(trim($row['A'] ?? ''));
+    //             $prenames = strtolower(trim($row['B'] ?? ''));
+    //             $email = trim($row['K'] ?? '');
+
+    //             $educMaster = $row['F'];
+
+    //             $contacts = $row['J'];
+
+    //             // Colonnes attendues dans le fichier Excel :
+    //             // A = name, B = prenames, C = country, D = city,
+    //             // E = sexe, F = educMaster, G = department, H = birth_date,
+    //             // I = birth_place, J = contacts, K = email, L = mother_full_name, M = father_full_name
+
+    //             if (empty($name)) {
+    //                 $errors[] = "Ligne {$line} : nom manquant.";
+    //                 continue;
+    //             }
+                
+    //             if (empty($prenames)) {
+    //                 $errors[] = "Ligne {$line} : prénoms manquant.";
+    //                 continue;
+    //             }
+
+    //             if (empty($educMaster)) {
+    //                 $errors[] = "Ligne {$line} : N° EducMaster manquant.";
+    //                 continue;
+    //             }
+
+    //             if (empty($contacts)) {
+    //                 $errors[] = "Ligne {$line} : N° contact manquant.";
+    //                 continue;
+    //             }
+
+    //             if (!empty($contacts)) {
+    //                 $phoneError = $this->validatePhoneNumberSilently((string) $contacts);
+
+    //                 if ($phoneError !== null) {
+    //                     $errors[] = "Ligne {$line} : {$phoneError}";
+    //                     continue;
+    //                 }
+    //             }
+
+    //             if(!empty($email)){
+                    
+    //                 $emailError = $this->validateEmailSilently($email, false);
+
+    //                 if ($emailError !== null) {
+    //                     $errors[] = "Ligne {$line} : {$emailError}";
+    //                     continue;
+    //                 }
+    //             }
+
+    //             foreach($students as $st){
+
+    //                 if($st['name'] === $name && $st['prenames'] === $prenames){
+
+    //                     $errors[] = "Ligne {$line} : Nom et prénoms {$name} {$prenames} exite déjà dans la liste.";
+    //                     continue;
+    //                 }
+
+    //                 if($email && $st['email'] === $email){
+
+    //                     $errors[] = "Ligne {$line} : Email {$email} existe déjà dans la liste.";
+    //                     continue;
+    //                 }
+
+    //                 if($educMaster && $st['educMaster'] === $educMaster){
+
+    //                     $errors[] = "Ligne {$line} : Le N° EducMaster {$educMaster} est déjà dans la liste.";
+    //                     continue;
+    //                 }
+    //             }
+
+    //             $existed_in_db = Student::where('name', $name)->where('prenames', $prenames);
+
+    //             if($email) $existed_in_db->orWhere('email', $email);
+
+    //             if($educMaster) $existed_in_db->orWhere('educMaster', $educMaster);
+
+    //             if($existed_in_db->count() > 0){
+
+    //                 $errors[] = "Ligne {$line} : Les données existent apparemment déjà dans la base de données.";
+    //                     continue;
+
+    //             }
+
+    //             $gender = trim($row['E'] ?? '');
+
+    //             $gender = genderFormatter($gender);
+
+    //             $students[] = [
+    //                 'uuid'              => (string) Str::uuid(),
+    //                 'name'              => Str::upper(trim($row['A']) ?? ''),
+    //                 'prenames'          => ucwords(trim($row['B'] ) ?? ''),
+    //                 'contacts'          =>$contacts,
+    //                 'gender'            => $gender,
+    //                 'country'           => Str::upper(trim($row['C']) ?? ''),
+    //                 'department'        => Str::upper(trim($row['G']) ?? ''),
+    //                 'city'              => Str::upper(trim($row['D']) ?? ''),
+    //                 'birth_date'        => trim($row['H'] ?? '') ?: null,
+    //                 'birth_place'       => trim($row['I'] ?? '') ?: null,
+    //                 'father_full_name'  => trim($row['M'] ?? '') ?: null,
+    //                 'mother_full_name'  => trim($row['L'] ?? '') ?: null,
+    //                 'educMaster'        => $educMaster,
+    //                 'email'             => $email,
+    //             ];
+
+    //             $existedData[] = $name . ' ' . $prenames;
+    //         }
+
+    //         session(['pending_students' => $students]);
+
+    //         $this->importErrors = $errors;
+    //         $this->excelFile    = null;
+    //         $this->showImportMode = false;
+
+    //         if(count($students)){
+    //             if (! empty($errors)) {
+    //                 $this->notification()->warning(
+    //                     title: 'Importation partiellement réussi',
+    //                     description: count($students) . ' élève(s) chargé(s) depuis le fichier. Avec ' . count($errors) . ' ligne(s) ignorée(s). Voir les détails.',
+    //                 );
+    //             }
+    //             else{
+    //                 $this->notification()->success(
+    //                     title: 'Importation des données réussie',
+    //                     description: count($students) . ' élève(s) chargé(s) depuis le fichier.',
+    //                 );
+    //             }
+    //         }
+    //         else{
+
+    //             if (! empty($errors)) {
+    //                 $this->notification()->error(
+    //                     title: 'Echec du chargement des données depuis le fichier',
+    //                     description: count($errors) . ' ligne(s) ignorée(s). Voir les détails.',
+    //                 );
+    //             }
+    //         }
+
+            
+
+    //     } catch (\Throwable $e) {
+    //         $this->notification()->error(
+    //             title: 'Erreur de lecture',
+    //             description: 'Impossible de lire le fichier : ' . $e->getMessage(),
+    //         );
+    //     }
+    // }
 
     public function toggleImportMode(): void
     {
@@ -639,6 +937,35 @@ class CreateStudents extends Component
     public function genders()
     {
         return config('app.genders');
+    }
+
+
+    #[Computed]
+    public function classes()
+    {
+        return Classe::where('school_year_id', $this->activeYear->id)
+                ->where('is_active', true)
+                ->select(['name', 'id', 'slug'])
+                ->orderBy('name')
+                ->get();
+    }
+
+    #[Computed]
+    public function selectedClasse(): ?Classe
+    {
+        return $this->to_classe_id
+            ? Classe::with(['promotion', 'filiar', 'serial'])->find($this->to_classe_id)
+            : null;
+
+    }
+
+    public function clearClasseId(): void
+    {
+        $this->reset('to_classe_id');
+
+        unset($this->selectedClasse);
+
+        return;
     }
 
 
