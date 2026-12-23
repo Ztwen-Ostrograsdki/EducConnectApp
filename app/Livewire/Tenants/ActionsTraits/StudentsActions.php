@@ -9,6 +9,7 @@ use App\Models\SchoolYear;
 use App\Models\Student;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Session;
 use Livewire\WithPagination;
 use WireUi\Traits\WireUiActions;
 
@@ -21,6 +22,7 @@ trait StudentsActions{
 	use WithPagination, WireUiActions;
 
     /** @var array<int> IDs des apprenants sélectionnés pour actions en masse */
+    #[Session]
     public array $selectedStudents = [];
 
     // public ?Classe $classe;
@@ -202,6 +204,57 @@ trait StudentsActions{
 
         $this->notification()->success(
             title: 'Suppression définitive lancée',
+            description: count($ids) . ' apprenant(s) seront définitivement supprimé(s).',
+        );
+
+        $this->clearSelection();
+        broadcast(new DataUpdatedEvent(tenant('id')));
+    }
+    
+    // Methode pour forcer la suppression meme si l'apprenant a des données sensibles
+    public function bulkSForceDeleteStudentsEvenIfHasData(): void
+    {
+        if (! $this->ensureSelectionNotEmpty()) {
+            return;
+        }
+
+        $count = count($this->selectedStudents);
+
+        $this->dispatch('swal', [
+            'title'              => "Forcer la suppression définitive de {$count} apprenant(s) ?",
+            'text'               => 'Cette action est irréversible. Les apprenants seront définitivement supprimés ainsi que leurs données!',
+            'icon'               => 'warning',
+            'showCancelButton'   => true,
+            'confirmButtonText'  => 'Oui, supprimer définitivement',
+            'cancelButtonText'   => 'Annuler',
+            'confirmButtonColor' => '#ef4444',
+            'cancelButtonColor'  => '#475569',
+            'onConfirmed'        => 'ConfirmBulk2ForcedDeleteStudents',
+        ]);
+    }
+
+    #[On('ConfirmBulk2ForcedDeleteStudents')]
+    public function onConfirmBulk2ForcedDeleteStudents(): void
+    {
+        if (! $this->ensureSelectionNotEmpty()) {
+            return;
+        }
+
+        $ids = array_map('intval', $this->selectedStudents);
+
+        JobBulkerActionsOnModels::dispatch(
+            tenantId: tenant('id'),
+            model: Student::class,
+            ids: $ids,
+            method: 'forceDelete',
+            options: [],
+            withTrashedDeleted: true,
+            force: true,
+            taskTitle: 'SUPPRESSION DÉFINITIVE (FORCEE) EN MASSE DES APPRENANTS SÉLECTIONNÉS'
+        );
+
+        $this->notification()->success(
+            title: 'Suppression définitive (FORCEE) lancée',
             description: count($ids) . ' apprenant(s) seront définitivement supprimé(s).',
         );
 

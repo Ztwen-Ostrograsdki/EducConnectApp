@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Events\DataUpdatedEvent;
 use App\Exceptions\CouldNotMigrateStudentFromClasseToNewWhenHasMarksInSubjectsThatDoesntExistsInTheNewClasseDuringTheSameSchoolYearException;
+use App\Exceptions\StudentCouldNotBeDeDeleteFromEmptySchoolYearWhenHasDataInOthersSchoolYearException;
 use App\Helpers\Support\TenantStorage;
 use App\Models\Classe;
 use App\Models\Payment;
@@ -36,6 +37,9 @@ class Student extends Model
     protected $connection = 'tenant'; 
 
     protected $table = 'students';
+
+    // Propriété de la classe (non enregistrée en base) :
+    public bool $forceDeletionRequested = false;
 
     protected $fillable = [
         'matricule',
@@ -109,6 +113,19 @@ class Student extends Model
             ]);
             
         });
+
+        // Dans boot() :
+        static::deleting(function (Student $student) {
+            // Se déclenche pour delete() ET forceDelete()
+            if ($student->forceDeletionRequested) {
+                return;
+            }
+
+            $student->guardAgainstDataInOtherSchoolYears();
+        });
+
+        // Méthode de la classe :
+        
     }
 
     protected static function booted()
@@ -118,6 +135,37 @@ class Student extends Model
                 static::flushEffectifsForActiveClasses($student);
             }
         });
+    }
+
+    protected function guardAgainstDataInOtherSchoolYears(): void
+    {
+        if ($this->ensureThatDoesntHasDataInOthersSchoolYear()) {
+            return;
+        }
+
+        $director = User::first();
+
+        if(!$this->ensureThatDoesntHasDataInOthersSchoolYear()){
+
+            $message = "Vous ne pouvez pas supprimer l'apprenant " . $this->getFullName() . " car cet apprenants a des données censibles enrégistrées sur d'autres années scolaires. Pour exécuter une telle action, vous devez forcer cela avec la ferme certitude de perdre toutes données enregistrées sur cet apprenant!";
+
+            if($director){
+
+                $director->notify(new RealTimeNotification(
+                    userEmail: $director?->email,
+                    tenantId: $director->tenant_id,
+                    title:             "Vous ne pouvez pas supprimer cet apprenant!",
+                    message:           $message,
+                    type:              'error',
+                ));
+            }
+
+            throw new StudentCouldNotBeDeDeleteFromEmptySchoolYearWhenHasDataInOthersSchoolYearException(
+                $message
+            );
+
+        }
+
     }
 
     /**
@@ -701,7 +749,7 @@ class Student extends Model
         }
         else{
 
-            $schoolYear = SchoolYear::find($this->school_year_id);
+            $schoolYear = SchoolYear::find($school_year_id);
         }
 
         $oldClasse = $this->currentClasse()?->classe;
@@ -753,12 +801,12 @@ class Student extends Model
                    $schoolYear = SchoolYear::current()?->first();
                 }
                 else{
-                    $schoolYear = SchoolYear::find($this->school_year_id);
+                    $schoolYear = SchoolYear::find($school_year_id);
                 }
 
                 if($this->ensureThatStudentCanMigratedToThisClasse($classeId) === false){
 
-                    $error_message = "Cet apprenant comporte des notes dans certaines matières de son ancienne classe et, certaines de ces matières n'existent pas dans la nouvelle classe.";
+                    $error_message = "Cet apprenant a des notes dans certaines matières de son ancienne classe et, certaines de ces matières n'existent pas dans la nouvelle classe. Vous pouvez forcer la migration, dans ce cas, les notes seront perdues définitivement";
 
                     $director?->notify(new RealTimeNotification(
                         userEmail: $director?->email,
@@ -767,6 +815,8 @@ class Student extends Model
                         message:           $error_message,
                         type:              'error',
                     ));
+
+                    // CREER UNE LOGIQUE METIER POUR FORCER LA MIGRATION EN SUPPRIMANT LES ANCIENNES NOTES LORS DE LA MIGRATION VERS LA NOUVELLE CLASSE N'AYANT PAS LES MATIERES CIBLEES
 
                     throw new CouldNotMigrateStudentFromClasseToNewWhenHasMarksInSubjectsThatDoesntExistsInTheNewClasseDuringTheSameSchoolYearException($error_message);
 
@@ -955,5 +1005,16 @@ class Student extends Model
     }
 
 
-    
+    // To check is student can be delete or force
+    public function ensureThatDoesntHasDataInOthersSchoolYear() : bool
+    {
+        $activeYearId = SchoolYear::current()?->value('id');
+
+        return $this->marks()
+        ->when($activeYearId, fn ($query) => $query->where('school_year_id', '<>', $activeYearId))
+        ->doesntExist();
+    }
+
+
+  
 }

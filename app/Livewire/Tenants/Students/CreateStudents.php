@@ -444,7 +444,7 @@ class CreateStudents extends Component
 
         $domain = request()->getSchemeAndHttpHost();
 
-        InitProcessToCreateStudentsEvent::dispatch(tenant('id'), $students, $domain, $this->to_classe_id);
+        InitProcessToCreateStudentsEvent::dispatch(tenant('id'), $students, $domain, $this->to_classe_id, $this->selectedClasse->name);
 
         $this->resetExcept('showImportMode');
 

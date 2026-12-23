@@ -134,6 +134,8 @@ class StudentsCreationMonitorComponent extends Component
                 $item->batch_id
             );
 
+            $title = count($tasks) > 0 ? $tasks->first()?->title : '';
+
             return [
 
                 'id' => $item->batch_id,
@@ -149,6 +151,8 @@ class StudentsCreationMonitorComponent extends Component
                 'pending' => $tasks->where('status', 'pending')->count(),
 
                 'last_created' => $item->last_created,
+
+                'title' => $title,
             ];
         });
 
@@ -234,8 +238,6 @@ class StudentsCreationMonitorComponent extends Component
                 'title'       => "Erreur",
                 'description' => "Veuillez sélectionner le cible de tâches à relancer!",
             ]);
-
-
         }
 
     }
@@ -250,17 +252,49 @@ class StudentsCreationMonitorComponent extends Component
 
     public function deleteBatchFailures(?string $batchId = null): void
     {
-        //
+        return ;
+        $batchIds = ImportTask::query()
+        ->selectRaw('batch_id, MAX(created_at) as last_created')
+        ->whereNotNull('batch_id')
+        ->where('task_name', 'students-creation')
+        ->orderByDesc('last_created')
+        ->pluck('batch_id')->toArray();
+
+        foreach($batchIds as $batch_id){
+
+            $this->deleteBatch($batch_id);
+
+        }
     }
 
     public function deleteBatchSuccess(?string $batchId = null): void
     {
-        //
+        return;
+        
+        $batchIds = ImportTask::query()
+        ->selectRaw('batch_id, MAX(created_at) as last_created')
+        ->whereNotNull('batch_id')
+        ->where('task_name', 'students-creation')
+        ->orderByDesc('last_created')
+        ->pluck('batch_id')->toArray();
+
+        foreach($batchIds as $batch_id){
+
+            $this->deleteBatch($batch_id);
+
+        }
     }
 
     public function deleteBatch(?string $batchId = null): void
     {
-        //
+        $batch = Bus::findBatch($batchId);
+
+        ImportTask::where('batch_id', $batchId)
+        ->delete();
+
+        $batch?->delete();
+
+        $this->forceRefresh();
     }
 
     public function retryAll(): void
@@ -283,7 +317,7 @@ class StudentsCreationMonitorComponent extends Component
 
     public function deleteOne(int $taskId): void
     {
-        ImportTask::destroy($taskId);
+        ImportTask::find($taskId)?->delete();
 
         $this->forceRefresh();
     }

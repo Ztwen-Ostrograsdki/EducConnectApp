@@ -142,12 +142,14 @@ class EditClasseComponent extends Component
 
             if($done){
 
+                unset($this->classe);
+
                 $this->notification()->success(
                     title: 'Classe mise à jour',
                     description: "La classe {$this->name} a été mise à jour avec succès.",
                 );
 
-                $this->redirect(route('tenant.classe.profil', ['classe_slug' => $this->classe_slug]), navigate: true); 
+                $this->redirect(route('tenant.classe.profil', ['classe_slug' => $this->classe->slug]), navigate: true); 
 
                 broadcast(new DataUpdatedEvent(tenant('id')));
             }

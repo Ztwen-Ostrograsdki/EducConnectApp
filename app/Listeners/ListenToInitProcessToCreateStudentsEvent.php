@@ -21,6 +21,13 @@ class ListenToInitProcessToCreateStudentsEvent
     {
         $tenantId = $event->tenantId;
 
+        $title = "Création d'apprenants ";
+
+        if($event->to_classe_id && $event->to_classe_name){
+
+            $title .= " " . $event->to_classe_name;
+        }
+
         $batch = Bus::batch([])
             ->then(function (Batch $batch) use ($tenantId) {
                 
@@ -41,7 +48,7 @@ class ListenToInitProcessToCreateStudentsEvent
             ->name('students_creation')
             ->dispatch();
 
-        $jobs = collect($event->students)->map(function ($studentData) use ($batch, $tenantId, $event) {
+        $jobs = collect($event->students)->map(function ($studentData) use ($batch, $tenantId, $event, $title) {
             $task = ImportTask::create([
                 'batch_id'  => $batch->id,
                 'payload'   => $studentData,
@@ -50,13 +57,15 @@ class ListenToInitProcessToCreateStudentsEvent
                 'error'     => null,
                 'attempts'  => 0,
                 'crud'      => 'create',
+                'title'     => $title,
             ]);
 
             return new JobToCreateStudent(
                 tenantId: $tenantId,
                 taskId:   $task->id,
                 domain:   $event->domain,
-                to_classe_id: $event->to_classe_id
+                to_classe_id: $event->to_classe_id,
+                to_classe_name: $event->to_classe_name,
             );
         });
 

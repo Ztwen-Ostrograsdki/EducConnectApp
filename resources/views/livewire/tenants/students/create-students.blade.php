@@ -1,8 +1,8 @@
-<div class="flex flex-col gap-6 p-4 sm:p-6 w-full max-w-7xl mx-auto">
+<div class="flex flex-col gap-6 p-4 sm:p-6 w-full max-w-7xl mx-auto bg-slate-950">
 
     {{-- ===================== HEADER ===================== --}}
     <section
-        class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900/90 via-slate-800/80 to-indigo-950/70 backdrop-blur-xl border border-slate-700/60 shadow-2xl shadow-indigo-500/10">
+        class="relative overflow-hidden rounded-3xl backdrop-blur-xl border border-slate-700/60 shadow-xs shadow-indigo-500/10">
 
         {{-- Glow décoratif --}}
         <div class="absolute -top-24 -right-24 w-72 h-72 bg-indigo-500/20 rounded-full blur-3xl"></div>
@@ -15,7 +15,7 @@
                 <div class="flex items-start sm:items-center gap-5">
                     <div class="shrink-0">
                         <div
-                            class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-indigo-500/20 to-sky-500/10 border border-indigo-400/30 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                            class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border border-indigo-400/30 flex items-center justify-center shadow-xs shadow-indigo-500/20">
                             <x-lucide-user-plus class="h-9 w-9 sm:h-10 sm:w-10 text-indigo-300" />
                         </div>
                     </div>

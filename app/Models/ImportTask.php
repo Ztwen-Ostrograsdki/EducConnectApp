@@ -19,7 +19,9 @@ class ImportTask extends Model
         'error',
         'attempts',
         'crud',
+        'title',
     ];
+
 
 
 

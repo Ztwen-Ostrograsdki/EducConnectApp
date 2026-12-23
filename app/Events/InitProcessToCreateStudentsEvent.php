@@ -22,6 +22,7 @@ class InitProcessToCreateStudentsEvent
         public array $students,
         public ?string $domain,
         public ?int $to_classe_id = null,
+        public ?string $to_classe_name = null,
     )
     {
         //

@@ -293,7 +293,6 @@ class StudentsPortal extends Component
         $this->onReloadDashboard();
     }
 
-
     #[Computed]
     public function stats(): array
     {

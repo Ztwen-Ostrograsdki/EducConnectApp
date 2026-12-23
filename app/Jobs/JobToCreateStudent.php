@@ -35,6 +35,7 @@ class JobToCreateStudent implements ShouldQueue
         public int    $taskId,
         public ?string $domain,
         public ?int $to_classe_id = null,
+        public ?string $to_classe_name = null,
     ) {
     }
 
@@ -116,7 +117,7 @@ class JobToCreateStudent implements ShouldQueue
             $student = Student::create([
                 'name'                        => $payload['name'],
                 'prenames'                    => $payload['prenames'],
-                'educMaster'                  => $payload['educMaster'],
+                'educMaster'                  => $payload['educMaster'] ?? null,
                 'country'                     => $payload['country'] ?? null,
                 'city'                        => $payload['city'] ?? null,
                 'department'                  => $payload['department'] ?? null,

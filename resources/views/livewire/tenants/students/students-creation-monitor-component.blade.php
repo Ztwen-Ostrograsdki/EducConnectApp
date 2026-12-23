@@ -77,9 +77,10 @@
                     <div class="p-6">
                         <div class="flex justify-between items-start">
                             <div class="flex-1">
-                                <h2 class="font-bold text-lg text-white">Import apprenants</h2>
-                                <p class="text-xs text-slate-500 font-mono break-all mt-1">
-                                    {{ $batchData['id'] }}
+                                <h2 class="font-bold text-lg text-white">Import - Création apprenants</h2>
+                                <p class="text-xs text-slate-500 font-mono break-all mt-1 inline-flex gap-1 flex-col">
+                                    <span>{{ $batchData['id'] }}</span>
+                                    <span>{{ $batchData['title'] }}</span>
                                 </p>
                             </div>
 

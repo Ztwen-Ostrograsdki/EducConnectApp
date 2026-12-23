@@ -13,6 +13,7 @@ use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Session;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use WireUi\Traits\WireUiActions;
@@ -36,7 +37,15 @@ class CreateClasseComponent extends Component
     public int    $effectif_max   = 40;
     public bool   $is_active      = true;
     public bool   $is_locked      = false;
+
+    #[Session]
     public bool   $is_new_system  = false;
+
+    #[Session]
+    public bool $bis_a_classe = false;
+
+    #[Session]
+    public ?int $classe_to_bis_id = null;
 
     // Pour le select searchable du prof principal
     public string $teacherSearch = '';
@@ -71,6 +80,48 @@ class CreateClasseComponent extends Component
     public function schoolYears()
     {
         return SchoolYear::orderByDesc('min_year')->get(['id', 'slug', 'is_active']);
+    }
+
+    
+
+    #[Computed]
+    public function classes()
+    {
+        $q = Classe::query()->orderBy('name');
+
+        if ($this->activeYear->id) {
+            $q->where('school_year_id', $this->activeYear->id);
+        }
+
+        return $q->when($this->is_new_system, fn ($q) => $q->where('is_new_system', $this->is_new_system))->get();
+    }
+
+    #[Computed]
+    public function classeToBis() : ?Classe
+    {
+        if($this->bis_a_classe && $this->classe_to_bis_id){
+
+            $classe = Classe::withTrashed()->whereId($this->classe_to_bis_id)->where('school_year_id', $this->activeYear->id)?->first();
+
+
+            if($classe){
+
+                $this->promotion_id = $classe->promotion_id;
+                $this->serial_id = $classe->serial_id;
+                $this->filiar_id = $classe->filiar_id;
+                $this->effectif_max = $classe->effectif_max;
+                $this->is_active = true;
+                $this->is_locked = false;
+                $this->name = $classe->name;
+                $this->code = $classe->code;
+
+                return $classe;
+            }
+
+            return null;
+        }
+
+        return null;
     }
 
     #[Computed]
@@ -155,9 +206,7 @@ class CreateClasseComponent extends Component
                 ],
                 'code'         => 'nullable|string|max:30',
                 'effectif_max' => 'required|integer|min:1|max:200',
-                'is_active'    => 'boolean',
                 'is_new_system'=> 'boolean',
-                'is_locked'    => 'boolean',
             ]);
 
 
@@ -172,9 +221,9 @@ class CreateClasseComponent extends Component
                 'code'           => $this->code ?: null,
                 'level'          => tenant('level'),
                 'effectif_max'   => $this->effectif_max,
-                'is_active'      => $this->is_active,
+                'is_active'      => true,
                 'is_new_system'  => $this->is_new_system,
-                'is_locked'      => $this->is_locked,
+                'is_locked'      => false,
                 'localization'   => $this->localization,
             ]);
 

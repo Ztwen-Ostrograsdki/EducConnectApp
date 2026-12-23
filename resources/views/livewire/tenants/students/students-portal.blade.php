@@ -169,103 +169,125 @@
         </section>
 
         {{-- ===================== BULK (sélection) ===================== --}}
-        <section class="mb-6">
-            <div
-                class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-white/5 bg-[#121826] px-4 py-3">
-                <div class="flex flex-wrap items-center gap-3">
-                    <button type="button" wire:click="toggleSelectAllOnPage"
-                        class="h-9 px-3 rounded-lg text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 transition-all inline-flex items-center gap-2">
-                        <span
-                            class="inline-flex h-4 w-4 items-center justify-center rounded border {{ $this->areAllOnPageSelected() ? 'bg-violet-600 border-violet-500' : 'border-white/30 bg-transparent' }}">
-                            @if ($this->areAllOnPageSelected())
-                                <x-lucide-check class="w-3 h-3 text-white" />
-                            @endif
-                        </span>
-                        {{ $this->areAllOnPageSelected() ? 'Tout désélectionner (page)' : 'Tout sélectionner (page)' }}
-                    </button>
+        @if (count($this->students))
+            <section class="mb-6">
+                <div
+                    class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-white/5 bg-[#121826] px-4 py-3">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button type="button" wire:click="toggleSelectAllOnPage"
+                            class="h-9 px-3 rounded-lg text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 transition-all inline-flex items-center gap-2">
+                            <span
+                                class="inline-flex h-4 w-4 items-center justify-center rounded border {{ $this->areAllOnPageSelected() ? 'bg-violet-600 border-violet-500' : 'border-white/30 bg-transparent' }}">
+                                @if ($this->areAllOnPageSelected())
+                                    <x-lucide-check class="w-3 h-3 text-white" />
+                                @endif
+                            </span>
+                            {{ $this->areAllOnPageSelected() ? 'Tout désélectionner (page)' : 'Tout sélectionner (page)' }}
+                        </button>
+
+                        @if (count($selectedStudents))
+                            <span
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/25 text-xs font-medium">
+                                {{ count($selectedStudents) }} sélectionné(s)
+                            </span>
+                            <button type="button" wire:click="clearSelection"
+                                class="h-9 px-2.5 border border-black rounded-xl text-xs text-white hover:text-black bg-amber-500/40 hover:bg-amber-500 transition-all inline-flex items-center">
+                                <span class="inline-flex items-center gap-x-1.5">
+                                    <x-lucide-brush-cleaning class="h-4 w-4" />
+                                    <span>Effacer la sélection</span>
+                                </span>
+                            </button>
+                        @else
+                            <span class="text-xs text-slate-500">Sélectionnez des apprenants pour des actions en
+                                masse</span>
+                        @endif
+                    </div>
 
                     @if (count($selectedStudents))
-                        <span
-                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/25 text-xs font-medium">
-                            {{ count($selectedStudents) }} sélectionné(s)
-                        </span>
-                        <button type="button" wire:click="clearSelection"
-                            class="h-8 px-2.5 rounded-lg text-xs text-slate-400 hover:text-slate-200 hover:bg-white/5 transition-all">
-                            Effacer la sélection
-                        </button>
-                    @else
-                        <span class="text-xs text-slate-500">Sélectionnez des apprenants pour des actions en
-                            masse</span>
+                        <div class="flex flex-wrap gap-2">
+                            <button wire:click="bulkActivateStudents" wire:loading.attr="disabled"
+                                wire:target="bulkActivateStudents,ConfirmBulkActivateStudents"
+                                class="h-9 px-3 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all disabled:opacity-50 inline-flex items-center gap-1.5">
+                                <span wire:loading.remove
+                                    wire:target="bulkActivateStudents,ConfirmBulkActivateStudents"
+                                    class="inline-flex items-center gap-1.5">
+                                    <x-lucide-user-check class="w-3.5 h-3.5" /> Activer
+                                </span>
+                                <span wire:loading wire:target="bulkActivateStudents,ConfirmBulkActivateStudents">
+                                    <x-lucide-refresh-ccw class="w-3.5 h-3.5 animate-spin" />
+                                </span>
+                            </button>
+
+                            <button wire:click="bulkDeactivateStudents" wire:loading.attr="disabled"
+                                wire:target="bulkDeactivateStudents,ConfirmBulkDeactivateStudents"
+                                class="h-9 px-3 rounded-lg text-xs font-medium bg-amber-500/10 text-amber-300 border border-amber-500/20 hover:bg-amber-500/20 transition-all disabled:opacity-50 inline-flex items-center gap-1.5">
+                                <span wire:loading.remove
+                                    wire:target="bulkDeactivateStudents,ConfirmBulkDeactivateStudents"
+                                    class="inline-flex items-center gap-1.5">
+                                    <x-lucide-user-x class="w-3.5 h-3.5" /> Désactiver
+                                </span>
+                                <span wire:loading wire:target="bulkDeactivateStudents,ConfirmBulkDeactivateStudents">
+                                    <x-lucide-refresh-ccw class="w-3.5 h-3.5 animate-spin" />
+                                </span>
+                            </button>
+
+                            <button wire:click="bulkRestoreStudents" wire:loading.attr="disabled"
+                                wire:target="bulkRestoreStudents,ConfirmBulkRestoreStudents"
+                                class="h-9 px-3 rounded-lg text-xs font-medium bg-violet-500/10 text-violet-300 border border-violet-500/20 hover:bg-violet-500/20 transition-all disabled:opacity-50 inline-flex items-center gap-1.5">
+                                <span wire:loading.remove wire:target="bulkRestoreStudents,ConfirmBulkRestoreStudents"
+                                    class="inline-flex items-center gap-1.5">
+                                    <x-lucide-recycle class="w-3.5 h-3.5" /> Restaurer
+                                </span>
+                                <span wire:loading wire:target="bulkRestoreStudents,ConfirmBulkRestoreStudents">
+                                    <x-lucide-refresh-ccw class="w-3.5 h-3.5 animate-spin" />
+                                </span>
+                            </button>
+
+                            <button wire:click="bulkDeleteStudents" wire:loading.attr="disabled"
+                                wire:target="bulkDeleteStudents,ConfirmBulkDeleteStudents"
+                                class="h-9 px-3 rounded-lg text-xs font-medium bg-orange-500/15 text-orange-300 border border-orange-500/25 hover:bg-orange-500/25 transition-all disabled:opacity-50 inline-flex items-center gap-1.5">
+                                <span wire:loading.remove wire:target="bulkDeleteStudents,ConfirmBulkDeleteStudents"
+                                    class="inline-flex items-center gap-1.5">
+                                    <x-lucide-trash class="w-3.5 h-3.5" /> Corbeille
+                                </span>
+                                <span wire:loading wire:target="bulkDeleteStudents,ConfirmBulkDeleteStudents">
+                                    <x-lucide-refresh-ccw class="w-3.5 h-3.5 animate-spin" />
+                                </span>
+                            </button>
+
+                            <button wire:click="bulkForceDeleteStudents" wire:loading.attr="disabled"
+                                wire:target="bulkForceDeleteStudents,ConfirmBulkForceDeleteStudents"
+                                class="h-9 px-3 rounded-lg text-xs font-medium bg-red-500/20 text-red-200 border border-red-500/30 hover:bg-red-500/30 transition-all disabled:opacity-50 inline-flex items-center gap-1.5">
+                                <span wire:loading.remove
+                                    wire:target="bulkForceDeleteStudents,ConfirmBulkForceDeleteStudents"
+                                    class="inline-flex items-center gap-1.5">
+                                    <x-lucide-trash-2 class="w-3.5 h-3.5" /> Suppr. déf.
+                                </span>
+                                <span wire:loading
+                                    wire:target="bulkForceDeleteStudents,ConfirmBulkForceDeleteStudents">
+                                    <x-lucide-refresh-ccw class="w-3.5 h-3.5 animate-spin" />
+                                </span>
+                            </button>
+                            <button
+                                title="Forcer la suppression d'apprenants ainsi que les données liées définitivement"
+                                wire:click="bulkSForceDeleteStudentsEvenIfHasData" wire:loading.attr="disabled"
+                                wire:target="bulkSForceDeleteStudentsEvenIfHasData,ConfirmBulk2ForcedDeleteStudents"
+                                class="h-9 px-3 rounded-lg text-xs font-medium bg-red-500/60 text-yellow-400 border border-red-500/30 hover:bg-red-600/80 transition-all disabled:opacity-50 inline-flex items-center gap-1.5">
+                                <span wire:loading.remove
+                                    wire:target="bulkSForceDeleteStudentsEvenIfHasData,ConfirmBulk2ForcedDeleteStudents"
+                                    class="inline-flex items-center gap-1.5">
+                                    <x-lucide-user-round-x class="w-3.5 h-3.5" /> Forcer Suppr.
+                                </span>
+                                <span wire:loading
+                                    wire:target="bulkSForceDeleteStudentsEvenIfHasData,ConfirmBulk2ForcedDeleteStudents">
+                                    <x-lucide-refresh-ccw class="w-3.5 h-3.5 animate-spin" />
+                                </span>
+                            </button>
+                        </div>
                     @endif
                 </div>
-
-                @if (count($selectedStudents))
-                    <div class="flex flex-wrap gap-2">
-                        <button wire:click="bulkActivateStudents" wire:loading.attr="disabled"
-                            wire:target="bulkActivateStudents,ConfirmBulkActivateStudents"
-                            class="h-9 px-3 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all disabled:opacity-50 inline-flex items-center gap-1.5">
-                            <span wire:loading.remove wire:target="bulkActivateStudents,ConfirmBulkActivateStudents"
-                                class="inline-flex items-center gap-1.5">
-                                <x-lucide-user-check class="w-3.5 h-3.5" /> Activer
-                            </span>
-                            <span wire:loading wire:target="bulkActivateStudents,ConfirmBulkActivateStudents">
-                                <x-lucide-refresh-ccw class="w-3.5 h-3.5 animate-spin" />
-                            </span>
-                        </button>
-
-                        <button wire:click="bulkDeactivateStudents" wire:loading.attr="disabled"
-                            wire:target="bulkDeactivateStudents,ConfirmBulkDeactivateStudents"
-                            class="h-9 px-3 rounded-lg text-xs font-medium bg-amber-500/10 text-amber-300 border border-amber-500/20 hover:bg-amber-500/20 transition-all disabled:opacity-50 inline-flex items-center gap-1.5">
-                            <span wire:loading.remove
-                                wire:target="bulkDeactivateStudents,ConfirmBulkDeactivateStudents"
-                                class="inline-flex items-center gap-1.5">
-                                <x-lucide-user-x class="w-3.5 h-3.5" /> Désactiver
-                            </span>
-                            <span wire:loading wire:target="bulkDeactivateStudents,ConfirmBulkDeactivateStudents">
-                                <x-lucide-refresh-ccw class="w-3.5 h-3.5 animate-spin" />
-                            </span>
-                        </button>
-
-                        <button wire:click="bulkRestoreStudents" wire:loading.attr="disabled"
-                            wire:target="bulkRestoreStudents,ConfirmBulkRestoreStudents"
-                            class="h-9 px-3 rounded-lg text-xs font-medium bg-violet-500/10 text-violet-300 border border-violet-500/20 hover:bg-violet-500/20 transition-all disabled:opacity-50 inline-flex items-center gap-1.5">
-                            <span wire:loading.remove wire:target="bulkRestoreStudents,ConfirmBulkRestoreStudents"
-                                class="inline-flex items-center gap-1.5">
-                                <x-lucide-recycle class="w-3.5 h-3.5" /> Restaurer
-                            </span>
-                            <span wire:loading wire:target="bulkRestoreStudents,ConfirmBulkRestoreStudents">
-                                <x-lucide-refresh-ccw class="w-3.5 h-3.5 animate-spin" />
-                            </span>
-                        </button>
-
-                        <button wire:click="bulkDeleteStudents" wire:loading.attr="disabled"
-                            wire:target="bulkDeleteStudents,ConfirmBulkDeleteStudents"
-                            class="h-9 px-3 rounded-lg text-xs font-medium bg-orange-500/15 text-orange-300 border border-orange-500/25 hover:bg-orange-500/25 transition-all disabled:opacity-50 inline-flex items-center gap-1.5">
-                            <span wire:loading.remove wire:target="bulkDeleteStudents,ConfirmBulkDeleteStudents"
-                                class="inline-flex items-center gap-1.5">
-                                <x-lucide-trash class="w-3.5 h-3.5" /> Corbeille
-                            </span>
-                            <span wire:loading wire:target="bulkDeleteStudents,ConfirmBulkDeleteStudents">
-                                <x-lucide-refresh-ccw class="w-3.5 h-3.5 animate-spin" />
-                            </span>
-                        </button>
-
-                        <button wire:click="bulkForceDeleteStudents" wire:loading.attr="disabled"
-                            wire:target="bulkForceDeleteStudents,ConfirmBulkForceDeleteStudents"
-                            class="h-9 px-3 rounded-lg text-xs font-medium bg-red-500/20 text-red-200 border border-red-500/30 hover:bg-red-500/30 transition-all disabled:opacity-50 inline-flex items-center gap-1.5">
-                            <span wire:loading.remove
-                                wire:target="bulkForceDeleteStudents,ConfirmBulkForceDeleteStudents"
-                                class="inline-flex items-center gap-1.5">
-                                <x-lucide-trash-2 class="w-3.5 h-3.5" /> Suppr. déf.
-                            </span>
-                            <span wire:loading wire:target="bulkForceDeleteStudents,ConfirmBulkForceDeleteStudents">
-                                <x-lucide-refresh-ccw class="w-3.5 h-3.5 animate-spin" />
-                            </span>
-                        </button>
-                    </div>
-                @endif
-            </div>
-        </section>
+            </section>
+        @endif
 
         {{-- ===================== LIST ===================== --}}
         <section class="relative mb-16" wire:loading.class="opacity-40" wire:target="search">

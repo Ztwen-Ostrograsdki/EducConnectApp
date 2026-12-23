@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('import_tasks', function (Blueprint $table) {
             $table->id();
             $table->string('task_name')->nullable()->default(null);
+            $table->string('title')->nullable()->default(null);
             $table->string('crud')->nullable()->default(null);
             $table->text('error')->nullable();
             $table->string('status')->nullable()->default('pending');
