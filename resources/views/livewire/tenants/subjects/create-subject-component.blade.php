@@ -14,10 +14,10 @@
                     Référentiel pédagogique
                 </p>
                 <h1 class="text-2xl font-bold text-white tracking-tight">
-                    Nouvelle matière
+                    {{ $is_module ? 'Nouveau module' : 'Nouvelle matière' }}
                 </h1>
                 <p class="text-sm text-slate-500 mt-1">
-                    Ajouter une matière au référentiel
+                    Ajouter {{ $is_module ? ' un nouveau module' : ' une nouvelle matière' }} au référentiel
                 </p>
             </div>
         </div>
@@ -30,13 +30,13 @@
                 </h2>
             </div>
 
-            <div class="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5">
-                <label class="flex items-center justify-between gap-4 cursor-pointer select-none">
+            <div class="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5 hover:shadow-xs shadow-amber-500">
+                <label class="flex items-center justify-between gap-4 cursor-pointer select-none ">
                     <span class="inline-flex items-center gap-2.5 text-sm text-slate-300">
                         <span
                             class="w-8 h-8 rounded-lg bg-orange-500/10 border border-orange-500/20
                                      flex items-center justify-center shrink-0">
-                            <x-lucide-power class="w-4 h-4 text-orange-400" />
+                            <x-lucide-git-branch class="w-4 h-4 text-orange-400" />
                         </span>
                         <span class="inline-flex flex-col gap-1">
                             Cette matière est un module ?
@@ -47,7 +47,7 @@
                     </span>
 
                     <div class="relative shrink-0">
-                        <input type="checkbox" wire:model="is_module" class="sr-only peer" />
+                        <input type="checkbox" wire:model.live="is_module" class="sr-only peer" />
                         <div class="h-6 w-11 rounded-full bg-slate-700 peer-checked:bg-orange-500 transition-colors">
                         </div>
                         <div
@@ -64,7 +64,7 @@
             <div class="flex items-center gap-2">
                 <div class="w-1.5 h-1.5 rounded-full bg-indigo-400"></div>
                 <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Identité
+                    Détails sur {{ $is_module ? ' le module ' : ' la matière ' }}
                 </h2>
             </div>
 

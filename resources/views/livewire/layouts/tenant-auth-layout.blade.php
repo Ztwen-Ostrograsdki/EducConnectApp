@@ -418,6 +418,16 @@
                                             Attribution
                                         </span>
                                     </a>
+                                    <a wire:navigate href="{{ route('tenant.modules.periods.manager') }}"
+                                        class="s-link {{ request()->routeIs('tenant.modules.periods.manager') ? 'active' : '' }}"
+                                        style="font-size:.78rem;">
+                                        <div class="s-icon" style="font-size:.72rem;">
+                                            <x-lucide-git-branch class="h-4 w-4" />
+                                        </div>
+                                        <span class="s-label">
+                                            Gérer périodes modules
+                                        </span>
+                                    </a>
                                     <a wire:navigate href="{{ route('tenant.subject.manage.aptime') }}"
                                         class="s-link {{ request()->routeIs('tenant.subject.manage.aptime') ? 'active' : '' }}"
                                         style="font-size:.78rem;">
@@ -464,6 +474,16 @@
                                             <x-lucide-sliders-horizontal class="w-3 h-3" />
                                         </div>
                                         <span class="s-label">Gestion des seuils - modules</span>
+                                    </a>
+                                    <a wire:navigate href="{{ route('tenant.modules.periods.manager') }}"
+                                        class="s-link {{ request()->routeIs('tenant.modules.periods.manager') ? 'active' : '' }}"
+                                        style="font-size:.78rem;">
+                                        <div class="s-icon" style="font-size:.72rem;">
+                                            <x-lucide-git-branch class="h-4 w-4" />
+                                        </div>
+                                        <span class="s-label">
+                                            Gérer périodes modules
+                                        </span>
                                     </a>
                                 </div>
                             </div>

@@ -225,6 +225,7 @@ class Classe extends Model
         ];
     }
 
+    
     public function classeSubjects(): HasMany
     {
         return $this->hasMany(ClasseSubjectOfSchoolYear::class, 'classe_id');

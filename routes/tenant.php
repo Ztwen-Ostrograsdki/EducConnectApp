@@ -14,6 +14,7 @@ use App\Livewire\Tenants\Classes\ClassesPrintableListComponent;
 use App\Livewire\Tenants\Classes\ClassesPrintsManagerComponent;
 use App\Livewire\Tenants\Classes\CreateClasseComponent;
 use App\Livewire\Tenants\Classes\EditClasseComponent;
+use App\Livewire\Tenants\Classes\ManageClasseModulesPeriods;
 use App\Livewire\Tenants\Classes\ManageClasseYearlyResponsiblesComponent;
 use App\Livewire\Tenants\Classes\ManageYearlyClasseSubjectsTeacherComponent;
 use App\Livewire\Tenants\Classes\MarkRankingPrintableListComponent;
@@ -238,6 +239,8 @@ Route::middleware([
             Route::get('/matieres/portail-des-matieres', SubjectsPortal::class)->name('subjects.portal');
 
             Route::get('/matieres/details-matiere/{subject_slug}', SubjectProfil::class)->name('subject.profil');
+
+            Route::get('/gestion-modules/plannification-periodique', ManageClasseModulesPeriods::class)->name('modules.periods.manager');
 
             Route::get('/modules-competences', ManageModuleSkillsComponent::class)
                 ->name('modules.skills.manage');

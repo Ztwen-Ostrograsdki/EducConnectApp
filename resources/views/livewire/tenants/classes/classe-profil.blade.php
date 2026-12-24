@@ -168,6 +168,13 @@
                         <x-lucide-printer class="w-3.5 h-3.5" />
                         Docs élèves
                     </a>
+                    <a wire:navigate href="{{ route('tenant.modules.periods.manager') }}"
+                        class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-medium
+                              bg-lime-500/15 text-lime-400 border border-lime-500/25
+                              hover:bg-lime-500 hover:text-white hover:border-lime-500 transition-all">
+                        <x-lucide-git-branch class="w-3.5 h-3.5" />
+                        Gérer modules
+                    </a>
                     <a wire:navigate href="{{ route('tenant.teachers.docs', ['classe_slug' => $classe->slug]) }}"
                         class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-medium
                               bg-violet-500/15 text-violet-400 border border-violet-500/25

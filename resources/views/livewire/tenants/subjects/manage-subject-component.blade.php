@@ -30,13 +30,13 @@
                 </h2>
             </div>
 
-            <div class="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5">
+            <div class="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5 hover:shadow-xs shadow-amber-500">
                 <label class="flex items-center justify-between gap-4 cursor-pointer select-none">
                     <span class="inline-flex items-center gap-2.5 text-sm text-slate-300">
                         <span
                             class="w-8 h-8 rounded-lg bg-orange-500/10 border border-orange-500/20
                                      flex items-center justify-center shrink-0">
-                            <x-lucide-power class="w-4 h-4 text-orange-400" />
+                            <x-lucide-git-branch class="w-4 h-4 text-orange-400" />
                         </span>
                         <span class="inline-flex flex-col gap-1">
                             Cette matière est un module ?

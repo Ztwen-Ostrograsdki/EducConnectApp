@@ -21,6 +21,7 @@ return new class extends Migration
             $table->decimal('coefficient', 4, 2)->default(1);
             $table->json('marks_locked_for_periods')->nullable();
             $table->boolean('is_active')->default(true);
+            $table->integer('period')->nullable()->default(null);
 
             // ─── Remplacement ─────────────────────────────────────────
             $table->timestamp('started_at')->nullable();    // début de l'enseignement

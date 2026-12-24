@@ -185,6 +185,7 @@ return [
     'subject_types' => [
         'litteraire' => 'litteraire',
         'scientifique' => 'scientifique',
+        'metier' => 'metier',
         'sportive' => 'sportive',
         'informatique' => 'informatique',
         'technique' => 'technique',

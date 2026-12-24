@@ -26,7 +26,7 @@ class ClasseSubjectOfSchoolYear extends Model
     protected $fillable = [
         'classe_id', 'subject_id', 'teacher_id', 'school_year_id',
         'coefficient', 'is_active', 'started_at', 'ended_at', 'marks_locked_for_periods',
-        'replacement_reason', 'replaced_by',
+        'replacement_reason', 'replaced_by', 'period'
     ];
 
     protected $casts = [
@@ -51,6 +51,15 @@ class ClasseSubjectOfSchoolYear extends Model
      * Get the subject of this assignment.
      */
     public function subject(): BelongsTo
+    {
+        return $this->belongsTo(Subject::class, 'subject_id');
+    }
+
+
+    /**
+     * Get the subject | module of this assignment.
+     */
+    public function module(): BelongsTo
     {
         return $this->belongsTo(Subject::class, 'subject_id');
     }

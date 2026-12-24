@@ -7,6 +7,7 @@ use App\Models\Subject;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Session;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use WireUi\Traits\WireUiActions;
@@ -21,8 +22,13 @@ class CreateSubjectComponent extends Component
     public string $name        = '';
     public string $code        = '';
     public string $description = '';
+
+    #[Session]
     public string $type        = 'scientifique';
+
+    #[Session]
     public bool   $is_module   = false;
+    
     public string $previewSlug = '';
 
     public function updatedName(string $value): void

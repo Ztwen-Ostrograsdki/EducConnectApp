@@ -42,6 +42,7 @@ class JobToCreateStudentsMarksIntoDB implements ShouldQueue
         public int $period,
         public array $data, // [ ['student_id' => .., 'marks' => ['interro1' => 12, 'devoir1' => 14, ...]], ... ]
         public ?int $schoolYearId = null,
+        public bool $is_director = false,
     ) {}
 
     public function handle(): void
@@ -93,7 +94,7 @@ class JobToCreateStudentsMarksIntoDB implements ShouldQueue
         }
 
         try {
-            $this->processMarks();
+            $this->processMarks($director);
         } finally {
 
             broadcast(new DataUpdatedEvent($this->tenantId));
@@ -102,7 +103,7 @@ class JobToCreateStudentsMarksIntoDB implements ShouldQueue
         }
     }
 
-    private function processMarks(): void
+    private function processMarks(?User $director): void
     {
         $teacher = Teacher::find($this->teacherId);
 
@@ -110,43 +111,53 @@ class JobToCreateStudentsMarksIntoDB implements ShouldQueue
 
         $subject = Subject::find($this->subjectId);
 
-        if(!$teacher){
+        if(!$this->is_director){
+            if(!$teacher){
 
-            $this->fail("Compte enseignant introuvable ou supprimé");
+                $this->fail("Compte enseignant introuvable ou supprimé");
 
-            return;
+                return;
 
+            }
+
+            if($teacher->blocked || $teacher?->user->blocked){
+
+                $teacher->user?->notify(new RealTimeNotification(
+                    userEmail: $teacher->user?->email,
+                    tenantId: $this->tenantId,
+                    title:             "NOTES DE CLASSE NON ENREGISTREES",
+                    message:           "Votre compte est bloqué, vous ne pouvez pas enregistrer de notes!",
+                    type:              'error',
+                ));
+
+                $this->fail("Compte enseignant bloqué");
+
+                return;
+            }
+
+
+            if(!$teacher->hasValidAccessForYear()){
+
+                $teacher->user?->notify(new RealTimeNotification(
+                    userEmail: $teacher->user?->email,
+                    tenantId: $this->tenantId,
+                    title:             "NOTES DE CLASSE NON ENREGISTREES",
+                    message:           "Vous n'avez pas d'accès aux classes cette année ou il a été désactivé!",
+                    type:              'error',
+                ));
+
+                $this->fail("Vous n'avez pas d'accès aux classes cette année ou il a été désactivé!");
+
+                return;
+            }
         }
 
-        if($teacher->blocked || $teacher?->user->blocked){
+        if($this->is_director){
 
-            $teacher->user?->notify(new RealTimeNotification(
-                userEmail: $teacher->user?->email,
-                tenantId: $this->tenantId,
-                title:             "NOTES DE CLASSE NON ENREGISTREES",
-                message:           "Votre compte est bloqué, vous ne pouvez pas enregistrer de notes!",
-                type:              'error',
-            ));
-
-            $this->fail("Compte enseignant bloqué");
-
-            return;
+            $user = $director;
         }
-
-
-        if(!$teacher->hasValidAccessForYear()){
-
-            $teacher->user?->notify(new RealTimeNotification(
-                userEmail: $teacher->user?->email,
-                tenantId: $this->tenantId,
-                title:             "NOTES DE CLASSE NON ENREGISTREES",
-                message:           "Vous n'avez pas d'accès aux classes cette année ou il a été désactivé!",
-                type:              'error',
-            ));
-
-            $this->fail("Vous n'avez pas d'accès aux classes cette année ou il a été désactivé!");
-
-            return;
+        else{
+            $user = $teacher->user;
         }
 
         if(!$classe || !$subject){
@@ -162,8 +173,8 @@ class JobToCreateStudentsMarksIntoDB implements ShouldQueue
                 $error_message = "L'enregistrement des notes de {$subject->name} des apprenants que vous avez lancé a échoué car la classe n'a pas été trouvée ou a été supprimée";
             }
 
-            $teacher->user?->notify(new RealTimeNotification(
-                userEmail: $teacher->user?->email,
+            $user?->notify(new RealTimeNotification(
+                userEmail: $user?->email,
                 tenantId: $this->tenantId,
                 title:             "NOTES DE CLASSE NON ENREGISTREES",
                 message:           $error_message,
@@ -180,35 +191,38 @@ class JobToCreateStudentsMarksIntoDB implements ShouldQueue
 
         $this->subject_name = $subject->name;
 
-        if(!$classe->is_active || $classe->is_locked){
+        if(!$this->is_director){
 
-            $teacher->user?->notify(new RealTimeNotification(
-                userEmail: $teacher->user?->email,
-                tenantId: $this->tenantId,
-                title:             "NOTES DE CLASSE NON ENREGISTREES",
-                message:           "La classe {$this->classe_name} n'est pas active ou a été fermée!",
-                type:              'error',
-            ));
+            if(!$classe->is_active || $classe->is_locked){
 
-            $this->fail("La classe {$this->classe_name} n'est pas active ou a été fermée!");
+                $user?->notify(new RealTimeNotification(
+                    userEmail: $user?->email,
+                    tenantId: $this->tenantId,
+                    title:             "NOTES DE CLASSE NON ENREGISTREES",
+                    message:           "La classe {$this->classe_name} n'est pas active ou a été fermée!",
+                    type:              'error',
+                ));
 
-            return;
+                $this->fail("La classe {$this->classe_name} n'est pas active ou a été fermée!");
 
-        }
+                return;
 
-        if($classe->locked_for_teachers && in_array($this->teacherId, $classe->locked_for_teachers)){
+            }
 
-            $teacher->user?->notify(new RealTimeNotification(
-                userEmail: $teacher->user?->email,
-                tenantId: $this->tenantId,
-                title:             "NOTES DE CLASSE NON ENREGISTREES",
-                message:           "Votre accès à la classe {$this->classe_name} a été désactivé!",
-                type:              'error',
-            ));
+            if($classe->locked_for_teachers && in_array($this->teacherId, $classe->locked_for_teachers)){
 
-            $this->fail("Votre accès à la classe {$this->classe_name} a été désactivé!");
+                $user?->notify(new RealTimeNotification(
+                    userEmail: $user?->email,
+                    tenantId: $this->tenantId,
+                    title:             "NOTES DE CLASSE NON ENREGISTREES",
+                    message:           "Votre accès à la classe {$this->classe_name} a été désactivé!",
+                    type:              'error',
+                ));
 
-            return;
+                $this->fail("Votre accès à la classe {$this->classe_name} a été désactivé!");
+
+                return;
+            }
         }
 
         $devoirTypes = $this->devoirTypesForTenant();
@@ -281,7 +295,7 @@ class JobToCreateStudentsMarksIntoDB implements ShouldQueue
                             'classe_id'      => $this->classeId,
                             'subject_id'     => $this->subjectId,
                             'school_year_id' => $this->schoolYearId,
-                            'teacher_id'     => $this->teacherId,
+                            'teacher_id'     => $this->is_director ? null : $this->teacherId,
                             'period'         => $this->period,
                             'type'           => $type,
                             'value'          => $value,
@@ -302,8 +316,8 @@ class JobToCreateStudentsMarksIntoDB implements ShouldQueue
 
                 $message = "L'enregistrement des notes de {$this->subject_name} de l'apprenant {$student->getFullName()} (classe : {$this->classe_name}) a échoué. Les raisons : " . cutter($e->getMessage(), 1200);
 
-                $teacher->user?->notify(new RealTimeNotification(
-                    userEmail: $teacher->user?->email,
+                $user?->notify(new RealTimeNotification(
+                    userEmail: $user?->email,
                     tenantId: $this->tenantId,
                     title:             "NOTES NON ENREGISTREES",
                     message:           $message,
@@ -314,8 +328,8 @@ class JobToCreateStudentsMarksIntoDB implements ShouldQueue
 
         $message = "L'enregistrement de notes de {$this->subject_name} de la classe {$this->classe_name} que vous lancé est terminé. Nous avons enregistrés {$successCount} enregistrements réussis sur les {$totalCount} enregistrements que vous aviez lancés!";
 
-        $teacher->user?->notify(new RealTimeNotification(
-            userEmail: $teacher->user?->email,
+        $user?->notify(new RealTimeNotification(
+            userEmail: $user?->email,
             tenantId: $this->tenantId,
             title:             "ENREGISTREMENT DE NOTES DE CLASSE TERMINEE",
             message:           $message,
@@ -335,8 +349,8 @@ class JobToCreateStudentsMarksIntoDB implements ShouldQueue
 
             $message = "L'enregistrement de notes de {$this->subject_name} de la classe {$this->classe_name} que vous lancé est terminé. Nous avons rencontrés {$errorsCount} erreurs sur les apprenants suivants : {$students_faileds}";
 
-            $teacher->user?->notify(new RealTimeNotification(
-                userEmail: $teacher->user?->email,
+            $user?->notify(new RealTimeNotification(
+                userEmail: $user?->email,
                 tenantId: $this->tenantId,
                 title:             "ENREGISTREMENTS DE NOTES ECHOUES",
                 message:           $message,

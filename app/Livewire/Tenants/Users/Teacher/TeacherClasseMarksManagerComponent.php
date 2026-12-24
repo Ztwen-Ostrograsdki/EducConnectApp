@@ -974,7 +974,11 @@ class TeacherClasseMarksManagerComponent extends Component
             $this->resetAllPendingMarks(false);
 
         } catch (\Throwable $th) {
-            //throw $th;
+            $this->notification()->send([
+                'icon'        => 'error',
+                'title'       => 'Notes non traitées',
+                'description' => "Une erreur s'est produite. " . cutter($th->getMessage(), 1500),
+            ]);
         }
     }
 

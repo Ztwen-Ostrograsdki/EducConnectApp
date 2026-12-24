@@ -88,7 +88,7 @@
         <section class="mb-6">
             <div class="flex flex-wrap gap-2">
                 <a wire:navigate href="{{ route('tenant.subject.manage.aptime') }}"
-                    class="px-3.5 inline-flex items-center rounded-lg text-xs font-medium bg-orange-500/10 text-orange-300 border border-orange-500/20 hover:bg-orange-500/60 transition-all py-2.5">
+                    class="px-3.5 inline-flex items-center rounded-lg text-xs font-medium bg-orange-500/10 text-orange-300 border border-orange-500/20 hover:bg-orange-500/60 transition-all py-2.5 hover:text-black">
                     <span class="inline-flex items-center">
                         <span class="inline-flex items-center gap-2">
                             <x-lucide-calendar-days class="w-4 h-4" />
@@ -97,7 +97,7 @@
                     </span>
                 </a>
                 <a wire:navigate href="{{ route('tenant.skills.manage') }}"
-                    class="px-3.5 inline-flex items-center rounded-lg text-xs font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 hover:bg-indigo-500/60 transition-all py-2.5">
+                    class="px-3.5 inline-flex items-center rounded-lg text-xs font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 hover:bg-indigo-500/60 transition-all py-2.5 hover:text-black">
                     <span class="inline-flex items-center">
                         <span class="inline-flex items-center gap-2">
                             <x-lucide-brain-circuit class="h-4 w-4" />
@@ -105,14 +105,15 @@
                         </span>
                     </span>
                 </a>
-                <button
-                    class="h-9 px-3.5 hidden rounded-lg text-xs font-medium bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 hover:bg-indigo-500/20 transition-all">
-                    Imprimer PDF
-                </button>
-                <button
-                    class="h-9 px-3.5 hidden rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 hover:bg-emerald-500/20 transition-all">
-                    Exporter Excel
-                </button>
+                <a wire:navigate href="{{ route('tenant.modules.periods.manager') }}"
+                    class="px-3.5 inline-flex items-center rounded-lg text-xs font-medium bg-lime-500/10 text-lime-300 border border-lime-500/20 hover:bg-lime-500/60 transition-all py-2.5 hover:text-black">
+                    <span class="inline-flex items-center">
+                        <span class="inline-flex items-center gap-2">
+                            <x-lucide-git-branch class="h-4 w-4" />
+                            Gérer les périodes modulaires
+                        </span>
+                    </span>
+                </a>
 
                 @if ($this->unActivesSubjects)
                     <button title="Réactiver les {{ $this->unActivesSubjects }} matières désactivées"

@@ -11,7 +11,7 @@
             </a>
             <div>
                 <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-indigo-400/80 mb-1">
-                    Vie de classe
+                    Autorités de classe
                 </p>
                 <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">
                     Responsables de la classe
