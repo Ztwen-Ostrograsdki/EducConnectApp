@@ -3,8 +3,10 @@
 namespace App\Livewire\Tenants\ActionsTraits;
 
 use App\Events\DataUpdatedEvent;
-use App\Events\TeacherWasBlockedEvent;
+use App\Events\InitProcessToDestroyUserRoleEvent;
 use App\Events\UserAccountWasBlockedEvent;
+use App\Jobs\JobToDeleteUserAccount;
+use App\Models\SchoolYear;
 use App\Models\User;
 use Livewire\Attributes\On;
 use WireUi\Traits\WireUiActions;
@@ -50,6 +52,57 @@ trait UsersActions{
         $this->notification()->success(
             title: 'Enseignant bloqué',
             description: "L'enseignant {$user->getFullName()} a été bloqué.",
+        );
+
+        broadcast(new DataUpdatedEvent(tenant('id')));
+    }
+    
+    
+    public function deleteAccount(int $userId): void
+    {
+        $this->dispatch('swal', [
+            'title'              => "Supprimer ce compte ?",
+            'text'               => "Ce compte une fois supprimé, l'utilisateur ne pourra plus se connecter à son espace et perdra toutes ses données et privilèges.",
+            'icon'               => 'warning',
+            'showCancelButton'   => true,
+            'confirmButtonText'  => 'Oui, supprimer',
+            'cancelButtonText'   => 'Annuler',
+            'confirmButtonColor' => '#f97316',
+            'cancelButtonColor'  => '#475569',
+            'onConfirmed'        => 'ConfirmToDeleteUserAccount',
+            'onConfirmedParams'  => ['userId' => $userId],
+        ]);
+    }
+
+    #[On('ConfirmToDeleteUserAccount')]
+    public function onConfirmToDeleteUserAccount(int $userId): void
+    {
+        $user = User::find($userId);
+
+        if (!$user) {
+            $this->notification()->error(title: 'Utilisateur introuvable');
+            return;
+        }
+
+        $activeYear = SchoolYear::current()->first();
+
+        JobToDeleteUserAccount::dispatch(
+            tenantId: tenant('id'),
+            userId: $userId,
+            data: [
+                'email' => $user->email,
+                'full_name' => $user->getFullName(),
+                'addresse' => $user->addresse,
+                'schoolYearSlug' => $activeYear->slug,
+                'user_id' => $user->id,
+
+            ],
+        );
+
+
+        $this->notification()->success(
+            title: 'Compte utilisateur supprimé',
+            description: "Le processus de suppression du compte utilisateur {$user->getFullName()} a été lancé.",
         );
 
         broadcast(new DataUpdatedEvent(tenant('id')));

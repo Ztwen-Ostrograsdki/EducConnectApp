@@ -271,6 +271,18 @@
                                         wire:target="toggleBlocked({{ $user->id }})" class="w-3.5 h-3.5" />
                                 @endif
                             </button>
+
+                            <button type="button" wire:click="deleteAccount({{ $user->id }})"
+                                wire:loading.attr="disabled" wire:target="deleteAccount({{ $user->id }})"
+                                title="Supprimer le compte de {{ $user->getFullName() }}"
+                                class="h-8 w-8 rounded-lg flex items-center justify-center bg-white/5 text-slate-500 border border-white/10
+                                           hover:bg-red-500/40 hover:text-red-400 hover:border-red-500/30 transition-all disabled:opacity-30 disabled:cursor-not-allowed hover:text-black">
+                                <span wire:loading wire:target="deleteAccount({{ $user->id }})">
+                                    <x-lucide-loader-2 class="w-3.5 h-3.5 animate-spin" />
+                                </span>
+                                <x-lucide-trash wire:loading.remove wire:target="deleteAccount({{ $user->id }})"
+                                    class="w-3.5 h-3.5" />
+                            </button>
                         </div>
                     </article>
                 @empty

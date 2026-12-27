@@ -144,7 +144,7 @@ class JobToCreateTeacher implements ShouldQueue
             $user = User::create([
                 'name'                   => $payload['name'],
                 'prenames'               => $payload['prenames'],
-                'job_name'               => $payload['job_name'],
+                'job_name'               => $payload['job_name'] ?? null,
                 'country'                => $payload['country'] ?? null,
                 'city'                   => $payload['city'] ?? null,
                 'email'                  => $payload['email'],
@@ -188,7 +188,7 @@ class JobToCreateTeacher implements ShouldQueue
                     userEmail: $director?->email,
                     tenantId: $this->tenantId,
                     title:             "Erreur création du compte " . $payload['email'],
-                    message:           cutter($th->getMessage(), 200),
+                    message:           cutter($th->getMessage(), 2000),
                     type:              'error',
                 ));
 
@@ -198,9 +198,9 @@ class JobToCreateTeacher implements ShouldQueue
 
             $task->update(['status' => 'success']);
 
-            $can_sent = randomNumber(1, 10);
+            $can_sent = randomNumber(1, 100);
 
-            if(in_array($can_sent, [1, 3, 7])){
+            if(in_array($can_sent, [10, 30, 70])){
 
                 $director?->notify(new RealTimeNotification(
                     userEmail: $director?->email,
@@ -284,7 +284,7 @@ class JobToCreateTeacher implements ShouldQueue
                 ATeacherCreationFailedEvent::dispatch(
                     tenantId: $this->tenantId,
                     taskId: $this->taskId,
-                    error: cutter($exception->getMessage(), 200),
+                    error: cutter($exception->getMessage(), 2000),
                     teacherName: $full_name,
                 );
 
@@ -294,7 +294,7 @@ class JobToCreateTeacher implements ShouldQueue
                     userEmail: $director->email,
                     tenantId:  $this->tenantId,
                     title:     "ECHEC CRÉATION DU COMPTE ENSEIGNANT ",
-                    message:   cutter($exception->getMessage(), 200),
+                    message:   cutter($exception->getMessage(), 2000),
                     type:      'error',
                 ));
             }

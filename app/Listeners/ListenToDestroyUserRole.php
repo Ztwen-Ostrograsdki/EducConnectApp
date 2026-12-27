@@ -16,7 +16,8 @@ class ListenToDestroyUserRole
             tenantId: $event->tenantId, 
             role:     $event->role, 
             userId:   $event->userId, 
-            data:     $event->data
+            data:     $event->data,
+            delete_account: $event->delete_account,
         );
     }
 }

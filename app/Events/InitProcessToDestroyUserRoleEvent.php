@@ -18,6 +18,7 @@ class InitProcessToDestroyUserRoleEvent
         public string $role,
         public int $userId,
         public array $data,
+        public bool $delete_account = false,
     )
     {
         //

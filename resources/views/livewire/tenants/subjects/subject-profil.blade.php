@@ -39,6 +39,16 @@
                                     Désactivée
                                 </span>
                             @endif
+                            @if ($subject->is_module)
+                                <span
+                                    class="px-2.5 py-0.5 rounded-md text-[11px] inline-flex items-center font-medium
+                                             bg-lime-500/15 text-lime-400 border border-lime-500/25">
+                                    <span class="inline-flex items-center gap-x-2">
+                                        <x-lucide-git-branch class="w-4 h-4" />
+                                        <span>Module</span>
+                                    </span>
+                                </span>
+                            @endif
                         </div>
                         <p class="mt-1.5 text-sm text-slate-500 max-w-xl">
                             Statistiques, performances et enseignants de la matière
@@ -328,3 +338,4 @@
 
     </div>
 </div>
+

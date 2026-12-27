@@ -28,8 +28,14 @@
         @hasrole('directeur')
             @if ($this->classe)
                 <a wire:navigate
+                    href="{{ route('tenant.classe.students.marks.insertion', ['classe_slug' => $this->classe->slug]) }}"
+                    class="inline-flex items-center gap-2 h-9 px-3.5 rounded-xl text-sm font-medium text-white hover:text-black bg-blue-600/45 hover:bg-blue-600 border border-blue-500/60 shadow-sm shadow-blue-950/50 transition-colors duration-150">
+                    <x-lucide-plus class="w-4 h-4 shrink-0" />
+                    <span>Insérer des notes de classe</span>
+                </a>
+                <a wire:navigate
                     href="{{ route('tenant.classe.students.marks.manager', ['classe_slug' => $this->classe->slug]) }}"
-                    class="inline-flex items-center gap-2 h-9 px-3.5 rounded-xl text-sm font-medium text-white bg-blue-600/45 hover:bg-blue-600 border border-blue-500/60 shadow-sm shadow-blue-950/50 transition-colors duration-150">
+                    class="inline-flex items-center gap-2 h-9 px-3.5 rounded-xl text-sm font-medium text-white hover:text-black bg-indigo-600/45 hover:bg-indigo-600 border border-indigo-500/60 shadow-sm shadow-indigo-950/50 transition-colors duration-150">
                     <x-lucide-pen-line class="w-4 h-4 shrink-0" />
                     <span>Editer les notes de cette classe</span>
                 </a>

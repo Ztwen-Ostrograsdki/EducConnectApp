@@ -73,9 +73,6 @@ class CreateSubjectComponent extends Component
 
                 broadcast(new DataUpdatedEvent(tenant('id')));
 
-                $this->reset();
-
-
             }
         } catch (\Throwable $th) {
 

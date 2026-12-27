@@ -149,7 +149,7 @@
                                         <div class="min-w-0">
                                             <div class="flex items-center gap-2">
                                                 <h3
-                                                    class="font-semibold text-white group-hover:text-violet-300 transition-colors truncate text-sm">
+                                                    class="font-semibold text-white group-hover:text-violet-300 transition-colors break-normal group-hover:underline underline-offset-2 text-sm">
                                                     {{ $student->getFullName() }}
                                                 </h3>
                                                 @if ($student->gender)
@@ -166,9 +166,81 @@
                                                 @if ($student->matricule)
                                                     <p>#{{ $student->matricule }}</p>
                                                 @endif
+
                                             </div>
                                         </div>
                                     </a>
+                                    @hasrole('directeur')
+                                        @php
+                                            $gender = $student->gender;
+                                        @endphp
+                                        <div class="inline-flex" wire:key='gender-toggler-{{ $student->id }}'>
+                                            <div>
+                                                @if ($gender)
+                                                    {{-- Genre déjà défini : bouton de bascule --}}
+                                                    <button
+                                                        title="{{ $gender === 'M' ? 'Changer le sexe en féminin' : 'Changer le sexe en masculin' }}"
+                                                        wire:click="{{ $gender === 'M' ? 'toFemale(' . $student->id . ')' : 'toMale(' . $student->id . ')' }}"
+                                                        wire:loading.attr="disabled"
+                                                        wire:target="toMale({{ $student->id }}), toFemale({{ $student->id }})"
+                                                        class="h-7 px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all disabled:opacity-50 text-black bg-green-500/60 hover:bg-green-500/90 border border-green-500/20">
+                                                        <span wire:loading.remove
+                                                            wire:target="toMale({{ $student->id }}), toFemale({{ $student->id }})"
+                                                            class="inline-flex items-center gap-1.5">
+                                                            @if ($gender === 'M')
+                                                                <x-lucide-arrow-right class="w-3.5 h-3.5" />
+                                                                <span>F</span>
+                                                            @else
+                                                                <x-lucide-arrow-right class="w-3.5 h-3.5" />
+                                                                <span>M</span>
+                                                            @endif
+                                                        </span>
+
+                                                        <span wire:loading
+                                                            wire:target="toMale({{ $student->id }}), toFemale({{ $student->id }})">
+                                                            <x-lucide-refresh-ccw class="w-3.5 h-3.5 animate-spin" />
+                                                        </span>
+                                                    </button>
+                                                @else
+                                                    {{-- Genre non défini : deux boutons séparés --}}
+                                                    <div class="inline-flex flex-col items-center gap-2">
+                                                        <button title="Définir le sexe sur masculin"
+                                                            wire:click="toMale({{ $student->id }})"
+                                                            wire:loading.attr="disabled"
+                                                            wire:target="toMale({{ $student->id }})"
+                                                            class="h-7 px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all disabled:opacity-50 text-black bg-lime-500/60 hover:bg-lime-500/90 border border-lime-500/20">
+                                                            <span wire:loading.remove
+                                                                wire:target="toMale({{ $student->id }})"
+                                                                class="inline-flex items-center gap-1.5">
+                                                                <x-lucide-arrow-right class="w-3.5 h-3.5" />
+                                                                <span>M</span>
+                                                            </span>
+                                                            <span wire:loading wire:target="toMale({{ $student->id }})">
+                                                                <x-lucide-refresh-ccw class="w-3.5 h-3.5 animate-spin" />
+                                                            </span>
+                                                        </button>
+
+                                                        <button title="Définir le sexe sur féminin"
+                                                            wire:click="toFemale({{ $student->id }})"
+                                                            wire:loading.attr="disabled"
+                                                            wire:target="toFemale({{ $student->id }})"
+                                                            class="h-7 px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all disabled:opacity-50 text-black bg-sky-500/60 hover:bg-sky-500/90 border border-sky-500/20">
+                                                            <span wire:loading.remove
+                                                                wire:target="toFemale({{ $student->id }})"
+                                                                class="inline-flex items-center gap-1.5">
+                                                                <x-lucide-arrow-right class="w-3.5 h-3.5" />
+                                                                <span>F</span>
+                                                            </span>
+                                                            <span wire:loading
+                                                                wire:target="toFemale({{ $student->id }})">
+                                                                <x-lucide-refresh-ccw class="w-3.5 h-3.5 animate-spin" />
+                                                            </span>
+                                                        </button>
+                                                    </div>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    @endhasrole
                                 </div>
 
                                 {{-- Classe + Naissance + Statut --}}

@@ -36,6 +36,7 @@ class JobToDestroyUserRole implements ShouldQueue
         public string $role,
         public int $userId,
         public ?array $data = [],
+        public bool $delete_account = false,
     )
     {
         //
@@ -76,12 +77,12 @@ class JobToDestroyUserRole implements ShouldQueue
 
                     $full_name = $payload['full_name'];
                     
-                    $error_message = "Echec de création de l'espace du {$this->role} " . $full_name . " . Compte introuvable";
+                    $error_message = "Echec de la restriction du role {$this->role} à " . $full_name . " . Compte introuvable";
 
                     $director?->notify(new RealTimeNotification(
                         userEmail: $director?->email,
                         tenantId:  $this->tenantId,
-                        title:     "Erreur création du compte " . ($payload['email'] ?? ''),
+                        title:     "Erreur de la restriction de role " . ($payload['email'] ?? ''),
                         message:   $error_message,
                         type:      'error',
                     ));
@@ -97,12 +98,12 @@ class JobToDestroyUserRole implements ShouldQueue
 
                     $full_name = $payload['full_name'];
                     
-                    $error_message = "Echec de création de l'espace du {$this->role} " . $full_name . " . Compte introuvable";
+                    $error_message = "Echec de la restriction du role {$this->role} à " . $full_name . " . Compte introuvable";
 
                     $director?->notify(new RealTimeNotification(
                         userEmail: $director?->email,
                         tenantId:  $this->tenantId,
-                        title:     "Erreur création du compte " . ($payload['email'] ?? ''),
+                        title:     "Erreur de la restriction de role " . ($payload['email'] ?? ''),
                         message:   $error_message,
                         type:      'error',
                     ));
@@ -188,6 +189,11 @@ class JobToDestroyUserRole implements ShouldQueue
 
                         }
 
+                    }
+
+                    if($this->delete_account){
+
+                        $user->forceDelete();
                     }
 
                 } catch (Throwable $th) {

@@ -14,6 +14,7 @@ use App\Livewire\Tenants\Classes\ClassesPrintableListComponent;
 use App\Livewire\Tenants\Classes\ClassesPrintsManagerComponent;
 use App\Livewire\Tenants\Classes\CreateClasseComponent;
 use App\Livewire\Tenants\Classes\EditClasseComponent;
+use App\Livewire\Tenants\Classes\InsertStudentsMarksIntoDBComponent;
 use App\Livewire\Tenants\Classes\ManageClasseModulesPeriods;
 use App\Livewire\Tenants\Classes\ManageClasseYearlyResponsiblesComponent;
 use App\Livewire\Tenants\Classes\ManageYearlyClasseSubjectsTeacherComponent;
@@ -291,6 +292,8 @@ Route::middleware([
             Route::get('/classes/nouvelle-classe', CreateClasseComponent::class)->name('classes.create');
 
             Route::get('/classes/{classe_slug}/edition', EditClasseComponent::class)->name('classe.edit');
+
+            Route::get('/classes/{classe_slug}/insertion-notes/{subject_slug?}', InsertStudentsMarksIntoDBComponent::class)->name('classe.students.marks.insertion');
 
             Route::get('/classes/{classe_slug}/gestion-notes/{subject_slug?}', StudentsMarksManagerComponent::class)->name('classe.students.marks.manager');
 

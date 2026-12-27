@@ -297,7 +297,7 @@
                                         </a>
                                         <div class="min-w-0 flex-1">
                                             <a href="{{ route('tenant.teacher.profil', ['teacher_uuid' => $teacher->uuid]) }}"
-                                                class="block font-semibold text-white hover:text-violet-300 transition-colors truncate">
+                                                class="block font-semibold text-white hover:text-violet-300 transition-colors break-normal hover:underline underline-offset-2">
                                                 {{ $teacher->getFullName() }}
                                                 @if ($teacher->user->gender)
                                                     <span class="ml-1 text-[10px] font-mono text-slate-500 uppercase">
@@ -306,11 +306,11 @@
                                                 @endif
                                             </a>
                                             <div class="mt-2 space-y-1 text-xs text-slate-400">
-                                                <p class="flex items-center gap-1.5 truncate">
+                                                <p class="flex items-center gap-1.5 break-normal">
                                                     <x-lucide-mail class="w-3.5 h-3.5 shrink-0 text-slate-500" />
                                                     {{ $teacher->user->email }}
                                                 </p>
-                                                <p class="flex items-center gap-1.5 truncate">
+                                                <p class="flex items-center gap-1.5 break-normal">
                                                     <x-lucide-phone class="w-3.5 h-3.5 shrink-0 text-slate-500" />
                                                     {{ $teacher->user->contacts }}
                                                 </p>

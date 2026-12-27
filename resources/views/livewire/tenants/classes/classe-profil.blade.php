@@ -95,7 +95,7 @@
                             </div>
 
                             {{-- Effectifs --}}
-                            <div class="flex flex-wrap gap-1.5">
+                            <div class="flex flex-wrap gap-1.5 font-mono uppercase">
                                 <span
                                     class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium
                                              bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
@@ -105,12 +105,12 @@
                                 <span
                                     class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium
                                              bg-pink-500/10 text-pink-400 border border-pink-500/20">
-                                    F {{ $this->effectifs['apprenants_par_sexe']['F'] ?? 00 }}
+                                    F : {{ $this->effectifs['apprenants_par_sexe']['F'] ?? 00 }}
                                 </span>
                                 <span
                                     class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium
                                              bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                                    G {{ $this->effectifs['apprenants_par_sexe']['M'] ?? 00 }}
+                                    G : {{ $this->effectifs['apprenants_par_sexe']['M'] ?? 00 }}
                                 </span>
                                 <span
                                     class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium

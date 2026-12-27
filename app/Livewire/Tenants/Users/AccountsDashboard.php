@@ -6,6 +6,7 @@ use App\Events\DataUpdatedEvent;
 use App\Events\InitProcessToCreateOrUpdateModelWithRoleEvent;
 use App\Events\InitProcessToDestroyUserRoleEvent;
 use App\Events\UserAccountWasBlockedEvent;
+use App\Livewire\Tenants\ActionsTraits\UsersActions;
 use App\Models\SchoolYear;
 use App\Models\User;
 use App\Services\DashboardCounterService;
@@ -24,7 +25,7 @@ use WireUi\Traits\WireUiActions;
 #[Title('Portails de tous les comptes')]
 class AccountsDashboard extends Component
 {
-    use WithPagination, WireUiActions;
+    use WithPagination, WireUiActions, UsersActions;
 
     #[Url(history: false)]
     public string $search = '';
@@ -90,6 +91,7 @@ class AccountsDashboard extends Component
         }
 
         $hasRole = $user->hasRole($role);
+        
         $roleLabel = ucfirst($role);
 
         $this->dispatch('swal', [

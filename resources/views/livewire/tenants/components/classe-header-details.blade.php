@@ -96,13 +96,13 @@
                             <span
                                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium
                                          bg-pink-500/10 text-pink-400 border border-pink-500/20">
-                                F · {{ $this->effectifs['apprenants_par_sexe']['F'] }}
+                                F · {{ $this->effectifs['apprenants_par_sexe']['F'] ?? '-' }}
                             </span>
 
                             <span
                                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium
                                          bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                                G · {{ $this->effectifs['apprenants_par_sexe']['M'] }}
+                                G · {{ $this->effectifs['apprenants_par_sexe']['M'] ?? '-' }}
                             </span>
 
                             <span

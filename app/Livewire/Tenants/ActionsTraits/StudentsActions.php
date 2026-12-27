@@ -25,6 +25,60 @@ trait StudentsActions{
     #[Session]
     public array $selectedStudents = [];
 
+
+    private const MALE = 'M';
+
+    private const FEMALE = 'F';
+
+
+    public function toggler(?int $studentId)
+    {
+        $student = Student::withTrashed()->whereId($studentId)->first();
+
+        if($student){
+
+            if($student->gender == self::MALE){
+
+                $student->update(['gender' => self::FEMALE]);
+            }
+
+            if($student->gender == self::FEMALE){
+
+                $student->update(['gender' => self::MALE]);
+            }
+        }
+
+        broadcast(new DataUpdatedEvent(tenant('id')));
+
+    }
+
+    public function toFemale(?int $studentId)
+    {
+        $student = Student::withTrashed()->whereId($studentId)->first();
+
+        if($student){
+
+            $student->update(['gender' => self::FEMALE]);
+
+        }
+
+        broadcast(new DataUpdatedEvent(tenant('id')));
+    }
+
+    public function toMale(?int $studentId)
+    {
+        $student = Student::withTrashed()->whereId($studentId)->first();
+
+        if($student){
+
+            $student->update(['gender' => self::MALE]);
+
+        }
+
+        broadcast(new DataUpdatedEvent(tenant('id')));
+    }
+
+
     // public ?Classe $classe;
 
     // ─── Sélection multiple ───────────────────────────────────────────

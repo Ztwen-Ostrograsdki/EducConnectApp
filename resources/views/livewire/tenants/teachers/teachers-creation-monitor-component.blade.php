@@ -28,37 +28,6 @@
                 Ajouter des enseignants
             </a>
 
-            @if (!$batches->isEmpty())
-                <button wire:click="clearAllBatches" wire:loading.attr="disabled" wire:target="clearAllBatches"
-                    class="p-2 rounded-2xl bg-orange-600/50 hover:bg-orange-600 text-white transition-all active:scale-95 inline-flex items-center gap-2">
-                    <span wire:loading.remove wire:target="clearAllBatches" class="inline-flex items-center gap-2">
-                        <x-lucide-trash class="w-4 h-4" />
-                        <span>Vider toutes les tâches</span>
-                    </span>
-                    <span wire:loading wire:target="clearAllBatches" class="inline-flex items-center gap-2">
-                        <x-lucide-loader class="w-4 h-4 animate-spin" />
-                        <span>Suppression...</span>
-                    </span>
-                </button>
-
-                <button wire:click="deleteAllSuccess" wire:loading.attr="disabled" wire:target="deleteAllSuccess"
-                    class="p-2 rounded-2xl bg-purple-600/50 hover:bg-purple-600 text-white transition-all active:scale-95">
-                    <span wire:loading.remove wire:target="deleteAllSuccess">Supprimer tous les succès</span>
-                    <span wire:loading wire:target="deleteAllSuccess">
-                        <x-lucide-loader class="w-4 h-4 animate-spin" />
-                        <span> En cours...</span>
-                    </span>
-                </button>
-
-                <button wire:click="deleteAllFailures" wire:loading.attr="disabled" wire:target="deleteAllFailures"
-                    class="p-2 rounded-2xl bg-rose-600/40 hover:bg-rose-600 text-white transition-all active:scale-95">
-                    <span wire:loading.remove wire:target="deleteAllFailures">Supprimer tous les échecs</span>
-                    <span wire:loading wire:target="deleteAllFailures">
-                        <x-lucide-loader class="w-4 h-4 animate-spin" />
-                        <span> En cours...</span>
-                    </span>
-                </button>
-            @endif
         </div>
     </section>
 

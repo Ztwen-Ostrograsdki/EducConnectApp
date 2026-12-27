@@ -3,6 +3,7 @@
 namespace App\Livewire\Tenants\Teachers;
 
 use App\Events\InitProcessToCreateTeachersEvent;
+use App\Livewire\Traits\ExcelHeaderTrait;
 use App\Livewire\Traits\ValidatorTrait;
 use App\Models\Teacher;
 use App\Models\Tenant;
@@ -11,6 +12,7 @@ use App\Tools\BeninData;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Session;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -21,7 +23,7 @@ use WireUi\Traits\WireUiActions;
 #[Title("Créations | ajout des enseignants")]
 class CreateTeachers extends Component
 {
-    use WireUiActions, WithFileUploads, ValidatorTrait;
+    use WireUiActions, WithFileUploads, ValidatorTrait, ExcelHeaderTrait;
 
     public $adresse;
 
@@ -41,14 +43,13 @@ class CreateTeachers extends Component
 
     public ?string $deletingUuid = null;
 
-
-
-
     public string $name = '';
     public string $prenames = '';
     public string $job_name = '';
 
+    #[Session]
     public string $country = '';
+
     public ?string $city = '';
 
     public string $email = '';
@@ -59,11 +60,29 @@ class CreateTeachers extends Component
     public ?string $editingUuid = null;
 
     public $excelFile = null;
+
+    #[Session]
     public bool $showImportMode = false;
+
     public array $importErrors = [];
 
 
     public int $step = 1;
+
+
+    private const TEACHER_HEADERS = [
+        'name'       => ['nom'],
+        'prenames'   => ['prénom'],
+        'email'      => ['email', 'e-mail', 'mail', 'adresse email', 'adresse mail', 'courriel'],
+        'contacts'   => ['contact', 'téléphone', 'tel', 'numéro'],
+        'gender'     => ['genre', 'sexe'],
+        'country'    => ['pays', 'nationalité'],
+        'department' => ['département'],
+        'city'       => ['ville', 'commune'],
+        'job_name'   => ['fonction', 'poste', 'profession', 'matière'],
+        'birth_date' => ['date de naissance', 'date naissance', 'naissance', 'né le', 'anniversaire'],
+    ];
+
 
     public function mount(): void
     {
@@ -80,11 +99,11 @@ class CreateTeachers extends Component
 
             'name' => 'required|string|max:255',
             'prenames' => 'required|string|max:255',
-            'job_name' => 'required|string|max:255',
+            'job_name' => 'nullable|string|max:255',
 
-            'country' => 'required|string|max:100',
-            'city' => 'required|string|max:100',
-            'gender' => 'required|string|max:10',
+            'country' => 'nullable|string|max:100',
+            'city' => 'nullable|string|max:100',
+            'gender' => 'nullable|string|max:10',
 
             'email' => [
                 'required',
@@ -101,7 +120,7 @@ class CreateTeachers extends Component
             ],
 
             'contacts' => [
-                'required',
+                'nullable',
                 'string',
                 'between:4,50',
                 function ($attribute, $value, $fail) {
@@ -114,7 +133,7 @@ class CreateTeachers extends Component
                 }
             ],
 
-            'department' => 'required|string',
+            'department' => 'nullable|string',
         ];
     }
 
@@ -136,23 +155,6 @@ class CreateTeachers extends Component
     public function countries()
     {
         return ['BENIN' => 'BENIN'];
-    }
-
-
-    public function render()
-    {
-        $imports = [];
-
-        if(session()->has('showImportMode')){
-
-            $this->showImportMode = session('showImportMode');
-
-            session()->put('showImportMode', $this->showImportMode);
-            
-        }
-
-
-        return view('livewire.tenants.teachers.create-teachers');
     }
 
     public function updatedDepartment(?string $department)
@@ -224,14 +226,14 @@ class CreateTeachers extends Component
         $teachers[] = [
             'uuid' => (string) Str::uuid(),
             'name' => Str::upper($this->name),
-            'department' => Str::upper($this->department),
-            'gender' => $this->gender,
             'prenames' => ucwords($this->prenames),
-            'job_name' => $this->job_name,
-            'contacts' => $this->contacts,
-            'country' => Str::upper($this->country),
-            'city' => Str::upper($this->city),
-            'birth_date' => $this->birth_date,
+            'department' => Str::upper($this->department) ?? null,
+            'gender' => $this->gender ?? null,
+            'job_name' => $this->job_name ?? null,
+            'contacts' => $this->contacts ?? null,
+            'country' => Str::upper($this->country) ?? null,
+            'city' => Str::upper($this->city) ?? null,
+            'birth_date' => $this->birth_date ?? null,
             'email' => $this->email,
         ];
 
@@ -301,13 +303,13 @@ class CreateTeachers extends Component
         $this->name = $teacher['name'];
         $this->prenames = $teacher['prenames'];
         $this->email = $teacher['email'];
-        $this->department = $teacher['department'];
-        $this->gender = $teacher['gender'];
-        $this->contacts = $teacher['contacts'];
-        $this->job_name = $teacher['job_name'];
-        $this->country = $teacher['country'];
-        $this->birth_date = $teacher['birth_date'];
-        $this->city = $teacher['city'];
+        $this->department = $teacher['department'] ?? '';
+        $this->gender = $teacher['gender'] ?? '';
+        $this->contacts = $teacher['contacts'] ?? '';
+        $this->job_name = $teacher['job_name'] ?? '';
+        $this->country = $teacher['country'] ?? '';
+        $this->birth_date = $teacher['birth_date'] ?? '';
+        $this->city = $teacher['city'] ?? '';
 
         if($this->department){
 
@@ -415,7 +417,6 @@ class CreateTeachers extends Component
             'birth_date',
             'city',
             'department',
-            'country',
             'job_name',
             'gender',
             'editingUuid',
@@ -462,11 +463,6 @@ class CreateTeachers extends Component
         
     }
 
-
-
-    /**
-     * Déclenché quand un fichier est uploadé
-     */
     public function updatedExcelFile(): void
     {
         $this->importErrors = [];
@@ -476,97 +472,114 @@ class CreateTeachers extends Component
         ]);
 
         try {
-            $path = $this->excelFile->getRealPath();
-
-            $spreadsheet = IOFactory::load($path);
+            $spreadsheet = IOFactory::load($this->excelFile->getRealPath());
             $sheet       = $spreadsheet->getActiveSheet();
             $rows        = $sheet->toArray(null, true, true, true);
 
-            // Retire la ligne d'en-tête
-            array_shift($rows);
+            [$headerLine, $columns] = $this->locateExcelHeader(
+                $rows,
+                self::TEACHER_HEADERS,
+                ['name', 'prenames', 'email'],
+            );
 
-            $teachers        = session('pending_teachers', []);
-            $existingEmails  = collect($teachers)->pluck('email')->map('strtolower')->toArray();
-            $errors          = [];
+            if ($headerLine === null) {
+                $this->excelFile = null;
+                $this->notification()->error(
+                    title: 'Colonnes manquantes',
+                    description: 'Le fichier doit contenir les colonnes « Nom », « Prénoms » et « Email » dans ses 10 premières lignes.',
+                );
 
-            foreach ($rows as $index => $row) {
-                $line  = $index + 2; // ligne Excel (header = 1)
-                $email = strtolower(trim($row['C'] ?? ''));
+                return;
+            }
 
-                $name = Str::upper(trim($row['A'] ?? ''));
+            $teachers = session('pending_teachers', []);
+            $errors   = [];
+            $loaded   = 0;
 
-                $prenames = ucwords(trim($row['B'] ?? ''));
-
-                // Colonnes attendues dans le fichier Excel :
-                // A = name, B = prenames, C = email, D = contacts,
-                // E = gender, F = country, G = department, H = city,
-                // I = job_name, J = birth_date
-
-                if (empty($email)) {
-                    $errors[] = "Ligne {$line} : email manquant.";
+            foreach ($rows as $line => $row) {
+                if ($line <= $headerLine || trim(implode('', array_map('strval', $row))) === '') {
                     continue;
                 }
 
-                if (empty($name) || empty($prenames)) {
-                    $errors[] = "Ligne {$line} : nom ou prénoms manquants.";
+                // Valeur d'un champ, ou null si la colonne est absente ou la cellule vide
+                $get = function (string $field) use ($row, $columns): ?string {
+                    $value = trim((string) ($row[$columns[$field] ?? ''] ?? ''));
+
+                    return $value === '' ? null : $value;
+                };
+
+                $name     = $get('name');
+                $prenames = $get('prenames');
+                $email    = $get('email');
+
+                if ($name === null || $prenames === null || $email === null) {
+                    $errors[] = "Ligne {$line} : nom, prénoms ou email manquant.";
                     continue;
                 }
 
-                if (in_array($email, $existingEmails)) {
+                $name     = Str::upper($name);
+                $prenames = mb_convert_case($prenames, MB_CASE_TITLE, 'UTF-8');
+                $email    = Str::lower($email);
+                $contacts = $get('contacts');
+
+                if (($error = $this->validateEmailSilently($email, true)) !== null) {
+                    $errors[] = "Ligne {$line} : {$error}";
+                    continue;
+                }
+
+                if ($contacts !== null && ($error = $this->validatePhoneNumberSilently($contacts)) !== null) {
+                    $errors[] = "Ligne {$line} : {$error}";
+                    continue;
+                }
+
+                // Doublons dans la liste en attente
+                $pending = collect($teachers);
+
+                if ($pending->contains(fn ($t) => Str::lower($t['email']) === $email)) {
                     $errors[] = "Ligne {$line} : email {$email} déjà dans la liste.";
                     continue;
                 }
 
-                if (User::where('email', $email)->exists()) {
-                    $errors[] = "Ligne {$line} : email {$email} déjà en base.";
+                if ($contacts !== null && $pending->contains(fn ($t) => (string) $t['contacts'] === $contacts)) {
+                    $errors[] = "Ligne {$line} : contact {$contacts} déjà dans la liste.";
                     continue;
                 }
 
-                if (empty($contacts)) {
-                    $errors[] = "Ligne {$line} : N° contact manquant.";
+                if ($pending->contains(fn ($t) => Str::lower($t['name'] . '|' . $t['prenames']) === Str::lower("{$name}|{$prenames}"))) {
+                    $errors[] = "Ligne {$line} : {$name} {$prenames} déjà dans la liste.";
                     continue;
                 }
 
-                if (!empty($contacts)) {
-                    $phoneError = $this->validatePhoneNumberSilently((string) $contacts);
+                // Doublons en base (le contact n'est comparé que s'il est renseigné)
+                $sameAccess = fn ($q) => $q->where('email', $email)
+                    ->when($contacts, fn ($q) => $q->orWhere('contacts', $contacts));
 
-                    if ($phoneError !== null) {
-                        $errors[] = "Ligne {$line} : {$phoneError}";
-                        continue;
-                    }
+                if (User::where($sameAccess)->exists()
+                    || Tenant::where($sameAccess)->exists()
+                    || Teacher::where('email', $email)->exists()) {
+                    $errors[] = "Ligne {$line} : l'email ou le contact existe déjà dans la base de données.";
+                    continue;
                 }
 
-                if(!empty($email)){
-                    
-                    $emailError = $this->validateEmailSilently($email, true);
-
-                    if ($emailError !== null) {
-                        $errors[] = "Ligne {$line} : {$emailError}";
-                        continue;
-                    }
+                if (User::where('name', $name)->where('prenames', $prenames)->exists()) {
+                    $errors[] = "Ligne {$line} : l'enseignant {$name} {$prenames} existe déjà dans la base de données.";
+                    continue;
                 }
 
-                $email_existed_in_db1 = User::where('email', $email)->orWhere('contacts', $contacts)->first();
+                $rawDate = isset($columns['birth_date'])
+                    ? $sheet->getCell($columns['birth_date'] . $line)->getCalculatedValue()
+                    : null;
+                $birthDate = $this->readExcelDate($rawDate);
 
-                $email_existed_in_db2 = Teacher::firstWhere('email', $email);
-
-                if($email_existed_in_db1 || $email_existed_in_db2){
-
-                    $errors[] = "Ligne {$line} : L'adresse mail ou le contact existe déjà dans la base de données.";
-                        continue;
-
+                if ($birthDate === null && trim((string) $rawDate) !== '') {
+                    $errors[] = "Ligne {$line} : date de naissance invalide (format attendu JJ/MM/AAAA).";
+                    continue;
                 }
 
-                $names_existed_in_db = User::where('name', $name)->where('prenames', $prenames)->first();
-
-                if($names_existed_in_db){
-
-                    $errors[] = "Ligne {$line} :  L'enseignant {$name} {$prenames} existe déjà dans la base de données.";
-                        continue;
-
-                }
-
-                $gender = genderFormatter(trim($row['E'] ?? ''));
+                $gender     = $get('gender');
+                $country    = $get('country');
+                $department = $get('department');
+                $city       = $get('city');
 
                 $teachers[] = [
                     'uuid'       => (string) Str::uuid(),
@@ -574,51 +587,41 @@ class CreateTeachers extends Component
                     'prenames'   => $prenames,
                     'email'      => $email,
                     'contacts'   => $contacts,
-                    'gender'     => $gender,
-                    'country'    => Str::upper(trim($row['F']) ?? ''),
-                    'department' => Str::upper(trim($row['G']) ?? ''),
-                    'city'       => Str::upper(trim($row['H']) ?? ''),
-                    'job_name'   => trim($row['I'] ?? ''),
-                    'birth_date' => trim($row['J'] ?? '') ?: null,
+                    'gender'     => $gender !== null ? genderFormatter($gender) : null,
+                    'country'    => $country !== null ? Str::upper($country) : null,
+                    'department' => $department !== null ? Str::upper($department) : null,
+                    'city'       => $city !== null ? Str::upper($city) : null,
+                    'job_name'   => $get('job_name'),
+                    'birth_date' => $birthDate,
                 ];
 
-                $existingEmails[] = $email;
+                $loaded++;
             }
 
             session(['pending_teachers' => $teachers]);
 
-            $this->importErrors = $errors;
-            $this->excelFile    = null;
-            $this->showImportMode = false;
+            $this->importErrors   = $errors;
+            $this->excelFile      = null;
+            // Les erreurs ne s'affichent qu'en mode import : on y reste s'il y en a
 
-            $successCount = count($teachers) - (count(session('pending_teachers', [])) - count($teachers));
-
-            if(count($teachers)){
-                if (! empty($errors)) {
-                    $this->notification()->warning(
-                        title: 'Importation partiellement réussi',
-                        description: count($teachers) . ' enseignant(s) chargé(s) depuis le fichier. Avec ' . count($errors) . ' ligne(s) ignorée(s). Voir les détails.',
-                    );
-                }
-                else{
-                    $this->notification()->success(
-                        title: 'Importation des données réussie',
-                        description: count($teachers) . ' enseignant(s) chargé(s) depuis le fichier.',
-                    );
-                }
+            if ($loaded && $errors) {
+                $this->notification()->warning(
+                    title: 'Importation partiellement réussie',
+                    description: $loaded . ' enseignant(s) chargé(s), ' . count($errors) . ' ligne(s) ignorée(s). Voir les détails.',
+                );
+            } elseif ($loaded) {
+                $this->notification()->success(
+                    title: 'Importation des données réussie',
+                    description: $loaded . ' enseignant(s) chargé(s) depuis le fichier.',
+                );
+            } else {
+                $this->notification()->error(
+                    title: 'Échec du chargement des données depuis le fichier',
+                    description: $errors
+                        ? count($errors) . ' ligne(s) ignorée(s). Voir les détails.'
+                        : 'Le fichier ne contient aucune ligne de données.',
+                );
             }
-            else{
-
-                if (! empty($errors)) {
-                    $this->notification()->error(
-                        title: 'Echec du chargement des données depuis le fichier',
-                        description: count($errors) . ' ligne(s) ignorée(s). Voir les détails.',
-                    );
-                }
-            }
-
-            
-
         } catch (\Throwable $e) {
             $this->notification()->error(
                 title: 'Erreur de lecture',
@@ -627,14 +630,23 @@ class CreateTeachers extends Component
         }
     }
 
+
+
+    
+
     public function toggleImportMode(): void
     {
         $this->showImportMode = ! $this->showImportMode;
 
-        session()->put('showImportMode', $this->showImportMode);
-
         $this->importErrors   = [];
         $this->excelFile      = null;
+    }
+
+
+     public function render()
+    {
+
+        return view('livewire.tenants.teachers.create-teachers');
     }
 
 }

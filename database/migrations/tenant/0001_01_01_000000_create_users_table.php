@@ -17,7 +17,7 @@ return new class extends Migration
             $table->uuid('uuid')->unique()->default(DB::raw('(UUID())'));
             $table->string('name');
             $table->string('prenames');
-            $table->string('job_name');
+            $table->string('job_name')->nullable()->default('');
             $table->string('tenant_id')->nullable()->default(null);
             $table->string('school_name')->nullable()->default(null);
             $table->string('contacts')->nullable()->default(null);

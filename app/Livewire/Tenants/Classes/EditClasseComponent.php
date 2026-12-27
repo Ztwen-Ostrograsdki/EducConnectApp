@@ -124,13 +124,15 @@ class EditClasseComponent extends Component
                 'is_locked'    => 'boolean',
             ]);
 
+            $slug =  Str::slug($this->name);
+
             $done = $this->classe->update([
                 'school_year_id' => $this->school_year_id,
                 'promotion_id'   => $this->promotion_id,
                 'filiar_id'      => $this->filiar_id,
                 'serial_id'      => $this->serial_id,
                 'name'           => $this->name,
-                'slug'           => Str::slug($this->name),
+                'slug'           => $slug,
                 'code'           => $this->code ?: null,
                 'level'          => tenant('level'),
                 'effectif_max'   => $this->effectif_max,
@@ -142,14 +144,12 @@ class EditClasseComponent extends Component
 
             if($done){
 
-                unset($this->classe);
-
                 $this->notification()->success(
                     title: 'Classe mise à jour',
                     description: "La classe {$this->name} a été mise à jour avec succès.",
                 );
 
-                $this->redirect(route('tenant.classe.profil', ['classe_slug' => $this->classe->slug]), navigate: true); 
+                $this->redirect(route('tenant.classe.profil', ['classe_slug' => $slug]), navigate: true); 
 
                 broadcast(new DataUpdatedEvent(tenant('id')));
             }
