@@ -85,8 +85,10 @@ class BulletinPrintQuery
                 $classe->id, $cs->subject_id, $student->id, $period, $schoolYearId
             ) ?? ['marks' => [], 'moy_interro' => null, 'moy' => null, 'moy_coef' => null, 'rank' => null, 'total' => 0, 'coefficient' => null, 'mention' => null];
 
+            $sub_name = $cs->subject->name . ' (' . $cs->subject->code . ')';
+
             return [
-                'subjectName'  => $cs->subject->name ?? '—',
+                'subjectName'  => $sub_name ?? '—',
                 'teacherName'  => $cs->teacher?->getFullName() ?? '—',
                 'coefficient'  => $data['coefficient'],
                 'marks'        => collect($markColumns)->mapWithKeys(fn ($t) => [$t => $data['marks'][$t]['value'] ?? null])->all(),

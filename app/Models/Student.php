@@ -611,7 +611,7 @@ class Student extends Model
 
     public function getProfilPhotoUrlAttribute(): ?string
     {
-       if($this->profil_photo)  return TenantStorage::url( $this->profil_photo);
+       if($this->profil_photo)  return TenantStorage::url($this->profil_photo);
 
        else return asset('images/default-avatar.jpg') ;
     }
@@ -1013,6 +1013,12 @@ class Student extends Model
         return $this->marks()
         ->when($activeYearId, fn ($query) => $query->where('school_year_id', '<>', $activeYearId))
         ->doesntExist();
+    }
+
+
+    public function getProfilPhotoDataUriAttribute(): ?string
+    {
+        return TenantStorage::dataUri($this->profil_photo, 'images/default-avatar.jpg');
     }
 
 

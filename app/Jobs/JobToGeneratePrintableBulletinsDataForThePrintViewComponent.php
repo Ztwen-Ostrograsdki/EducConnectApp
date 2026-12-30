@@ -53,7 +53,7 @@ class JobToGeneratePrintableBulletinsDataForThePrintViewComponent implements Sho
                 userEmail: $director->email,
                 tenantId:  $this->tenantId,
                 title:     "ECHEC DE LA GENERATION DU DOCUMENT",
-                message:   cutter($th->getMessage(), 20000),
+                message:   cutter($th->getMessage(), 2000),
                 type:      'error',
             ));
         } finally {

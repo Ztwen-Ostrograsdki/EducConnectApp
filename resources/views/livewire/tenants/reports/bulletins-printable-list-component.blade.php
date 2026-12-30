@@ -30,7 +30,7 @@
             {{-- ═══ EN-TÊTE DOCUMENT ═══ --}}
             <div class="bulletin-header">
                 <div class="bh-photo">
-                    <img src="{{ $student->profil_photo_url ?? asset('images/default-avatar.jpg') }}"
+                    <img src="{{ $isPdf ?? false ? $student->profil_photo_data_uri : $student->profil_photo_url }}"
                         alt="Photo de {{ $student->getFullName() }}" class="student-photo">
                 </div>
                 <div class="bh-center">
@@ -308,21 +308,21 @@
     }
 
     .bh-photo {
-        flex: 0 0 48px;
-        width: 48px;
-        height: 48px;
+        flex: 0 0 100px;
+        width: 100px;
+        height: 100px;
     }
 
     .bh-photo-spacer {
-        flex: 0 0 48px;
-        width: 48px;
-        height: 48px;
+        flex: 0 0 100px;
+        width: 100px;
+        height: 100px;
         visibility: hidden;
     }
 
     .student-photo {
-        width: 48px;
-        height: 48px;
+        width: 100px;
+        height: 100px;
         object-fit: cover;
         object-position: center;
         border-radius: 4px;
@@ -363,7 +363,7 @@
     }
 
     .bh-year {
-        font-size: 8.5px;
+        font-size: 10px;
         color: var(--text-muted);
         margin-top: 2px;
     }
@@ -374,13 +374,15 @@
     }
 
     .bh-badge {
-        font-size: 9px;
-        font-weight: 700;
+        font-size: 18px;
+        font-weight: 900;
+        font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+        text-transform: uppercase;
         color: var(--navy-mid);
     }
 
     .bh-badge-sub {
-        font-size: 7.5px;
+        font-size: 9px;
         color: var(--green);
         margin-top: 2px;
     }
@@ -434,7 +436,7 @@
     .bulletin-table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 8px;
+        font-size: 10px;
         margin-bottom: 6px;
     }
 
@@ -446,10 +448,12 @@
         padding: 4px 3px;
         color: var(--white);
         font-weight: 600;
-        font-size: 7px;
+        font-size: 10px;
         text-transform: uppercase;
         text-align: center;
         border: 0.5px solid var(--navy-mid);
+        padding-bottom: 6px;
+        padding-top: 6px;
     }
 
     .bulletin-table .col-subject {
@@ -472,6 +476,8 @@
         border: 0.5px solid var(--border);
         text-align: center;
         color: var(--text);
+        padding-bottom: 6px;
+        padding-top: 6px;
     }
 
     .bulletin-table tbody tr:nth-child(even) {
@@ -486,7 +492,9 @@
         padding: 4px 5px;
         border: 0.5px solid var(--border);
         background: var(--navy-light);
-        font-size: 8px;
+        font-size: 11px;
+        padding-bottom: 6px;
+        padding-top: 6px;
     }
 
     .tf-label {
