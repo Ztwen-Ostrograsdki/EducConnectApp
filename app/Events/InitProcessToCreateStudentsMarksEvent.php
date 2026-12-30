@@ -15,12 +15,13 @@ class InitProcessToCreateStudentsMarksEvent
      */
     public function __construct(
         public string $tenantId,
-        public int $teacherId,
+        public ?int $teacherId,
         public int $classeId,
         public int $subjectId,
         public int $period,
         public array $data,
         public ?int $schoolYearId = null,
+        public bool $is_director = false,
     ) {}
     
     

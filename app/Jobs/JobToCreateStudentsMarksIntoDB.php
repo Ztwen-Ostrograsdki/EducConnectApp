@@ -36,7 +36,7 @@ class JobToCreateStudentsMarksIntoDB implements ShouldQueue
 
     public function __construct(
         public string $tenantId,
-        public int $teacherId,
+        public ?int $teacherId,
         public int $classeId,
         public int $subjectId,
         public int $period,

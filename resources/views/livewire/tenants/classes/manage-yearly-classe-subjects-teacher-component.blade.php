@@ -17,19 +17,19 @@
                         </span>
                         <span>
                             <span
-                                class="text-indigo-400 text-sm font-mono p-2 px-4 rounded-lg bg-slate-500/30 inline-flex">
+                                class="text-indigo-400 text-sm font-trebuchet p-2 px-4 rounded-lg bg-slate-500/30 inline-flex">
                                 {{ $this->activeYear?->slug ?? '—' }}
                             </span>
                         </span>
                     </h1>
                     <p class="mt-1 text-sm text-slate-500 inline-flex items-center gap-x-1.5">
                         <a wire:navigate href="{{ route('tenant.classe.profil', ['classe_slug' => $classe->slug]) }}"
-                            class="p-2 px-2 rounded-lg bg-orange-500/30 text-orange-500 hover:underline underline-offset-2">
+                            class="p-2 px-2 rounded-lg bg-orange-500/30 text-orange-500 hover:underline underline-offset-2 hover:text-orange-200">
                             {{ $classe->name }}
                         </a>
 
                         <a wire:navigate href="{{ route('tenant.classe.profil', ['classe_slug' => $classe->slug]) }}"
-                            class="p-2 px-2 rounded-lg bg-sky-500/30 text-sky-500 hover:underline underline-offset-2">
+                            class="p-2 px-2 rounded-lg bg-sky-500/30 text-sky-500 hover:underline underline-offset-2 hover:text-sky-300">
                             Repartir dans la classe : {{ $classe->name }}
                         </a>
                     </p>
@@ -153,14 +153,14 @@
 
                                     <div class="flex-1 min-w-0">
                                         <p
-                                            class="text-sm font-medium truncate
+                                            class="text-sm font-medium break-normal
                                               {{ $isSelected ? 'text-white' : 'text-slate-300' }}">
                                             {{ $subject->name }}
                                         </p>
                                         <div class="flex items-center gap-1.5 mt-0.5">
                                             @if ($subject->code)
                                                 <span
-                                                    class="text-[11px] text-slate-600 font-mono">{{ $subject->code }}</span>
+                                                    class="text-[11px] text-slate-600 font-trebuchet">{{ $subject->code }}</span>
                                             @endif
                                             <span
                                                 class="text-[11px] text-slate-600 capitalize">{{ $subject->type }}</span>
@@ -257,10 +257,16 @@
                                     class="px-5 py-3 bg-amber-500/10 border-b border-amber-500/20
                                         flex items-start gap-2.5">
                                     <x-lucide-alert-triangle class="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                                    <p class="text-xs text-amber-300">
-                                        Déjà assignée à
-                                        <strong>{{ $this->assignedTeacherForSubject->teacher?->user?->name }}</strong>.
-                                        Retirez-le à droite avant d’en choisir un autre.
+                                    <p class="text-xs text-amber-300 inline-flex gap-y-1 flex-col">
+                                        <span class="inline-flex gap-x-1 items-center">
+                                            <span>Déjà assignée à</span>
+                                            <span class="font-bold">
+                                                {{ $this->assignedTeacherForSubject->teacher?->user?->name }}
+                                            </span>
+                                        </span>
+                                        <span class="text-red-400 underline underline-offset-4 text-sm">Retirez-le avant
+                                            d’en
+                                            choisir un autre.</span>
                                     </p>
                                 </div>
                             @endif
@@ -278,29 +284,33 @@
                                             {{ strtoupper(substr($teacher->user?->name ?? $teacher->email, 0, 1)) }}
                                         </div>
                                         <div class="flex-1 min-w-0">
-                                            <p class="text-sm text-white truncate font-medium">
+                                            <p class="text-sm text-white break-normal font-medium">
                                                 {{ $teacher->user?->name ?? '—' }}
                                             </p>
-                                            <p class="text-[11px] text-slate-500 font-mono truncate">
+                                            <p class="text-[11px] text-slate-500 font-trebuchet break-normal">
                                                 {{ $teacher->identifiant }}
                                             </p>
                                         </div>
-                                        <button wire:click="assignTeacher({{ $teacher->id }})"
-                                            wire:loading.attr="disabled"
-                                            wire:target="assignTeacher({{ $teacher->id }})"
-                                            @disabled($alreadyAssigned)
-                                            class="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-[11px] font-medium
+
+                                        @if (!$alreadyAssigned)
+                                            <button wire:click="assignTeacher({{ $teacher->id }})"
+                                                wire:loading.attr="disabled"
+                                                wire:target="assignTeacher({{ $teacher->id }})"
+                                                @disabled($alreadyAssigned)
+                                                class="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-[11px] font-medium
                                                    bg-indigo-500/15 text-indigo-400 border border-indigo-500/25
                                                    hover:bg-indigo-500 hover:text-white hover:border-indigo-500
                                                    transition-all disabled:opacity-30 disabled:cursor-not-allowed shrink-0">
-                                            <span wire:loading.remove wire:target="assignTeacher({{ $teacher->id }})"
-                                                class="inline-flex items-center gap-1">
-                                                <x-lucide-plus class="w-3.5 h-3.5" /> Assigner
-                                            </span>
-                                            <span wire:loading wire:target="assignTeacher({{ $teacher->id }})">
-                                                <x-lucide-loader-2 class="w-3.5 h-3.5 animate-spin" />
-                                            </span>
-                                        </button>
+                                                <span wire:loading.remove
+                                                    wire:target="assignTeacher({{ $teacher->id }})"
+                                                    class="inline-flex items-center gap-1">
+                                                    <x-lucide-plus class="w-3.5 h-3.5" /> Assigner
+                                                </span>
+                                                <span wire:loading wire:target="assignTeacher({{ $teacher->id }})">
+                                                    <x-lucide-loader-2 class="w-3.5 h-3.5 animate-spin" />
+                                                </span>
+                                            </button>
+                                        @endif
                                     </div>
                                 @empty
                                     <div class="px-5 py-10 text-center text-sm text-slate-500">
@@ -324,102 +334,79 @@
 
                 {{-- ========== COLONNE DROITE : ASSIGNATIONS ========== --}}
                 <section
-                    class="rounded-2xl border border-white/[0.06] bg-white/[0.02] overflow-hidden h-fit sticky top-6">
-                    <div class="px-5 py-4 border-b border-white/[0.05] flex items-center justify-between gap-3">
+                    class="@container sticky top-6 flex h-fit max-h-[calc(100dvh-3rem)] flex-col overflow-hidden rounded-2xl border border-white/[0.06] bg-white/[0.02] font-trebuchet">
+                    <header
+                        class="flex shrink-0 items-center justify-between gap-3 border-b border-white/[0.05] px-4 py-3">
                         <div class="min-w-0">
-                            <div class="flex items-center gap-2">
-                                <div class="w-1.5 h-1.5 rounded-full bg-emerald-400"></div>
-                                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">
-                                    Assignations
-                                    <span class="text-amber-400 font-mono ml-1">{{ $classe?->code }}</span>
-                                </h2>
-                            </div>
-                            <p class="text-[11px] text-slate-600 mt-0.5">
-                                {{ $this->assignedLinks->count() }} · {{ $this->activeYear?->slug }}
-                            </p>
+                            <h2
+                                class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                                <x-lucide-users class="size-4 text-emerald-400" />Assignations <span
+                                    class="font-trebuchet text-amber-400">{{ $classe?->code }}</span>
+                            </h2>
+                            <p class="mt-0.5 text-[11px] text-slate-500">Année {{ $this->activeYear?->slug }}</p>
                         </div>
                         <span
-                            class="px-2.5 py-0.5 rounded-md text-[11px] font-bold
-                                 bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
-                            {{ $this->assignedLinks->count() }}
-                        </span>
-                    </div>
+                            class="rounded-md border border-emerald-500/25 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-400">{{ $this->assignedLinks->count() }}</span>
+                    </header>
 
-                    @if ($this->assignedLinks->isEmpty())
-                        <div class="px-5 py-14 text-center">
-                            <div
-                                class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white/[0.04] mb-3">
-                                <x-lucide-users class="w-6 h-6 text-slate-600" />
+                    <div
+                        class="grid min-h-0 grid-cols-1 gap-1.5 overflow-y-auto overscroll-contain p-2.5 [scrollbar-width:thin]">
+                        @forelse ($this->assignedLinks as $link)
+                            <article wire:key="link-{{ $link->id }}"
+                                class="flex items-center gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.02] py-1.5 pl-2 pr-1.5 transition-colors hover:border-indigo-400/40 hover:bg-indigo-500/[0.06] w-full @if ($this->selectedSubject?->id == $link->subject?->id) shadow-xs shadow-orange-500 @endif">
+                                <span
+                                    class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-indigo-500/15 font-trebuchet text-[11px] text-indigo-300">{{ __zero($loop->iteration) }}</span>
+
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1.5">
+                                        <p class="truncate text-[13px] font-medium text-white"
+                                            title="{{ $link->subject?->name }}">{{ $link->subject?->name ?? '—' }}
+                                        </p>
+                                        @if ($link->subject?->code)
+                                            <span
+                                                class="shrink-0 text-[10px] font-semibold uppercase text-sky-400">{{ $link->subject->code }}</span>
+                                        @endif
+                                    </div>
+                                    <div
+                                        class="flex items-center gap-1.5 text-[11px] {{ $link->teacher ? 'text-slate-400' : 'text-amber-400' }}">
+                                        @if ($link->teacher)
+                                            <x-lucide-user class="size-3 shrink-0" />
+                                        @else
+                                            <x-lucide-user-x class="size-3 shrink-0" />
+                                        @endif
+                                        <span
+                                            class="truncate">{{ $link->teacher?->getFullName() ?? 'Sans prof' }}</span>
+                                        @if ($link->coefficient)
+                                            <span
+                                                class="ml-auto shrink-0 rounded bg-white/[0.06] px-1.5 text-[10px] text-slate-400">Coeff.
+                                                {{ $link->coefficient }}</span>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <button type="button" wire:click="removeLink({{ $link->id }})"
+                                    wire:loading.attr="disabled" wire:target="removeLink({{ $link->id }})"
+                                    title="Retirer" aria-label="Retirer {{ $link->subject?->name }}"
+                                    class="flex size-9.5 shrink-0 items-center justify-center rounded-lg text-slate-200 bg-rose-500/20 transition hover:bg-rose-500 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 disabled:opacity-40">
+                                    <span wire:loading.remove
+                                        wire:target="removeLink({{ $link->id }})"><x-lucide-x
+                                            class="size-4" /></span>
+                                    <span wire:loading
+                                        wire:target="removeLink({{ $link->id }})"><x-lucide-loader-2
+                                            class="size-4 animate-spin" /></span>
+                                </button>
+                            </article>
+                        @empty
+                            <div class="col-span-full py-12 text-center">
+                                <div
+                                    class="mb-3 inline-flex size-12 items-center justify-center rounded-2xl bg-white/[0.04]">
+                                    <x-lucide-users class="size-6 text-slate-600" />
+                                </div>
+                                <p class="text-sm text-slate-500">Aucune assignation</p>
                             </div>
-                            <p class="text-sm text-slate-500">Aucune assignation</p>
-                        </div>
-                    @else
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-sm">
-                                <thead>
-                                    <tr class="border-b border-white/[0.05]">
-                                        <th
-                                            class="px-3 py-3 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500 w-12">
-                                            N°</th>
-                                        <th
-                                            class="px-3 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                            Matière</th>
-                                        <th
-                                            class="px-3 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                            Enseignant</th>
-                                        <th
-                                            class="px-3 py-3 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500 w-24">
-                                            Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-white/[0.04]">
-                                    @foreach ($this->assignedLinks as $link)
-                                        <tr wire:key="link-{{ $link->id }}"
-                                            class="hover:bg-white/[0.02] transition-colors">
-                                            <td class="px-3 py-3.5 text-center text-xs font-mono text-slate-500">
-                                                {{ __zero($loop->iteration) }}
-                                            </td>
-                                            <td class="px-3 py-3.5">
-                                                <p class="text-sm font-medium text-white truncate max-w-[140px]">
-                                                    {{ $link->subject?->name ?? '—' }}
-                                                </p>
-                                                @if ($link->coefficient)
-                                                    <p class="text-[11px] text-slate-600 mt-0.5">
-                                                        Coeff. {{ $link->coefficient }}
-                                                    </p>
-                                                @endif
-                                            </td>
-                                            <td class="px-3 py-3.5">
-                                                <p class="text-sm text-slate-300 truncate max-w-[140px]">
-                                                    {{ $link->teacher?->getFullName() ?? 'Sans prof' }}
-                                                </p>
-                                            </td>
-                                            <td class="px-3 py-3.5 text-center">
-                                                <button wire:click="removeLink({{ $link->id }})"
-                                                    wire:loading.attr="disabled"
-                                                    wire:target="removeLink({{ $link->id }})"
-                                                    class="inline-flex items-center gap-1 h-8 px-2 rounded-lg text-[11px] font-medium
-                                                           bg-rose-500/15 text-rose-400 border border-rose-500/25
-                                                           hover:bg-rose-500 hover:text-white hover:border-rose-500
-                                                           transition-all disabled:opacity-40">
-                                                    <span wire:loading.remove
-                                                        wire:target="removeLink({{ $link->id }})"
-                                                        class="inline-flex items-center gap-1">
-                                                        <x-lucide-x class="w-3.5 h-3.5" />
-                                                    </span>
-                                                    <span wire:loading wire:target="removeLink({{ $link->id }})">
-                                                        <x-lucide-loader-2 class="w-3.5 h-3.5 animate-spin" />
-                                                    </span>
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    @endif
+                        @endforelse
+                    </div>
                 </section>
-
             </div>
         </div>
     @endif

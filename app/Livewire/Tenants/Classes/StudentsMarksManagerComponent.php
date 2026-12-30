@@ -81,6 +81,23 @@ class StudentsMarksManagerComponent extends Component
         }
     }
 
+    
+    public function canAccessToSubjectInThisPeriod(): bool
+    {
+        if(!$this->period) return false;
+
+        return ClasseSubjectOfSchoolYear::whereHas('classe', fn ($q) => $q->where('slug', $this->classe_slug))
+            ->whereHas('subject', fn ($q) => $q->where('slug', $this->subject_slug))
+            ->where('school_year_id', $this->activeYearId())
+            ->when($this->period, function($q){
+                $q->where(function($qq){
+                    $qq->where('period', $this->period)->orWhereNull('period');
+                });
+            })
+            ->whereNull('ended_at')
+            ->where('is_active', true)->exists();
+    }
+
     #[On('DataUpdatedEventLiveEvent')]
     public function reloaddata()
     {
@@ -305,8 +322,16 @@ class StudentsMarksManagerComponent extends Component
         ]);
     }
 
+
+    protected function periodLabel(): string
+    {
+        return $this->activeYear?->periodLabel() ?? 'période';
+    }
+
     public function confirmMarksUpdate(): void
     {
+        $label = $this->periodLabel();
+
         if (empty($this->pendingEdits)) {
             $this->notification()->send([
                 'icon'  => 'warning',
@@ -315,6 +340,20 @@ class StudentsMarksManagerComponent extends Component
             return;
         }
 
+        if(!$this->canAccessToSubjectInThisPeriod()){
+
+            $msg =   $this->subject->is_module ? "Ce module " : "Cette matière ";
+
+            $this->sendNotification(
+                'error',
+                "Module | Matière incompatible avec le " . $label,
+                $msg . " n'est pas disponible dans ce " . $label
+            );
+
+        return;
+        }
+
+
         $payload = collect($this->pendingEdits)
             ->map(fn ($marks, $studentId) => [
                 'student_id' => (int) $studentId,
@@ -322,6 +361,8 @@ class StudentsMarksManagerComponent extends Component
             ])
             ->values()
             ->all();
+
+
 
         event(new InitProcessToUpdateStudentsMarksEvent(
             tenantId: tenancy()->tenant->id,
@@ -357,6 +398,11 @@ class StudentsMarksManagerComponent extends Component
             ->whereHas('classe', fn ($qc) => $qc->where('slug', $this->classe_slug))
             ->whereHas('subject', fn ($qs) => $qs->where('slug', $this->subject_slug))
             ->where('school_year_id', $this->activeYear->id)
+            ->when($this->period, function($q){
+                $q->where(function($qq){
+                    $qq->where('period', $this->period)->orWhereNull('period');
+                });
+                })
             ->whereNull('ended_at')
             ->where('is_active', true)
             ->first();
@@ -376,6 +422,11 @@ class StudentsMarksManagerComponent extends Component
                 $q->where('classe_id', $this->classe->id)
                   ->where('school_year_id', $this->activeYear->id)
                   ->where('is_active', true)
+                  ->when($this->period, function($q){
+                    $q->where(function($qq){
+                        $qq->where('period', $this->period)->orWhereNull('period');
+                    });
+                  })
                   ->whereNull('ended_at')
             )
             ->orderBy('name')

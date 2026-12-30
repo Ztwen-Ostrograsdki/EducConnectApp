@@ -251,7 +251,8 @@
                         $this->activeYear->active_period &&
                         $classe->is_active &&
                         !$classe->is_locked &&
-                        auth('tenant')->user()->teacher->canAccessIntoClasse($classe->id))
+                        auth('tenant')->user()->teacher->canAccessIntoClasse($classe->id) &&
+                        $this->canAccessToSubjectInThisPeriod())
                     <a wire:navigate
                         href="{{ route('tenant.teacher.classe.marks.manager', ['classe_slug' => $classe->slug, 'subject_slug' => $subject->slug]) }}"
                         class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 border border-blue-500/60 shadow-sm shadow-blue-950/50 transition-colors duration-150">

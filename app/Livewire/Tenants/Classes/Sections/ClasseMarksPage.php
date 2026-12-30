@@ -7,6 +7,7 @@ use App\Models\Classe;
 use App\Models\SchoolYear;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Session;
 use Livewire\Component;
 use WireUi\Traits\WireUiActions;
 
@@ -14,8 +15,10 @@ class ClasseMarksPage extends Component
 {
     use WireUiActions, ClassesActions;
 
+    #[Session]
     public ?int $period = null;
 
+    #[Session]
     public ?string $classe_slug = null;
 
     public $counter = 0;
@@ -27,7 +30,10 @@ class ClasseMarksPage extends Component
 
     public function loadActivePeriod()
     {
-        if($this->activeYear && $this->activeYear->is_active && $this->activeYear->active_period){
+        if($this->period){
+
+        }
+        elseif($this->activeYear && $this->activeYear->is_active && $this->activeYear->active_period){
 
             $this->period = $this->activeYear->active_period;
         }

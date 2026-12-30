@@ -106,6 +106,25 @@ trait MarksManagerActions
             : [];
     }
 
+
+    public function canAccessToSubjectInThisPeriod(): bool
+    {
+        if(!$this->period) return false;
+
+        return ClasseSubjectOfSchoolYear::whereHas('classe', fn ($q) => $q->where('slug', $this->classe_slug))
+            ->whereHas('subject', fn ($q) => $q->where('slug', $this->subject_slug))
+            ->where('school_year_id', $this->activeYearId())
+            ->when($this->period, function($q){
+                $q->where(function($qq){
+                    $qq->where('period', $this->period)->orWhereNull('period');
+                });
+            })
+            ->whereNull('ended_at')
+            ->where('is_active', true)->exists();
+    }
+
+
+
     // ═════════════════════════════════════════════════════════════════
     //  Initialisation et cycle de vie
     // ═════════════════════════════════════════════════════════════════
@@ -187,6 +206,11 @@ trait MarksManagerActions
             ->whereHas('classe', fn ($q) => $q->where('slug', $this->classe_slug))
             ->whereHas('subject', fn ($q) => $q->where('slug', $this->subject_slug))
             ->where('school_year_id', $this->activeYearId())
+            ->when($this->period, function($q){
+                $q->where(function($qq){
+                    $qq->where('period', $this->period)->orWhereNull('period');
+                });
+            })
             ->whereNull('ended_at')
             ->where('is_active', true);
 
@@ -441,6 +465,19 @@ trait MarksManagerActions
                 'warning',
                 "Aucun {$label} n'est actif",
                 "Veuillez demander au directeur ou aux administrateurs d'activer le {$label}"
+            );
+
+            return;
+        }
+
+        if(!$this->canAccessToSubjectInThisPeriod()){
+
+            $msg =   $this->subject->is_module ? "Ce module " : "Cette matière ";
+
+            $this->sendNotification(
+                'error',
+                "Module | Matière incompatible avec le " . $label,
+                $msg . " n'est pas disponible dans ce " . $label
             );
 
             return;

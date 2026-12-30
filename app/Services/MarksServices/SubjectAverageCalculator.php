@@ -73,13 +73,13 @@ class SubjectAverageCalculator
 
         if (!is_null($moyInterro) && !is_null($moyDevoirs)) {
 
-            $int_per = self::activeSchoolYear($classe)?->module_interro_percentage_for_moy;
+            $int_per = self::activeSchoolYear($classe)?->module_interro_percentage_for_moy ?? config('metier.interro_percentage');
 
-            $moyInt = $int_per ? $int_per * $moyInterro : config('metier.interro_percentage') * $moyInterro;
+            $dev_per = self::activeSchoolYear($classe)?->module_dev_percentage_for_moy ?? config('metier.dev_percentage');
 
-            $dev_per = self::activeSchoolYear($classe)?->module_dev_percentage_for_moy;
+            $moyInt = $int_per * $moyInterro;
 
-            $moyDev = $dev_per ? $dev_per * $moyInterro : config('metier.dev_percentage') * $moyDevoirs;
+            $moyDev = $dev_per * $moyDevoirs;
 
             return round(($moyInt + $moyDev), 2);
         }
@@ -89,6 +89,8 @@ class SubjectAverageCalculator
 
     public static function moyDevoirsForNewSystem(array $studentMarks, ?array $devoirColumns = null, ?Classe $classe = null): ?float
     {
+        $moyDev = null;
+
         $devoirColumns ??= self::devoirColumns();
 
         $values = collect($devoirColumns)
@@ -99,20 +101,19 @@ class SubjectAverageCalculator
 
         $rattrap = $values->count() > 1 ? (float)$values->get(1) : null;
 
-
         if($values->count() < 1 || $values->isEmpty() || is_null($exam)) return null;
 
         if(!is_null($exam)){
 
             if(is_null($rattrap)){
 
-                return (float)$exam;
+                $moyDev = (float)$exam;
             }
             else{
 
                 if($exam >= $rattrap){
 
-                    (float)$exam; 
+                    $moyDev = (float)$exam; 
                 }
                 else{
 
@@ -120,18 +121,18 @@ class SubjectAverageCalculator
 
                     if($r){
 
-                        return $r;
+                        $moyDev = $r;
                     }
                     else{
 
-                        return config('metier.rattrap_exam_limit_value') ? (float)config('metier.rattrap_exam_limit_value') : $rattrap;
+                        $moyDev = config('metier.rattrap_exam_limit_value') ? (float)config('metier.rattrap_exam_limit_value') : $rattrap;
                     }
                 }
 
             }
         }
 
-        return null;
+        return $moyDev;
     }
 
 

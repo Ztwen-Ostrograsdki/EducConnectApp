@@ -52,6 +52,11 @@ class InsertStudentsMarksIntoDBComponent extends Component
                 ->where('classe_id', $this->classe->id)
                 ->where('school_year_id', $this->activeYearId())
                 ->where('is_active', true)
+                ->when($this->period, function($q){
+                    $q->where(function($qq){
+                        $qq->where('period', $this->period)->orWhereNull('period');
+                    });
+                  })
                 ->whereNull('ended_at'))
             ->orderBy('name')
             ->get();

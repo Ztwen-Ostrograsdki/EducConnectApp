@@ -21,7 +21,7 @@ class TeacherClasseMarksManagerComponent extends Component
     #[Locked]
     public string $subject_slug;
 
-    public function mount(string $classe_slug, string $subject_slug): void
+    public function mount(string $classe_slug, string $subject_slug)
     {
         $this->classe_slug = $classe_slug;
         $this->subject_slug = $subject_slug;

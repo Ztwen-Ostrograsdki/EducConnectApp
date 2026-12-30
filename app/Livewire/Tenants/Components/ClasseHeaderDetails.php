@@ -3,6 +3,7 @@
 namespace App\Livewire\Tenants\Components;
 
 use App\Models\Classe;
+use App\Models\ClasseSubjectOfSchoolYear;
 use App\Models\SchoolYear;
 use App\Models\Subject;
 use App\Services\ClassesServices\ClasseEffectifsService;
@@ -44,6 +45,33 @@ class ClasseHeaderDetails extends Component
         }
 
         return [];
+    }
+
+    public function loadActivePeriod()
+    {
+        if($this->activeYear && $this->activeYear->is_active && $this->activeYear->active_period){
+
+            return $this->activeYear->active_period;
+        }
+
+        return null;
+
+    }
+
+    public function canAccessToSubjectInThisPeriod(): bool
+    {
+        if(!$this->loadActivePeriod()) return false;
+
+        return ClasseSubjectOfSchoolYear::where('classe_id', $this->classe->id)
+            ->where('subject_id', $this->subject->id)
+            ->where('school_year_id', $this->activeYear->id)
+            ->when($this->loadActivePeriod(), function($q){
+                $q->where(function($qq){
+                    $qq->where('period', $this->loadActivePeriod())->orWhereNull('period');
+                });
+            })
+        ->whereNull('ended_at')
+        ->where('is_active', true)->exists();
     }
 
     #[Computed]

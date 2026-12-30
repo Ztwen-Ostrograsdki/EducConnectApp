@@ -10,6 +10,7 @@ use App\Models\Subject;
 use App\Services\MarksServices\ClasseSubjectMarksCacheService;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Session;
 use Livewire\Component;
 
 class ClasseStudentsMarksListerComponent extends Component
@@ -17,10 +18,13 @@ class ClasseStudentsMarksListerComponent extends Component
     protected const INTERRO_TYPES = ['interro1', 'interro2', 'interro3', 'interro4'];
 
     // Devient l'état "courant" sélectionnable, plutôt qu'une donnée figée de route.
+    #[Session]
     public ?string $subject_slug = null;
 
+    #[Session]
     public ?int $classe_subject_id = null;
 
+    #[Session]
     public ?int $period = null;
 
     public ?Classe $classe = null;
@@ -31,24 +35,16 @@ class ClasseStudentsMarksListerComponent extends Component
 
     public function mount()
     {
-        if(session()->has('classe_marks_period_selected')){
-
-            $this->period = session('classe_marks_period_selected');
-
-        }
-
-        if(session()->has('classe_marks_subject_selected')){
-
-            $this->subject_slug = session('classe_marks_subject_selected');
-
-        }
-
         $this->loadActivePeriod();
     }
 
     public function loadActivePeriod()
     {
-        if($this->activeYear && $this->activeYear->is_active && $this->activeYear->active_period){
+
+        if($this->period){
+
+        }
+        elseif($this->activeYear && $this->activeYear->is_active && $this->activeYear->active_period){
 
             $this->period = $this->activeYear->active_period;
         }
@@ -93,7 +89,6 @@ class ClasseStudentsMarksListerComponent extends Component
         }
 
         // 4. Persister le choix
-        session()->put('classe_marks_subject_selected', $this->subject_slug);
     }
 
     /**
@@ -120,8 +115,6 @@ class ClasseStudentsMarksListerComponent extends Component
 
     public function updatedPeriod(): void
     {
-        session()->put('classe_marks_period_selected', $this->period);
-
         unset($this->marksData, $this->studentsRows);
     }
 
@@ -172,7 +165,7 @@ class ClasseStudentsMarksListerComponent extends Component
     #[Computed]
     public function devoirColumns(): array
     {
-        $devoirsType = tenant()->devoirs_type ?? 'devoir1-devoir2';
+        $devoirsType = $thsi->activeYear->devoirs_type ?? 'devoir1-devoir2';
 
         if($this->classe->is_new_system){
 
@@ -280,6 +273,11 @@ class ClasseStudentsMarksListerComponent extends Component
                 $q->where('classe_id', $this->classe->id)
                   ->where('school_year_id', $this->activeYear->id)
                   ->where('is_active', true)
+                  ->when($this->period, function($q){
+                    $q->where(function($qq){
+                        $qq->where('period', $this->period)->orWhereNull('period');
+                    });
+                  })
                   ->whereNull('ended_at')
             )
             ->orderBy('name')

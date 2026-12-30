@@ -1,13 +1,13 @@
 <div class="min-h-screen bg-[#070a12] text-slate-100">
 
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+    <div class="max-w-[1600px] font-trebuchet mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
 
         {{-- ========== HEADER ========== --}}
         <header>
             <div class="flex flex-wrap items-center gap-3 mb-2">
                 <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">
                     Notes de
-                    <span class="text-sky-400 font-mono uppercase">{{ $classe->code }}</span>
+                    <span class="text-sky-400 font-trebuchet uppercase">{{ $classe->code }}</span>
                 </h1>
                 <span
                     class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium
@@ -61,18 +61,31 @@
         {{-- ========== FILTRES ========== --}}
         <div class="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                <select wire:model.live="subject_slug"
-                    class="h-11 rounded-xl bg-[#070a12] border border-white/[0.08] px-3 text-sm
+                @if ($this->period)
+                    <select wire:model.live="subject_slug"
+                        class="h-11 rounded-xl bg-[#070a12] border border-white/[0.08] px-3 text-sm
                                text-slate-300 focus:border-indigo-500/50 focus:outline-none transition">
-                    <option value="">Sélectionner une matière</option>
-                    @foreach ($this->availableSubjects as $subj)
-                        <option value="{{ $subj->slug }}">{{ $subj->name }}</option>
-                    @endforeach
-                </select>
-
+                        <option value="">Sélectionner une matière</option>
+                        @foreach ($this->availableSubjects as $subj)
+                            <option value="{{ $subj->slug }}">
+                                <span class="inline-flex items-center gap-x-1">
+                                    <span>{{ $subj->name }}</span>
+                                    <span class="uppercase">({{ $subj->code }})</span>
+                                </span>
+                            </option>
+                        @endforeach
+                    </select>
+                @else
+                    <select disabled
+                        class="h-11 rounded-xl disabled bg-orange-500/25 border border-orange-500/30 px-3 text-sm
+                               text-orange-500 focus:border-orange-500/50 focus:outline-none transition">
+                        <option value="">Veuillez sélectionner un {{ $this->activeYear->periodLabel() }}
+                        </option>
+                    </select>
+                @endif
                 <select wire:model.live="period"
                     class="h-11 rounded-xl bg-[#070a12] border border-white/[0.08] px-3 text-sm
-                               text-slate-300 font-mono uppercase
+                               text-slate-300 font-trebuchet uppercase
                                focus:border-indigo-500/50 focus:outline-none transition">
                     <option value="">{{ $this->activeYear->periodLabel() }}</option>
                     @foreach ($this->periods_types as $pv => $p)
@@ -99,13 +112,13 @@
                 <h2 class="text-base sm:text-lg font-semibold text-white">
                     Notes de classe
                     @if ($this->subject)
-                        <span class="text-amber-400 font-mono uppercase">
+                        <span class="text-amber-400 font-trebuchet uppercase">
                             {{ $this->subject->code ?? $this->subject->name }}
                         </span>
                     @endif
                     @if ($this->period)
                         <span class="text-slate-500 font-normal">·</span>
-                        <span class="text-sky-400 font-mono text-sm">
+                        <span class="text-sky-400 font-trebuchet text-sm">
                             {{ $this->activeYear->periodLabel() }} {{ $this->period }}
                         </span>
                     @endif
@@ -146,7 +159,7 @@
                             <span class="text-slate-600">|</span>
                             Coef:
                             @if ($coef_rel)
-                                <span class="font-mono font-semibold">{{ $coef_rel->coef }}</span>
+                                <span class="font-trebuchet font-semibold">{{ $coef_rel->coef }}</span>
                             @else
                                 <span class="text-rose-400 text-xs">non défini</span>
                             @endif
@@ -243,7 +256,7 @@
                                             class="flex items-center gap-3 group/link">
                                             <span
                                                 class="shrink-0 w-8 h-8 rounded-lg bg-white/[0.04] border border-white/[0.06]
-                                                         flex items-center justify-center text-xs font-mono text-slate-500">
+                                                         flex items-center justify-center text-xs font-trebuchet text-slate-500">
                                                 {{ $loop->iteration }}
                                             </span>
                                             <div class="min-w-0 flex-1">
@@ -255,7 +268,7 @@
                                                     </span>
                                                     @if ($student->gender)
                                                         <span
-                                                            class="shrink-0 text-[10px] font-mono uppercase px-1.5 py-0.5 rounded
+                                                            class="shrink-0 text-[10px] font-trebuchet uppercase px-1.5 py-0.5 rounded
                                                                      bg-white/[0.04] text-slate-500 border border-white/[0.06]">
                                                             {{ str()->initials($student->gender) }}
                                                         </span>
@@ -272,7 +285,7 @@
 
                                     {{-- Interros --}}
                                     @foreach (['interro1', 'interro2', 'interro3', 'interro4'] as $type)
-                                        <td class="px-3 py-3 text-center font-mono text-xs">
+                                        <td class="px-3 py-3 text-center font-trebuchet text-xs">
                                             @if (!is_null($row['marks'][$type]))
                                                 <span
                                                     class="text-slate-300">{{ number_format($row['marks'][$type], 2) }}</span>
@@ -284,14 +297,14 @@
 
                                     {{-- Moy Int --}}
                                     <td
-                                        class="px-3 py-3 text-center font-mono text-xs font-medium
+                                        class="px-3 py-3 text-center font-trebuchet text-xs font-medium
                                                {{ !is_null($row['moy_interro']) ? 'text-indigo-400' : 'text-slate-700' }}">
                                         {{ !is_null($row['moy_interro']) ? number_format($row['moy_interro'], 2) : '—' }}
                                     </td>
 
                                     {{-- Devoirs --}}
                                     @foreach ($this->devoirColumns() as $type => $label)
-                                        <td class="px-3 py-3 text-center font-mono text-xs">
+                                        <td class="px-3 py-3 text-center font-trebuchet text-xs">
                                             @if (!is_null($row['marks'][$type]))
                                                 <span
                                                     class="text-slate-300">{{ number_format($row['marks'][$type], 2) }}</span>
@@ -303,14 +316,14 @@
 
                                     {{-- Moy --}}
                                     <td
-                                        class="px-3 py-3 text-center font-mono text-xs font-semibold
+                                        class="px-3 py-3 text-center font-trebuchet text-xs font-semibold
                                                {{ !is_null($row['moy']) ? 'text-emerald-400' : 'text-slate-700' }}">
                                         {{ !is_null($row['moy']) ? number_format($row['moy'], 2) : '—' }}
                                     </td>
 
                                     {{-- Moy Coef --}}
                                     <td
-                                        class="px-3 py-3 text-center font-mono text-xs font-semibold
+                                        class="px-3 py-3 text-center font-trebuchet text-xs font-semibold
                                                {{ !is_null($row['moy_coef']) ? 'text-emerald-400' : 'text-slate-700' }}">
                                         {{ !is_null($row['moy_coef']) ? number_format($row['moy_coef'], 2) : '—' }}
                                     </td>
@@ -319,7 +332,7 @@
                                     <td class="px-3 py-3 text-center">
                                         @if ($row['rank'])
                                             <span
-                                                class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-mono
+                                                class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-trebuchet
                                                          bg-white/[0.04] text-slate-300 border border-white/[0.06]">
                                                 #{{ $row['rank'] }}
                                             </span>
@@ -333,7 +346,8 @@
                     </table>
                 @else
                     <div class="py-16 text-center">
-                        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-slate-800/50 mb-3">
+                        <div
+                            class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-slate-800/50 mb-3">
                             <x-lucide-users class="w-6 h-6 text-slate-500" />
                         </div>
                         <p class="text-sm text-slate-500">Cette classe est vide</p>
