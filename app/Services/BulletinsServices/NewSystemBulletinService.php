@@ -58,12 +58,17 @@ class NewSystemBulletinService
      * Modules actifs de la classe (matières is_module = true).
      * À appeler UNE fois par classe.
      */
-    public static function modulesOfClasse(Classe $classe, int $schoolYearId): Collection
+    public static function modulesOfClasse(Classe $classe, int $schoolYearId, ?int $period): Collection
     {
         return ClasseSubjectOfSchoolYear::with(['teacher.user', 'subject'])
             ->where('classe_id', $classe->id)
             ->where('school_year_id', $schoolYearId)
             ->where('is_active', true)
+            ->when($period, function($q) use ($period){
+                $q->where(function($qq) use($period){
+                    $qq->where('period', $period)->orWhereNull('period');
+                });
+            })
             ->whereNull('ended_at')
             ->whereHas('subject', fn ($q) => $q->where('is_module', true))
             ->get()

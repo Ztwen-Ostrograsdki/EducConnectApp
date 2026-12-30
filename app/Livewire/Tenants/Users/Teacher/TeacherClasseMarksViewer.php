@@ -440,7 +440,7 @@ class TeacherClasseMarksViewer extends Component
     #[Computed]
     public function devoirColumns(): array
     {
-        $devoirsType = tenant()->devoirs_type ?? 'devoir1-devoir2';
+        $devoirsType = $this->activeYear->devoirs_type ?? 'devoir1-devoir2';
 
         if($this->classe->is_new_system){
 

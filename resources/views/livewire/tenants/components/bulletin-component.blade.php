@@ -1,6 +1,6 @@
 <div class="min-h-screen bg-slate-950 text-slate-100 overflow-x-hidden p-2">
 
-    <section class="mb-4">
+    <section class="mb-4 font-trebuchet">
         <div class="rounded-lg border border-white/5 bg-slate-900/70 backdrop-blur-xl p-6 shadow-xl shadow-black/20">
             <div class="mb-6">
                 <h2 class="text-xl font-semibold text-white">
@@ -11,7 +11,7 @@
 
             <div class="flex flex-col sm:flex-row sm:items-center gap-3 mb-2 hidden">
                 <select wire:model.live="period"
-                    class="h-12 rounded-2xl bg-slate-950 border border-slate-800 px-2 font-mono uppercase transition-colors duration-200">
+                    class="h-12 rounded-2xl bg-slate-950 border border-slate-800 px-2 font-trebuchet uppercase transition-colors duration-200">
                     <option value="">Sélectionner le {{ $this->activeYear->periodLabel() }}</option>
                     @foreach ($this->periods_types as $pv => $p)
                         <option value="{{ $p['index'] }}">{{ $p['label'] }}</option>
@@ -241,24 +241,29 @@
                                             <tr class="hover:bg-white/[0.02] transition-colors">
                                                 <td
                                                     class="px-4 py-3.5 font-medium text-slate-200 whitespace-nowrap sticky left-0 bg-[#0f1523]">
-                                                    {{ $row['subject']->name }}
+                                                    <span class="inline-flex flex-col gap-y-1">
+                                                        <span>{{ $row['subject']->name }}</span>
+                                                        <span class="uppercase font-trebuchet text-slate-500">
+                                                            {{ $row['subject']->code }}
+                                                        </span>
+                                                    </span>
                                                 </td>
-                                                <td class="px-3 py-3.5 text-center font-mono text-slate-400">
+                                                <td class="px-3 py-3.5 text-center font-trebuchet text-slate-400">
                                                     {{ $row['coefficient'] ?? '—' }}</td>
-                                                <td class="px-3 py-3.5 text-center font-mono text-slate-300">
+                                                <td class="px-3 py-3.5 text-center font-trebuchet text-slate-300">
                                                     {{ $row['moy_interro'] ?? '—' }}</td>
                                                 @foreach ($this->devoirColumns as $type => $label)
-                                                    <td class="px-3 py-3.5 text-center font-mono text-slate-300">
+                                                    <td class="px-3 py-3.5 text-center font-trebuchet text-slate-300">
                                                         {{ $row['marks'][$type] ?? '—' }}</td>
                                                 @endforeach
 
                                                 @if (auth('tenant')->user()->canSeeAverages(tenant('id')))
                                                     <td
-                                                        class="px-3 py-3.5 text-center font-mono font-semibold text-white">
+                                                        class="px-3 py-3.5 text-center font-trebuchet font-semibold text-white">
                                                         {{ $row['moy'] ?? '—' }}</td>
-                                                    <td class="px-3 py-3.5 text-center font-mono text-indigo-300">
+                                                    <td class="px-3 py-3.5 text-center font-trebuchet text-indigo-300">
                                                         {{ $row['moy_coef'] ?? '—' }}</td>
-                                                    <td class="px-3 py-3.5 text-center font-mono text-slate-500">
+                                                    <td class="px-3 py-3.5 text-center font-trebuchet text-slate-500">
                                                         @if ($row['rank'])
                                                             {{ $row['rank'] . ($row['rank'] === 1 ? 'er' : 'e') }}
                                                         @else
@@ -266,8 +271,13 @@
                                                         @endif
                                                     </td>
                                                 @endif
-                                                <td class="px-3 py-3.5 text-slate-400 text-xs whitespace-nowrap">
-                                                    {{ $row['teacher']->getFullName() }}</td>
+                                                <td
+                                                    class="px-3 py-3.5 text-slate-400 text-xs whitespace-nowrap break-normal">
+                                                    <span class="inline-flex flex-col gap-y-1">
+                                                        <span>{{ $row['teacher']->user->name }}</span>
+                                                        <span>{{ $row['teacher']->user->prenames }}</span>
+                                                    </span>
+                                                </td>
 
                                                 <td class="px-4 py-3.5">
                                                     @if (!empty($row['mention']))
@@ -290,39 +300,61 @@
 
                                     @if (auth('tenant')->user()->canSeeAverages(tenant('id')))
                                         <tfoot>
-                                            <tr class="bg-[#070b14] border-t border-white/[0.08]">
-                                                <td colspan="2"
-                                                    class="px-4 py-4 text-right text-sm font-semibold text-slate-400">
-                                                    Moyenne générale :
-                                                </td>
-                                                <td
-                                                    class="px-3 py-4 text-center text-xl font-bold text-indigo-400 font-mono">
-                                                    {{ $this->termAverage['moyenne'] }}
-                                                </td>
-                                                <td class="px-4 py-4 text-right text-sm font-semibold text-slate-400">
-                                                    Total :
-                                                </td>
-                                                <td
-                                                    class="px-3 py-4 text-center font-bold text-emerald-400 font-mono text-xl">
-                                                    {{ $this->termAverage['sum_moy_coef'] }}
-                                                </td>
-                                                <td class="px-4 py-4 text-right text-sm font-semibold text-slate-400">
-                                                    Rang :
-                                                </td>
-                                                <td
-                                                    class="px-3 py-4 text-center text-sm font-bold text-white font-mono">
-                                                    {{ $this->termAverage['rank'] }}
-                                                    <span class="text-slate-500 font-normal">/
-                                                        {{ $this->termAverage['total'] }}</span>
-                                                </td>
-                                                <td class="px-4 py-4 text-right font-semibold text-slate-400">
-                                                    Mention :
-                                                </td>
-                                                <td colspan="2" class="px-4 py-4">
-                                                    <span
-                                                        class="inline-flex px-3 py-1 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-lg font-semibold">
-                                                        {{ $this->termAverage['mention'] ?? '...' }}
-                                                    </span>
+                                            <tr
+                                                class="bg-gradient-to-r from-[#070b14] via-[#0c1220] to-[#070b14] border-t border-white/10">
+                                                <td colspan="10" class="px-4 py-3.5">
+                                                    <div
+                                                        class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+
+                                                        <!-- Moyenne générale -->
+                                                        <div class="flex items-center gap-2.5">
+                                                            <span
+                                                                class="text-xs font-medium uppercase tracking-wider text-slate-500">Moyenne</span>
+                                                            <span
+                                                                class="text-2xl font-bold text-indigo-400 font-trebuchet tracking-tight">
+                                                                {{ $this->termAverage['moyenne'] }}
+                                                            </span>
+                                                        </div>
+
+                                                        <!-- Total -->
+                                                        <div class="flex items-center gap-2.5">
+                                                            <span
+                                                                class="text-xs font-medium uppercase tracking-wider text-slate-500">Total</span>
+                                                            <span
+                                                                class="text-2xl font-bold text-emerald-400 font-trebuchet tracking-tight">
+                                                                {{ $this->termAverage['sum_moy_coef'] }}
+                                                            </span>
+                                                        </div>
+
+                                                        <!-- Rang -->
+                                                        <div class="flex items-center gap-2.5">
+                                                            <span
+                                                                class="text-xs font-medium uppercase tracking-wider text-slate-500">Rang</span>
+                                                            <div class="flex items-baseline gap-1">
+                                                                <span
+                                                                    class="text-xl font-bold text-white font-trebuchet">
+                                                                    {{ $this->termAverage['rank'] }}
+                                                                </span>
+                                                                <span class="text-sm text-slate-500 font-medium">
+                                                                    / {{ $this->termAverage['total'] }}
+                                                                </span>
+                                                            </div>
+                                                        </div>
+
+                                                        <!-- Mention -->
+                                                        <div class="flex items-center gap-2.5">
+                                                            <span
+                                                                class="text-xs font-medium uppercase tracking-wider text-slate-500">Mention</span>
+                                                            <span
+                                                                class="inline-flex items-center px-3.5 py-1.5 rounded-full
+                                   bg-emerald-500/15 border border-emerald-500/25
+                                   text-emerald-400 text-sm font-semibold tracking-wide
+                                   shadow-[0_0_12px_-3px_rgba(16,185,129,0.35)]">
+                                                                {{ $this->termAverage['mention'] ?? '...' }}
+                                                            </span>
+                                                        </div>
+
+                                                    </div>
                                                 </td>
                                             </tr>
                                         </tfoot>
@@ -394,9 +426,9 @@
                                                     <td class="px-4 py-3 font-medium text-slate-200">
                                                         {{ $this->activeYear->periodLabel() }} {{ $p }}
                                                     </td>
-                                                    <td class="px-4 py-3 text-center font-mono text-white">
+                                                    <td class="px-4 py-3 text-center font-trebuchet text-white">
                                                         {{ $entry['moyenne'] ?? '—' }}</td>
-                                                    <td class="px-4 py-3 text-center font-mono text-slate-400">
+                                                    <td class="px-4 py-3 text-center font-trebuchet text-slate-400">
                                                         {{ $entry['rank'] ?? '—' }}
                                                         @if ($entry)
                                                             <span class="text-slate-600">/

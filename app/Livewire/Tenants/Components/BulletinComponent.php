@@ -149,6 +149,11 @@ class BulletinComponent extends Component
             ->where('school_year_id', $this->activeYear->id)
             ->where('is_active', true)
             ->with(['teacher', 'subject'])
+            ->when($this->period, function($q){
+                $q->where(function($qq){
+                    $qq->where('period', $this->period)->orWhereNull('period');
+                });
+            })
             ->whereNull('ended_at')
             ->get();
 

@@ -86,6 +86,11 @@ class ClasseAveragesCacheService
             ->where('classe_id', $classeId)
             ->where('school_year_id', $schoolYearId)
             ->where('is_active', true)
+            ->when($period, function($q) use ($period){
+                $q->where(function($qq) use($period){
+                    $qq->where('period', $period)->orWhereNull('period');
+                });
+            })
             ->whereNull('ended_at')
             ->get();
 

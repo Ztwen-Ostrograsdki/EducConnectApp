@@ -3,6 +3,7 @@
 namespace App\Services\ClassesServices;
 
 use App\Models\Classe;
+use App\Models\SchoolYear;
 use App\Models\Student;
 use App\Services\MarksServices\ClasseAveragesCacheService;
 use Illuminate\Database\Eloquent\Builder;
@@ -266,7 +267,7 @@ class MoyenneIntervalStatsQuery
         ];
     }
 
-    public static function resolveDocTitle(array $config, string $groupedBy, int $period, ?\App\Models\SchoolYear $schoolYear): string
+    public static function resolveDocTitle(array $config, string $groupedBy, int $period, ?SchoolYear $schoolYear): string
     {
         $groupLabel = match ($groupedBy) {
             'promotionInGroups' => 'par promotion',

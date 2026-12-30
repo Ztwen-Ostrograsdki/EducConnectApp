@@ -71,6 +71,11 @@ class BulletinPrintQuery
             ->where('classe_id', $classe->id)
             ->where('school_year_id', $schoolYearId)
             ->where('is_active', true)
+            ->when($period, function($q) use ($period){
+                $q->where(function($qq) use($period){
+                    $qq->where('period', $period)->orWhereNull('period');
+                });
+            })
             ->whereNull('ended_at')
             ->get();
 
@@ -121,7 +126,7 @@ class BulletinPrintQuery
             $isNewSystem = (bool) $classe->is_new_system;
 
             // Nouveau système : modules et seuils chargés UNE fois par classe
-            $nsModules    = $isNewSystem ? NewSystemBulletinService::modulesOfClasse($classe, $schoolYearId) : null;
+            $nsModules    = $isNewSystem ? NewSystemBulletinService::modulesOfClasse($classe, $schoolYearId, $period) : null;
             $nsThresholds = $isNewSystem ? NewSystemBulletinService::thresholdsForClasse($classe) : [];
 
             $yearlyClasseData = ($isLastPeriod && ! $isNewSystem)
@@ -195,7 +200,7 @@ class BulletinPrintQuery
         return $bulletins;
     }
 
-    public static function resolveDocTitle(array $config, int $period, ?\App\Models\SchoolYear $schoolYear): string
+    public static function resolveDocTitle(array $config, int $period, ?SchoolYear $schoolYear): string
     {
         if (! empty($config['student_id'])) {
             $student = Student::find($config['student_id']);
