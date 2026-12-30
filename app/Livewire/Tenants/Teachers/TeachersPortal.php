@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Session;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -27,6 +28,7 @@ class TeachersPortal extends Component
 {
     use TeachersActions, UsersActions;
 
+    #[Session]
     public string $search = '';
 
     public string $city = '';
@@ -369,21 +371,21 @@ class TeachersPortal extends Component
         ->withTrashed()
         ->when($this->search, function (Builder $query) {
             $query->whereHas('user', function ($query) {
-                $query->where('email', 'like', "%{$this->search}%");
-                $query->orwhere('name', 'like', "%{$this->search}%");
-                $query->orwhere('prenames', 'like', "%{$this->search}%");
-                $query->orwhere('contacts', 'like', "%{$this->search}%");
-                $query->orwhere('adresse', 'like', "%{$this->search}%");
-                $query->orwhere('city', 'like', "%{$this->search}%");
-                $query->orwhere('department', 'like', "%{$this->search}%");
-                $query->orwhere('country', 'like', "%{$this->search}%");
-                $query->orwhere('gender', 'like', "%{$this->search}%");
-                $query->orwhere('birth_date', 'like', "%{$this->search}%");
-                $query->orwhere('birth_place', 'like', "%{$this->search}%");
-                $query->orwhere('job_name', 'like', "%{$this->search}%");
-                $query->orwhere('status', 'like', "%{$this->search}%");
-            })
-            ->where('identifiant', 'like', "%{$this->search}%");
+
+
+                $columns = [
+                    'email', 'name', 'prenames', 'contacts', 'adresse',
+                    'city', 'department', 'country', 'gender',
+                    'birth_date', 'birth_place', 'job_name',
+                    'status'
+                ];
+
+                $query->where(function ($q) use ($columns) {
+                    foreach ($columns as $column) {
+                        $q->orWhere($column, 'like', "%{$this->search}%");
+                    }
+                });
+            });
         })
         ->when($this->city, function (Builder $query) {
             $query->whereHas('user', function ($query) {

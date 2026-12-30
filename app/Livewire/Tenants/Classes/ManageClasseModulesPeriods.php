@@ -49,6 +49,17 @@ class ManageClasseModulesPeriods extends Component
     }
 
     #[Computed]
+    public function moduleRelation()
+    {
+        return ClasseSubjectOfSchoolYear::find($this->classeSubjectId);
+    }
+
+    public function updatedClasseSubjectId($moduleId)
+    {
+        $this->period = $this->moduleRelation?->period;
+    }
+
+    #[Computed]
     public function periods()
     {
         return $this->activeYear->getPeriods();
@@ -65,12 +76,13 @@ class ManageClasseModulesPeriods extends Component
         return null;
     }
 
+
     #[Computed]
     public function module()
     {
         if($this->classeSubjectId){
 
-            return ClasseSubjectOfSchoolYear::find($this->classeSubjectId)?->module;
+            return $this->moduleRelation?->module;
         }
 
         return null;
@@ -81,7 +93,7 @@ class ManageClasseModulesPeriods extends Component
     {
         if($this->classeId){
 
-            return Classe::find($this->classeId)->classeSubjects;
+            return Classe::find($this->classeId)->classeSubjects()->whereNull('ended_at')->get();
         }
 
         return null;
@@ -89,11 +101,13 @@ class ManageClasseModulesPeriods extends Component
 
     public function save(): void
     {
-        if($this->selectedClasse && $this->module){
+        $rel = $this->moduleRelation;
+
+        if($this->selectedClasse && $rel && $this->module){
 
             try {
 
-                $this->module->update(['period' => $this->period]);
+                $rel->update(['period' => $this->period]);
 
                 unset($this->module);
 

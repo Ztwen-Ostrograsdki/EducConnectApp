@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-[#070a12] text-slate-100">
+<div class="min-h-screen bg-[#070a12] text-slate-100 font-trebuchet">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
 
         {{-- ========== HEADER ========== --}}
@@ -10,15 +10,15 @@
                 <x-lucide-arrow-left class="w-4 h-4" />
             </a>
             <div>
-                <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-indigo-400/80 mb-1">
+                <p class="text-[14px] font-semibold uppercase tracking-[0.2em] text-indigo-400/80 mb-1">
                     Corps enseignant
                 </p>
-                <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">
-                    Gestion des matières
+                <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">
+                    Gestion des matières et spécialités des enseignants
                 </h1>
                 <p class="mt-1 text-sm text-slate-500">
-                    Associer des matières ·
-                    <span class="text-indigo-400 font-mono">{{ $this->activeYear?->slug ?? '—' }}</span>
+                    Gérer des matières, modules et spécialités de chaque prof ·
+                    <span class="text-indigo-400 font-trebuchet">{{ $this->activeYear?->slug ?? '—' }}</span>
                 </p>
             </div>
         </div>
@@ -68,13 +68,13 @@
                             </p>
                             <p class="text-xs text-slate-500 truncate group-hover:text-orange-400">
                                 {{ $this->selectedTeacher?->email }}
-                                · <span class="font-mono">{{ $this->selectedTeacher?->identifiant }}</span>
+                                · <span class="font-trebuchet">{{ $this->selectedTeacher?->identifiant }}</span>
                             </p>
                         </div>
                     </a>
                     <button title="Désélectionner cet enseignant" wire:click="clearTeacher"
-                        class="h-8 rounded-lg flex text-sm bg-gray-400/25 p-2 px-4 items-center justify-center
-                                   text-slate-500 hover:text-rose-400 hover:bg-rose-500/40 transition-all shrink-0">
+                        class="h-9 rounded-lg flex text-sm bg-red-500/60 p-2 px-4 items-center justify-center
+                                   text-red-300 hover:text-black hover:bg-rose-500 transition-all shrink-0">
                         <span class="inline-flex items-center gap-2">
                             <span class="inline-flex items-center gap-2">
                                 <span>Désélectionner </span>
@@ -120,7 +120,7 @@
                                         </p>
                                         <p class="text-xs text-slate-500 truncate">
                                             {{ $teacher->email }} ·
-                                            <span class="font-mono">{{ $teacher->identifiant }}</span>
+                                            <span class="font-trebuchet">{{ $teacher->identifiant }}</span>
                                         </p>
                                     </div>
                                 </button>
@@ -170,7 +170,7 @@
                         <span
                             class="px-2.5 py-0.5 rounded-md text-[11px] font-bold
                                  bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
-                            {{ $this->linkedSubjects->count() }}
+                            {{ $this->linkedSubjects->count() }} Matières
                         </span>
                     </div>
 
@@ -252,11 +252,11 @@
                         <span
                             class="px-2.5 py-0.5 rounded-md text-[11px] font-bold
                                      bg-white/[0.04] text-slate-400 border border-white/[0.06]">
-                            {{ $this->availableSubjects->total() }}
+                            {{ $this->availableSubjects->total() }} Matières
                         </span>
                     </div>
 
-                    <div class="flex flex-col sm:flex-row gap-2">
+                    <div class="flex items-center w-full gap-2">
                         <div class="relative flex-1">
                             <x-lucide-search
                                 class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500" />
@@ -270,6 +270,9 @@
                                 <x-lucide-loader-2 class="w-3.5 h-3.5 text-indigo-400 animate-spin" />
                             </div>
                         </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+
                         <select wire:model.live="subjectSystem"
                             class="h-10 px-3 rounded-xl border border-white/[0.08] bg-[#070a12]
                                        text-sm text-slate-300 focus:border-indigo-500/50 focus:outline-none transition-all">
@@ -286,11 +289,27 @@
                                 <option value="{{ $value }}">{{ ucfirst($label) }}</option>
                             @endforeach
                         </select>
+
+                        <select wire:model.live="filiar_id"
+                            class="h-10 px-3 rounded-xl border border-white/[0.08] bg-[#070a12]
+                                       text-sm text-slate-300 focus:border-indigo-500/50 focus:outline-none transition-all">
+                            <option value="">Par filière</option>
+                            @foreach ($this->filiars as $f)
+                                <option value="{{ $f->id }}">
+                                    <span>
+                                        <span>{{ $f->name }}</span>
+                                        @if ($f->code)
+                                            <span>({{ $f->code }})</span>
+                                        @endif
+                                    </span>
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
                 </div>
 
                 <div class="divide-y divide-white/[0.04]" wire:loading.class="opacity-50"
-                    wire:target="subjectSearch, subjectLevel,subjectSystem, subjectType, previousPage, nextPage, gotoPage">
+                    wire:target="subjectSearch, subjectLevel,subjectSystem, subjectType, previousPage, nextPage, gotoPage,filiar_id">
 
                     @forelse ($this->availableSubjects as $subject)
                         @php $linked = $this->isLinked($subject->id); @endphp
@@ -317,11 +336,13 @@
                                         <span
                                             class="px-1.5 py-0.5 rounded text-[10px] capitalize bg-green-600/40 text-green-400 animate-pulse">Module</span>
                                     @endif
-                                    <span
-                                        class="px-1.5 py-0.5 rounded text-[10px] capitalize
-                                                 bg-white/[0.04] text-slate-500 border border-white/[0.06]">
-                                        {{ $subject->level }}
-                                    </span>
+                                    @if ($subject->filiar)
+                                        <span
+                                            class="px-1.5 py-0.5 rounded text-[10px] capitalize
+                                                 bg-orange-500/30 text-orange-500 border border-white/[0.06]">
+                                            {{ $subject->filiar->code ? $subject->filiar->code : $subject->filiar->name }}
+                                        </span>
+                                    @endif
                                     <span
                                         class="px-1.5 py-0.5 rounded text-[10px] capitalize
                                                  bg-white/[0.04] text-slate-500 border border-white/[0.06]">

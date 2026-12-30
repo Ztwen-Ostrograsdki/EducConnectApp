@@ -1,23 +1,40 @@
 <div class="min-h-screen bg-[#070a12] text-slate-100 py-6">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 shadow-xs shadow-gray-600 rounded-2xl">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 shadow-xs shadow-gray-600 rounded-2xl mt-11">
 
         {{-- ========== HEADER ========== --}}
         <div class="flex items-start gap-4 border-b border-b-orange-300/35 mb-5 pb-2">
             <div>
                 <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-indigo-400/80 mb-1">
-                    Organisation modulaire
+                    Organisation modulaire de l'année scolaire {{ $this->activeYear->slug }}
                 </p>
-                <h1 class="text-[15px] sm:text-lg font-bold text-slate-200 tracking-tight">
+                <h1 class="text-[15px] sm:text-lg font-bold text-slate-300 tracking-tight">
                     Gestion des modules de classe : Planification des périodes modulaires
                 </h1>
-                <p class="mt-1 text-sm text-slate-500">
-                    <span class="text-orange-500">
+                <p class="mt-1 text-sm text-slate-500 flex items-center gap-1">
+                    <a wire:navigate
+                        href="{{ route('tenant.classe.profil', ['classe_slug' => $this->selectedClasse->slug]) }}"
+                        class="rounded-lg p-2 px-3 bg-sky-500/20 text-sky-400 hover:underline underline-offset-2 hover:bg-sky-400 hover:text-black">
                         {{ $this->selectedClasse ? $this->selectedClasse->name : '' }}
+                    </a>
+                    <span class="rounded-lg p-2 px-3 bg-orange-500/20 text-orange-400">
+                        <span class="text-orange-300">{{ $this->module ? $this->module->name : '' }}</span>
+                        @if ($this->moduleRelation)
+                            : <span>
+                                @if ($this->moduleRelation->period)
+                                    Valable seulement
+                                    au
+                                    <span class="uppercase underline underline-offset-4">
+                                        {{ $this->activeYear->periodLabel() . ' ' . $this->moduleRelation->period }}
+                                    </span>
+                                @else
+                                    <span class="uppercase underline underline-offset-4">
+                                        sur tous les {{ $this->activeYear->periodLabel() . 's' }}
+                                    </span>
+                                @endif
+                            </span>
+
+                        @endif
                     </span>
-                    ·
-                    <span class="text-orange-300">{{ $this->module ? $this->module->name : '' }}</span>
-                    ·
-                    <span class="text-indigo-400 font-mono">{{ $this->activeYear?->slug ?? '—' }}</span>
                 </p>
             </div>
         </div>
@@ -57,7 +74,16 @@
                             <option class="text-slate-500" value="0">Sélectionner le module | matière</option>
                             @foreach ($this->modules as $modl)
                                 <option class="text-slate-400" value="{{ $modl->id }}">
-                                    {{ $modl->subject->name }}
+                                    <span class="inline-flex items-center gap-x-2">
+                                        <span>
+                                            {{ $modl->subject->name }}
+                                        </span>
+                                        @if ($modl->subject->code)
+                                            <span>
+                                                ▶ ({{ $modl->subject->code }})
+                                            </span>
+                                        @endif
+                                    </span>
                                 </option>
                             @endforeach
                         </select>

@@ -3,6 +3,7 @@
 namespace App\Livewire\Tenants\Subjects;
 
 use App\Livewire\Tenants\ActionsTraits\SubjectsActions;
+use App\Models\Filiar;
 use App\Models\SchoolYear;
 use App\Models\Subject;
 use App\Models\SubjectAnimationTime;
@@ -11,6 +12,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Session;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -27,13 +29,21 @@ class SubjectsPortal extends Component
 
     public $counter = 0;
 
+    #[Session]
     public ?string $search = null;
 
+    #[Session]
     public ?string $is_active = 'actives';
 
+    #[Session]
     public ?string $system = 'all';
 
+    #[Session]
     public ?string $type = null;
+
+    #[Session]
+    public ?int $filiar_id = null;
+
 
     public ?string $school_year_selected;
 
@@ -44,29 +54,10 @@ class SubjectsPortal extends Component
         'default' => "Toutes les matières non modules",
     ];
 
-    public function mount()
-    {
-        if(session()->has('subjects_type_seleteted')){
-
-            $this->type = session('subjects_type_seleteted');
-        }
-
-        if(session()->has('subjects_is_active_selected')){
-
-            $this->is_active = session('subjects_is_active_selected');
-        }
-        
-        if(session()->has('subjects_system_selected')){
-
-            $this->system = session('subjects_system_selected');
-        }
-    }
-
     public function clearFilters()
     {
-        $this->reset('search', 'type', 'is_active', 'system');
+        $this->reset('search', 'type', 'is_active', 'system', 'filiar_id');
 
-        session()->forget('subjects_system_seleteted');
 
     }
 
@@ -95,20 +86,11 @@ class SubjectsPortal extends Component
         $this->resetPage();
     }
 
-
-    public function updatedType(?string $value)
+    public function updatingFiliarId()
     {
-        session()->put('subjects_type_seleteted', $this->type);
+        $this->resetPage();
     }
 
-    public function updatedIsActive(?string $value)
-    {
-        session()->put('subjects_is_active_selected', $this->is_active);
-    }
-    public function updatedSystem(?string $value)
-    {
-        session()->put('subjects_system_selected', $this->system);
-    }
 
     public function updatingSearch()
     {
@@ -121,6 +103,22 @@ class SubjectsPortal extends Component
     }
 
     #[Computed]
+    public function filiars()
+    {
+        return Filiar::query()
+        ->when($this->system && $this->system === 'modules', fn($qa) =>
+            $qa->where('is_new_system', true)
+        )
+        ->when($this->system && $this->system === 'default', fn($qa) =>
+            $qa->where('is_new_system', false)
+        )
+        ->orderBy('name')
+        ->get(['id', 'name', 'code']);
+    }
+
+    
+
+    #[Computed]
     public function subjects()
     {
         return Subject::withTrashed($this->is_active && $this->is_active === 'corbeille')
@@ -130,6 +128,9 @@ class SubjectsPortal extends Component
                         )
                         ->when($this->is_active && $this->is_active === 'actives', fn($qa) =>
                             $qa->where('is_active', true)
+                        )
+                        ->when($this->filiar_id, fn($qa) =>
+                            $qa->where('filiar_id', $this->filiar_id)
                         )
                         ->when($this->is_active && $this->is_active === 'desactives', fn($qa) =>
                             $qa->where('is_active', false)

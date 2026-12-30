@@ -3,14 +3,14 @@
 namespace App\Livewire\Tenants\Subjects;
 
 use App\Events\DataUpdatedEvent;
+use App\Models\Filiar;
 use App\Models\Subject;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use WireUi\Traits\WireUiActions;
-
 
 #[Layout('livewire.layouts.tenant-auth-layout')]
 #[Title("Edition de matière")]
@@ -28,6 +28,8 @@ class ManageSubjectComponent extends Component
     public bool   $is_module   = true;
     public string $previewSlug = '';
     public string $subject_slug = '';
+
+    public ?int $filiar_id   = null;
 
     public function mount(string $subject_slug)
     {
@@ -47,18 +49,82 @@ class ManageSubjectComponent extends Component
         $this->is_active   = $subject->is_active;
         $this->is_module   = $subject->is_module;
         $this->previewSlug = $subject->slug;
+        $this->filiar_id   = $subject->filiar_id;
+        
     }
 
-    public function updatedName(string $value): void
+    #[Computed]
+    public function filiars()
     {
-        $this->previewSlug = Str::slug($value);
+        return Filiar::query()
+        ->where('is_new_system', $this->is_module)
+        ->orderBy('name')
+        ->get(['id', 'name']);
+    }
+
+
+    #[Computed]
+    public function filiar()
+    {
+        if($this->filiar_id) return Filiar::find($this->filiar_id);
+
+        return null;
+    }
+
+    public function updatedName(?string $value): void
+    {
+        $this->name = preg_replace('/\([^)]*\)/', '', $this->name);
+
+        $prefix = trim($this->name);
+
+        if($this->filiar_id && $this->filiar){
+
+            $suffix = $this->filiar->code ? $this->filiar->code : $this->filiar->slug;
+
+            $slug = str()->slug($prefix . ' ' . $suffix);
+        }
+        else{
+
+            $slug = str()->slug($prefix);
+        }
+
+        $this->previewSlug = $slug;
+    } 
+
+    public function updatedFiliarId(?int $value): void
+    {
+        $this->name = preg_replace('/\([^)]*\)/', '', $this->name);
+
+        $prefix = trim($this->name);
+
+        if($this->filiar_id && $this->filiar){
+
+            $suffix = $this->filiar->code ? $this->filiar->code : $this->filiar->slug;
+
+            $slug = str()->slug($prefix . ' ' . $suffix);
+        }
+        else{
+
+            $slug = str()->slug($prefix);
+        }
+
+        $this->previewSlug = $slug;
+    } 
+
+    #[Computed]
+    public function subjectTypes()
+    {
+        return config('app.subject_types');
     }
 
     public function save(): void
     {
-        $validTypes = array_keys(config('app.subject_types'));
+        $validTypes = array_keys($this->subjectTypes);
 
         try {
+            
+            $this->name = $this->getFormattedName();
+
             $this->validate([
                 'name' => [
                     'required', 'string', 'max:100',
@@ -73,29 +139,36 @@ class ManageSubjectComponent extends Component
                 'is_module'   => 'boolean',
             ]);
 
+            $prefix = $this->name;
+
+            $slug = str()->slug($prefix);
+
             $done = $this->subject->update([
-                'slug'        => Str::slug($this->name),
+                'slug'        => $slug,
                 'name'        => $this->name,
-                'code'        => $this->code ?: null,
+                'code'        => $this->code ?? $slug,
                 'description' => $this->description ?: null,
                 'type'        => $this->type,
                 'level'       => tenant('level'),
-                'is_active'   => $this->is_active,
+                'is_active'   => true,
                 'is_module'   => $this->is_module,
+                'filiar_id'   => $this->filiar_id,
             ]);
 
 
             if($done){
 
+                $ttle = $this->is_module ? "Module mis à jour" : "Matière mise à jour";
+                $description = $this->is_module ? "Le module {$this->name} a été mis à jour avec succès." : "La matière {$this->name} a été mise à jour avec succès.";
+
                 $this->notification()->success(
-                    title: 'Mise à jour de la matière',
-                    description: "La matière {$this->name} a été mise à jour avec succès.",
+                    title: $ttle,
+                    description: $description,
                 );
 
                 broadcast(new DataUpdatedEvent(tenant('id')));
 
-                redirect()->back();
-
+                $this->redirect(route('tenant.subjects.portal'), navigate: true);
             }
 
 
@@ -108,8 +181,30 @@ class ManageSubjectComponent extends Component
 
     }
 
+
+    public function getFormattedName(bool $with_suffix = true)
+    {
+        $this->name = preg_replace('/\([^)]*\)/', '', $this->name);
+
+        if($this->filiar_id && $this->filiar){
+
+            $compl = ' (' . $this->filiar->code . ')';
+
+            $name = trim(str_replace($compl, '', trim($this->name))) . $compl;
+
+        }
+        else{
+
+            $name = trim($this->name);
+        }
+
+        return $name;
+
+        
+    }
+
     public function render()
     {
-        return view('livewire.tenants.subjects.manage-subject-component',['subjectTypes' => config('app.subject_types'),]);
+        return view('livewire.tenants.subjects.manage-subject-component');
     }
 }

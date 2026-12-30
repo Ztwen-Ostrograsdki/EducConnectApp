@@ -3,12 +3,15 @@
 namespace App\Livewire\Tenants\Teachers;
 
 use App\Events\DataUpdatedEvent;
+use App\Models\Filiar;
 use App\Models\SchoolYear;
 use App\Models\Subject;
 use App\Models\Teacher;
 use App\Models\TeacherYearlySubject;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
+use Livewire\Attributes\Session;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -20,17 +23,36 @@ class ManageTeacherSubjectsComponent extends Component
 {
     use WireUiActions, WithPagination;
 
+    public int $counter = 1;
+
     // ─── Sélection prof ───────────────────────────────────────────────
     public ?Teacher    $teacher     = null;
+
+    #[Session]
     public ?int    $teacherId     = null;
+
+    #[Session]
     public string  $teacherSearch = '';
+
+    #[Session]
     public bool    $showDropdown  = false;
 
     // ─── Filtres matières disponibles ─────────────────────────────────
+    #[Session]
     public string $subjectSearch = '';
+    
+    #[Session]
     public string $subjectLevel  = '';
+    
+    #[Session]
     public string $subjectType   = '';
+    
+    #[Session]
     public string $subjectSystem = 'all';
+
+    #[Session]
+    public ?int $filiar_id = null;
+    
 
     public array $systems = [
         'all' => "Toutes les matières y compris les modules",
@@ -38,7 +60,7 @@ class ManageTeacherSubjectsComponent extends Component
         'default' => "Les matières non modules"
     ];
 
-    public function mount(?string $teacher_uuid = null): void
+    public function mount(?string $teacher_uuid = null)
     {
         if ($teacher_uuid) {
             $teacher = Teacher::where('uuid', $teacher_uuid)->first();
@@ -49,28 +71,13 @@ class ManageTeacherSubjectsComponent extends Component
                 $this->showDropdown  = false;
             }
             else{
-                abort(404);
+                return $this->redirect(route('tenant.teacher.manage.subjects'), navigate:true);
             }
         }
 
-
-        if(session()->has('selected_teacher_id') && session('selected_teacher_id')){
-
-            $this->teacherId = session('selected_teacher_id');
-            $this->teacherSearch = session('selected_teacher_name');
+        if($this->teacherId){
 
             $this->showDropdown  = false;
-        }
-
-
-        if(session()->has('selected_system') && session('selected_system')){
-
-            $this->subjectSystem = session('selected_system');
-        }
-
-        if(session()->has('selected_type') && session('selected_type')){
-
-            $this->subjectType = session('selected_type');
         }
     }
 
@@ -87,13 +94,15 @@ class ManageTeacherSubjectsComponent extends Component
     
     public function updatedSubjectType(): void   { 
 
-        session()->put('selected_type', $this->subjectType);
         $this->resetPage(); 
     }
 
     public function updatedSubjectSystem(): void   { 
 
-        session()->put('selected_system', $this->subjectSystem);
+        $this->resetPage(); 
+    }
+
+    public function updatedFiliarId(): void   { 
 
         $this->resetPage(); 
     }
@@ -108,12 +117,9 @@ class ManageTeacherSubjectsComponent extends Component
         $this->showDropdown  = false;
         $this->resetPage();
 
-        session()->put('selected_teacher_id', $id);
-        session()->put('selected_teacher_name', $name);
-        
     }
 
-    public function clearTeacher(): void
+    public function clearTeacher()
     {
         $this->teacherId     = null;
         $this->teacher     = null;
@@ -121,16 +127,31 @@ class ManageTeacherSubjectsComponent extends Component
         $this->showDropdown  = false;
         $this->resetPage();
 
-        session()->forget('selected_teacher_id');
-        session()->forget('selected_teacher_name');
+        return $this->redirect(route('tenant.teacher.manage.subjects'), navigate:true);
+
+    }
+
+    #[On('DataUpdatedEventLiveEvent')]
+    public function reloaddata()
+    {
+        $this->counter++;
     }
 
     // ─── Computed ─────────────────────────────────────────────────────
-
     #[Computed]
     public function activeYear(): ?SchoolYear
     {
         return SchoolYear::current()->first();
+    }
+
+
+    #[Computed]
+    public function filiars()
+    {
+        return Filiar::query()
+        ->where('is_new_system', true)
+        ->orderBy('name')
+        ->get(['id', 'name', 'code']);
     }
 
     #[Computed]
@@ -178,21 +199,19 @@ class ManageTeacherSubjectsComponent extends Component
     #[Computed]
     public function availableSubjects()
     {
-        $linkedIds = $this->linkedSubjects->pluck('subject_id')->toArray();
-
         return Subject::where('is_active', true)
             ->conduiteless()
-            ->when($this->subjectSearch, fn($q) =>
-                $q->where(fn($q) =>
+            ->when($this->subjectSearch, function ($q) {
+                $q->where(function ($q) {
                     $q->where('name', 'like', '%'.$this->subjectSearch.'%')
-                      ->orWhere('code', 'like', '%'.$this->subjectSearch.'%')
-                )
-            )
-            ->when($this->subjectLevel, fn($q) => $q->where('level', $this->subjectLevel))
-            ->when($this->subjectType,  fn($q) => $q->where('type', $this->subjectType))
-            ->when($this->subjectSystem && $this->subjectSystem == 'modules',  fn($q) => $q->where('is_module', true))
-            ->when($this->subjectSystem && $this->subjectSystem == 'default',  fn($q) => $q->where('is_module', false))
-            ->when($this->subjectSystem && $this->subjectSystem == 'all',  fn($q) => $q->where('is_module', false)->orWhere('is_module', true))
+                    ->orWhere('code', 'like', '%'.$this->subjectSearch.'%');
+                });
+            })
+            ->when($this->filiar_id, fn ($q) => $q->where('filiar_id', $this->filiar_id))
+            ->when($this->subjectType, fn ($q) => $q->where('type', $this->subjectType))
+            ->when($this->subjectSystem === 'modules', fn ($q) => $q->where('is_module', true))
+            ->when($this->subjectSystem === 'default', fn ($q) => $q->where('is_module', false))
+            // Pas de when pour 'all' → on ne filtre pas sur is_module
             ->orderBy('name')
             ->paginate(12);
     }
@@ -233,11 +252,6 @@ class ManageTeacherSubjectsComponent extends Component
 
         broadcast(new DataUpdatedEvent(tenant('id')));
 
-        // $this->notification()->success(
-        //     title: 'Matière liée',
-        //     description: "« {$subject->name} » a été liée au prof avec succès.",
-        // );
-
         unset($this->linkedSubjects);
     }
 
@@ -267,11 +281,6 @@ class ManageTeacherSubjectsComponent extends Component
             ->delete();
 
         broadcast(new DataUpdatedEvent(tenant('id')));
-
-        // $this->notification()->warning(
-        //     title: 'Matière retirée',
-        //     description: "« {$subject->name} » a été retirée du prof.",
-        // );
 
         unset($this->linkedSubjects);
     }

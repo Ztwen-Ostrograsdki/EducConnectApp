@@ -6,6 +6,7 @@ use App\Models\Classe;
 use App\Models\Promotion;
 use App\Models\SchoolYear;
 use App\Models\Student;
+use App\Models\Subject;
 use App\Models\Teacher;
 use App\Models\YearlyFiliarChief;
 use App\Traits\InvalidatesDashboardCounters;
@@ -54,6 +55,11 @@ class Filiar extends Model
     public function promotions(): HasMany
     {
         return $this->hasMany(Promotion::class);
+    }
+
+    public function subjects(): HasMany
+    {
+        return $this->hasMany(Subject::class);
     }
 
     /**

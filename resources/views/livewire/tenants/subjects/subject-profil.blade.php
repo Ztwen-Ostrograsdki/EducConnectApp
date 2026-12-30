@@ -45,7 +45,11 @@
                                              bg-lime-500/15 text-lime-400 border border-lime-500/25">
                                     <span class="inline-flex items-center gap-x-2">
                                         <x-lucide-git-branch class="w-4 h-4" />
-                                        <span>Module</span>
+                                        <span>Module
+                                            @if ($subject->filiar)
+                                                {{ $subject->filiar->code }}
+                                            @endif
+                                        </span>
                                     </span>
                                 </span>
                             @endif
@@ -200,6 +204,13 @@
 
         {{-- ========== ACTIONS ========== --}}
         <section class="flex flex-wrap gap-1.5 justify-end">
+            <a wire:navigate href="{{ route('tenant.subjects.portal') }}"
+                class="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-medium
+                      bg-sky-500/15 text-sky-400 border border-sky-500/25
+                      hover:bg-sky-500 hover:text-black hover:border-sky-500 transition-all">
+                <x-lucide-git-branch class="w-3.5 h-3.5" />
+                Portail des matières et modules
+            </a>
             <a wire:navigate href="{{ route('tenant.subject.edit.ae', ['subject_slug' => $subject->slug]) }}"
                 class="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-medium
                       bg-amber-500/15 text-amber-400 border border-amber-500/25

@@ -1,6 +1,6 @@
 <div class="min-h-screen bg-[#070a12] text-slate-100">
     {{-- ========== HEADER ========== --}}
-    <header class="sticky top-0 z-30 border-b border-white/[0.06] bg-[#070a12]/80 backdrop-blur-xl">
+    <header class="sticky top-0 z-30 border-b font-trebuchet border-white/[0.06] bg-[#070a12]/80 backdrop-blur-xl">
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
 
@@ -299,12 +299,12 @@
                                 {{-- Header card --}}
                                 <a wire:navigate
                                     href="{{ route('tenant.classe.profil', ['classe_slug' => $classe->slug]) }}"
-                                    class="flex items-start justify-between gap-3">
+                                    class="flex items-start justify-between gap-3 group">
                                     <div class="min-w-0 flex-1">
                                         <div class="flex flex-wrap items-center gap-2 mb-2">
                                             <h2
                                                 class="text-lg font-semibold text-white truncate
-                                                       group-hover:text-indigo-300 transition-colors">
+                                                       group-hover:text-indigo-300 group-hover:underline underline-offset-2 transition-colors">
                                                 {{ str()->replace(['-', '_'], ' ', $classe->name) }}
                                             </h2>
                                             @if ($classe->is_new_system)
@@ -348,11 +348,17 @@
                                                     {{ $classe->promotion->name }}
                                                 </span>
                                             @endif
-                                            @if ($classe->filiar)
+                                            @php
+                                                $f = $classe->filiar;
+                                            @endphp
+                                            @if ($f)
                                                 <span
                                                     class="px-2 py-0.5 rounded-md text-[11px] font-medium
                                                              bg-violet-500/10 text-violet-400">
-                                                    {{ $classe->filiar->name }}
+                                                    {{ $f->name }}
+                                                    @if ($f->code)
+                                                        <span class="ml-1.5">({{ $f->code }})</span>
+                                                    @endif
                                                 </span>
                                             @endif
                                             @if ($classe->serial)
@@ -367,7 +373,7 @@
                                 </a>
 
                                 {{-- Stats --}}
-                                <div class="mt-4 grid grid-cols-2 gap-3">
+                                <div class="mt-4 grid grid-cols-3 gap-3">
                                     <div class="rounded-xl bg-[#070a12]/80 border border-white/[0.04] p-3.5">
                                         <p class="text-[11px] text-slate-500 uppercase tracking-wider">Élèves</p>
                                         <div class="mt-1.5 flex items-baseline gap-1">
@@ -386,6 +392,13 @@
                                         <p class="text-[11px] text-slate-500 uppercase tracking-wider">Enseignants</p>
                                         <p class="mt-1.5 text-xl font-bold text-white">
                                             {{ __zero($classe->teachers_count) }}
+                                        </p>
+                                    </div>
+                                    <div class="rounded-xl bg-[#070a12]/80 border border-white/[0.04] p-3.5">
+                                        <p class="text-[11px] text-slate-500 uppercase tracking-wider">Matières déjà
+                                            définies avec un prof</p>
+                                        <p class="mt-1.5 text-xl font-bold text-white">
+                                            {{ __zero($classe->subjects_count) }}
                                         </p>
                                     </div>
                                 </div>
@@ -421,6 +434,15 @@
                                               transition-all duration-200">
                                         <x-lucide-eye class="w-3.5 h-3.5" />
                                         Voir
+                                    </a>
+                                    <a wire:navigate
+                                        href="{{ route('tenant.classe.manage.subjects.teacher', ['classe_slug' => $classe->slug]) }}"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium
+                                              bg-lime-500/15 text-lime-400 border border-lime-500/25
+                                              hover:bg-lime-500 hover:text-black hover:border-lime-500
+                                              transition-all duration-200">
+                                        <x-lucide-blocks class="w-3.5 h-3.5" />
+                                        Prof - Matières
                                     </a>
                                     <a wire:navigate
                                         href="{{ route('tenant.classe.edit', ['classe_slug' => $classe->slug]) }}"

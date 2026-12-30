@@ -12,6 +12,7 @@ use App\Models\TeacherYearlySubject;
 use App\Models\TimePlanSlot;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Session;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -23,36 +24,36 @@ class ManageYearlyClasseSubjectsTeacherComponent extends Component
 {
     use WireUiActions, WithPagination;
 
-    public Classe $classe;
     public ?string $classe_slug = null;
 
     // ─── Sélection en cours ───────────────────────────────────────────
+   
+    #[Session]
     public ?int    $selectedSubjectId = null;
+
+    #[Session]
     public ?int    $selectedTeacherId = null;
 
     // ─── Recherche ────────────────────────────────────────────────────
+    #[Session]
     public string  $subjectSearch     = '';
+
+    #[Session]
     public string  $teacherSearch     = '';
 
     public function mount(string $classe_slug)
     {
         if(!$classe_slug) return abort(404);
 
-       $classe = Classe::withTrashed()->where('slug', $this->classe_slug)->where('school_year_id', $this->activeYear->id)->first();
-
         $this->classe_slug  = $classe_slug;
 
-        if(!$classe) return abort(404);
-
-        $this->classe = $classe;
     }
 
     public function updatedSubjectSearch(): void  
     { 
         $this->resetPage(); 
     }
-    
-    
+
     public function updatedSelectedSubjectId(): void
     {
         $this->selectedTeacherId = null;
@@ -69,10 +70,27 @@ class ManageYearlyClasseSubjectsTeacherComponent extends Component
     {
         return SchoolYear::current()->first();
     }
+    
+    #[Computed]
+    public function classe(): ?Classe
+    {
+        $classe = Classe::withTrashed()
+        ->where('slug', $this->classe_slug)
+        ->where('school_year_id', $this->activeYear->id)
+        ->first();
+
+        if($classe) return $classe;
+
+        else return null;
+    }
+
+
 
     #[Computed]
     public function subjects()
     {
+        if(!$this->classe) return [];
+
         return Subject::where('is_active', true)
             ->where('level', $this->classe->level)
             ->when($this->classe->is_new_system, fn($q) =>
@@ -89,6 +107,14 @@ class ManageYearlyClasseSubjectsTeacherComponent extends Component
                       ->orWhere('code', 'like', '%'.$this->subjectSearch.'%')
                 )
             )
+            ->when($this->classe && $this->classe->filiar_id, function($qq){
+
+                $qq->where(function($q){
+                    $q->whereDoesntHave('filiar', function($q){
+                        $q->where('filiars.id', '<>', $this->classe->filiar_id);
+                    });
+                });
+            })
             ->orderBy('name')
             ->paginate(10);
     }

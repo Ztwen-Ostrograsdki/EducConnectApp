@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Exceptions\ModelCouldNotBeDeleteBecauseHasActivesAssignmentsException;
 use App\Models\ClasseSubjectOfSchoolYear;
+use App\Models\Filiar;
 use App\Models\Mark;
 use App\Models\Presence;
 use App\Models\SchoolYear;
@@ -16,6 +17,7 @@ use App\Services\SubjectsServices\SubjectDetailsCacheService;
 use App\Traits\InvalidatesDashboardCounters;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
@@ -41,6 +43,7 @@ class Subject extends Model
         'description',
         'is_active',
         'is_module',
+        'filiar_id',
     ];
 
     protected $casts = [
@@ -143,6 +146,16 @@ class Subject extends Model
     public function presences(): HasMany
     {
         return $this->hasMany(Presence::class, 'subject_id');
+    }
+
+    public function filiar(): BelongsTo
+    {
+        return $this->belongsTo(Filiar::class, 'filiar_id');
+    }
+
+    public function metier(): BelongsTo
+    {
+        return $this->belongsTo(Filiar::class, 'filiar_id');
     }
 
     /**

@@ -1,6 +1,6 @@
 <div class="w-full overflow-x-hidden bg-[#0b0f19] min-h-screen">
 
-    <div class="mx-auto w-full max-w-[1850px] px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mx-auto w-full max-w-[1850px] px-4 sm:px-6 lg:px-8 py-8 font-trebuchet">
 
         {{-- ===================== HEADER ===================== --}}
         <header class="mb-10">
@@ -275,7 +275,7 @@
                             stroke-width="4" />
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
                     </svg>
-                    <span class="text-sm font-mono">Chargement…</span>
+                    <span class="text-sm font-trebuchet">Chargement…</span>
                 </div>
             </div>
 
@@ -300,7 +300,8 @@
                                                 class="block font-semibold text-white hover:text-violet-300 transition-colors break-normal hover:underline underline-offset-2">
                                                 {{ $teacher->getFullName() }}
                                                 @if ($teacher->user->gender)
-                                                    <span class="ml-1 text-[10px] font-mono text-slate-500 uppercase">
+                                                    <span
+                                                        class="ml-1 text-[10px] font-trebuchet text-slate-500 uppercase">
                                                         {{ str()->initials($teacher->user->gender) }}
                                                     </span>
                                                 @endif
@@ -340,7 +341,7 @@
                                             <div class="flex flex-wrap gap-1.5">
                                                 @forelse ($teacher->getYearlySubjects() as $yearly_subject)
                                                     <span
-                                                        class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/25 text-indigo-300 text-[11px] font-mono uppercase">
+                                                        class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/25 text-indigo-300 text-[11px] font-trebuchet uppercase">
                                                         {{ $yearly_subject->subject->code }}
                                                     </span>
                                                 @empty
@@ -357,7 +358,7 @@
                                                 <div class="flex flex-wrap gap-1.5">
                                                     @foreach ($teacher_classes as $cl)
                                                         <span
-                                                            class="px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-300 text-[11px] font-mono uppercase">
+                                                            class="px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-300 text-[11px] font-trebuchet uppercase">
                                                             {{ $cl?->code ?? $cl->name }}
                                                         </span>
                                                     @endforeach
@@ -376,13 +377,11 @@
                                     {{-- ACTIONS --}}
                                     <div
                                         class="xl:w-[220px] shrink-0 border-t xl:border-t-0 xl:border-l border-white/5 pt-4 xl:pt-0 xl:pl-5 flex flex-col gap-2">
-                                        @if ($teacher->hasValidAccessForYear())
-                                            <a wire:navigate
-                                                href="{{ route('tenant.teacher.manage.subjects', ['teacher_uuid' => $teacher->uuid]) }}"
-                                                class="h-9 px-3 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/20 text-indigo-300 text-xs font-medium flex items-center justify-center gap-1.5 transition-all">
-                                                ⚙️ Gérer les matières
-                                            </a>
-                                        @endif
+                                        <a wire:navigate
+                                            href="{{ route('tenant.teacher.manage.subjects', ['teacher_uuid' => $teacher->uuid]) }}"
+                                            class="h-9 px-3 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/20 text-indigo-300 text-xs font-medium flex items-center justify-center gap-1.5 transition-all">
+                                            ⚙️ Gérer les matières
+                                        </a>
 
                                         @if (!$teacher->user->blocked)
                                             <button

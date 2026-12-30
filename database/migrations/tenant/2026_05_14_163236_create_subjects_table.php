@@ -24,6 +24,7 @@ return new class extends Migration
             $table->string('description')->nullable()->default(null);
             $table->boolean('is_active')->default(true);
             $table->boolean('is_module')->default(false);
+            $table->foreignId('filiar_id')->nullable()->constrained('filiars')->nullOnDelete();
             $table->timestamps();
             $table->softDeletes();
 

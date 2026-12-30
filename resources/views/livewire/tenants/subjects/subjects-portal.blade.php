@@ -1,6 +1,6 @@
 <div class="w-full overflow-x-hidden bg-[#0b0f19] min-h-screen">
 
-    <div class="mx-auto w-full max-w-[1850px] px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mx-auto w-full max-w-[1850px] px-4 sm:px-6 lg:px-8 py-8 font-trebuchet">
 
         {{-- ===================== HEADER ===================== --}}
         <header class="mb-10">
@@ -24,7 +24,7 @@
                         <span class="text-xs text-slate-500 uppercase tracking-wider">Matières</span>
                     </div>
                     <a wire:navigate href="{{ route('tenant.subject.create') }}"
-                        class="inline-flex items-center gap-2 h-11 px-5 rounded-full bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium shadow-lg shadow-violet-900/30 transition-all active:scale-[0.97]">
+                        class="inline-flex items-center gap-2 h-11 px-5 rounded-full bg-violet-600 hover:bg-violet-500 text-white text-sm hover:text-black font-medium shadow-lg shadow-violet-900/30 transition-all active:scale-[0.97]">
                         + Créer une matière
                     </a>
                 </div>
@@ -77,6 +77,20 @@
                             <option value="">Tous types de matières</option>
                             @foreach (config('app.subject_types') as $subk => $sub)
                                 <option value="{{ $sub }}">{{ $sub }}</option>
+                            @endforeach
+                        </select>
+                        <select wire:model.live="filiar_id"
+                            class="h-10 min-w-[180px] rounded-lg bg-[#0b0f19] border border-white/10 px-3 text-xs text-slate-300 focus:outline-none focus:border-violet-500/40">
+                            <option value="">Toutes les filières</option>
+                            @foreach ($this->filiars as $f)
+                                <option value="{{ $f->id }}">
+                                    <span class="inline-flex items-center gap-x-2">
+                                        <span>{{ $f->name }}</span>
+                                        @if ($f->code)
+                                            <span class="uppercase">({{ $f->code }})</span>
+                                        @endif
+                                    </span>
+                                </option>
                             @endforeach
                         </select>
                     </div>
@@ -152,7 +166,7 @@
         {{-- ===================== LIST ===================== --}}
         <section class="relative mb-16">
             <div wire:loading
-                wire:target="clearFilters,is_active,system,type,activateSubject,activateUnactivesSubjects,restoreTrashedsSubjects,desactivateSubject,deleteSubject,forceDeleteSubject,search,previousPage,nextPage,gotoPage"
+                wire:target="clearFilters,is_active,system,type,activateSubject,activateUnactivesSubjects,restoreTrashedsSubjects,desactivateSubject,deleteSubject,forceDeleteSubject,search,previousPage,nextPage,gotoPage,filiar_id"
                 class="absolute inset-0 z-20 flex items-center justify-center bg-[#0b0f19]/70 rounded-2xl">
                 <div class="flex flex-col items-center gap-3 text-slate-400">
                     <svg class="animate-spin w-8 h-8 text-violet-400" fill="none" viewBox="0 0 24 24">
@@ -160,7 +174,7 @@
                             stroke-width="4" />
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
                     </svg>
-                    <span class="text-sm font-mono">Chargement…</span>
+                    <span class="text-sm font-trebuchet">Chargement…</span>
                 </div>
             </div>
 
@@ -194,19 +208,19 @@
                                                 href="{{ route('tenant.subject.profil', ['subject_slug' => $subject->slug]) }}"
                                                 class="block group">
                                                 <h3
-                                                    class="font-semibold text-white group-hover:text-violet-300 transition-colors truncate">
+                                                    class="font-semibold font-trebuchet text-slate-200 group-hover:text-sky-600 transition-colors break-normal group-hover:underline underline-offset-2">
                                                     {{ $subject->name }}
                                                 </h3>
                                                 <p
-                                                    class="mt-0.5 text-xs font-mono text-slate-500 uppercase group-hover:text-violet-400/70 gap-2 inline-flex items-center">
+                                                    class="mt-0.5 text-xs font-trebuchet text-slate-500 uppercase group-hover:text-violet-400/70 gap-2 inline-flex items-center">
 
                                                     <p
-                                                        class="mt-0.5 text-xs p-0.5 px-3 inline-flex font-mono rounded-2xl bg-gray-700/35  text-gray-400 uppercase ">
+                                                        class="mt-0.5 text-xs p-0.5 px-3 inline-flex font-trebuchet rounded-2xl bg-gray-700/35  text-gray-400 uppercase ">
                                                         {{ $subject->code }}
                                                     </p>
                                                     @if ($subject->is_module)
                                                         <p
-                                                            class="mt-0.5 text-xs p-0.5 px-3 inline-flex font-mono rounded-2xl bg-green-700/35  text-green-400 uppercase ">
+                                                            class="mt-0.5 text-xs p-0.5 px-3 inline-flex font-trebuchet rounded-2xl bg-green-700/35  text-green-400 uppercase ">
                                                             Module
                                                         </p>
                                                     @endif
