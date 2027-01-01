@@ -101,6 +101,7 @@ class ClasseSubjectMarksCacheService
                 ])->all();
 
             $moyInterro = SubjectAverageCalculator::moyInterro($marksForStudent);
+            
             $moyDevoirs = SubjectAverageCalculator::moyDevoirs($marksForStudent, $devoirColumns);
             
             if($classe->is_new_system){

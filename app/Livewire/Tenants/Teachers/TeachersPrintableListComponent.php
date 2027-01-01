@@ -2,10 +2,11 @@
 
 namespace App\Livewire\Tenants\Teachers;
 
+use App\Models\SchoolYear;
 use App\Services\TeachersServices\TeacherPrintColumns;
 use App\Services\TeachersServices\TeacherPrintQuery;
 use App\Services\TeachersServices\TeacherPrintSessionConfig;
-use App\Models\SchoolYear;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -131,9 +132,15 @@ class TeachersPrintableListComponent extends Component
 
     }
 
+    #[Computed]
+    public function schoolYear()
+    {
+        return SchoolYear::current()->first();
+    }
+
     public function render()
     {
-        $schoolYearId = SchoolYear::current()->first()?->id;
+        $schoolYearId = $this->schoolYear?->id;
 
         $rows = $schoolYearId
             ? TeacherPrintQuery::getFormattedRows(TeacherPrintSessionConfig::filterConfig(), $schoolYearId, $this->tableColumns)
@@ -147,8 +154,9 @@ class TeachersPrintableListComponent extends Component
             'allTeachers'  => count($rows),
             'pdf_title'    => $pdf_title,
             'tableColumns' => $this->tableColumns,
-            'repeatHeader'  => 0,
-            'isPdf'    => 0,
+            'schoolYear'   => $this->schoolYear,
+            'repeatHeader' => 0,
+            'isPdf'        => 0,
         ]);
     }
 }

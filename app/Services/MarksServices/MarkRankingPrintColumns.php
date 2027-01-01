@@ -2,6 +2,8 @@
 
 namespace App\Services\MarksServices;
 
+use App\Models\SchoolYear;
+
 class MarkRankingPrintColumns
 {
     protected static array $baseColumns = [
@@ -22,10 +24,12 @@ class MarkRankingPrintColumns
      */
     public static function columns(bool $subjectTargeted = true): array
     {
+        $label = str_replace('estrielle', '', self::periodLabel());
+
         $labels = [
             'student'      => 'Apprenant',
             'classe'       => 'Classe',
-            'average'      => $subjectTargeted ? 'Moyenne' : 'Moy. Sem/Trim',
+            'average'      => $subjectTargeted ? 'Moyenne' : 'Moy. ' . $label,
             'rang'         => 'Rang',
             'observations' => 'Obs.',
         ];
@@ -65,5 +69,17 @@ class MarkRankingPrintColumns
     public static function sessionKey(): string
     {
         return self::$sessionKey;
+    }
+
+    public static function periodLabel($gender = "F") : string
+    {
+        $schoolYear = SchoolYear::current()->first();
+
+        if($schoolYear){
+
+            return $schoolYear->periodLabeliel($gender);
+        }
+
+        return "Semestrielle";
     }
 }

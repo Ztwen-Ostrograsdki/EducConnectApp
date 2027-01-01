@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-[#070b14] text-slate-100">
+<div class="min-h-screen bg-[#070b14] text-slate-100 font-trebuchet">
     <div class="mx-auto max-w-[1100px] px-4 sm:px-6 py-10 relative">
 
         {{-- Loading overlay --}}
@@ -396,31 +396,31 @@
             {{-- ═══ CTA SUPER MODERNE ═══ --}}
             <div class="pt-4 pb-16">
                 <button wire:click="initPrintProcess" wire:loading.attr="disabled" wire:target="initPrintProcess"
-                    class="group relative w-full h-16 rounded-2xl overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.985] transition-transform duration-200">
+                    class="group relative w-full  h-16 rounded-2xl overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.985] transition-transform duration-200">
 
                     <span class="absolute inset-0 bg-[#0a1220]"></span>
                     <span
-                        class="absolute inset-0 bg-gradient-to-r from-rose-600/90 via-orange-600/80 to-amber-600/80 opacity-90 group-hover:opacity-100 transition-opacity duration-300"></span>
+                        class="absolute inset-0 opacity-90 group-hover:opacity-100 transition-opacity duration-300"></span>
                     <span
-                        class="absolute -inset-1 bg-gradient-to-r from-rose-500 via-orange-500 to-amber-500 rounded-2xl blur-xl opacity-30 group-hover:opacity-60 transition-opacity duration-500 -z-10"></span>
+                        class="absolute -inset-1 rounded-2xl blur-xl opacity-30 group-hover:opacity-60 transition-opacity duration-500 -z-10"></span>
 
                     <span class="absolute inset-0 overflow-hidden rounded-2xl">
                         <span
                             class="absolute top-0 left-0 h-full w-1/3 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-[400%] transition-transform duration-1000 ease-out"></span>
                     </span>
 
-                    <span class="relative flex items-center justify-center gap-3 h-full px-6">
+                    <span
+                        class="relative flex items-center justify-center gap-3 h-full px-6 bg-indigo-600/20 hover:bg-indigo-600/70 ">
                         <span wire:loading.remove wire:target="initPrintProcess"
                             class="inline-flex items-center gap-3 flex-wrap justify-center">
-                            <span
-                                class="flex items-center justify-center w-10 h-10 rounded-full bg-white/15 border border-white/20 group-hover:scale-110 transition-transform duration-300">
-                                <x-lucide-send class="w-5 h-5 text-white" />
-                            </span>
                             <span class="flex flex-col items-start sm:items-center text-left sm:text-center">
-                                <span class="text-white font-bold text-sm sm:text-base tracking-wide">
-                                    Lancer la procédure d’impression
+                                <span class="font-bold text-sm sm:text-base inline-flex items-center gap-x-2">
+                                    <span> Lancer la procédure d’impression</span>
+                                    <span class=" w-5 h-5 group-hover:translate-x-2 transition-transform duration-300">
+                                        <x-lucide-arrow-right class="w-5 h-5 " />
+                                    </span>
                                 </span>
-                                <span class="text-white/60 text-[11px] font-medium mt-0.5">
+                                <span class="text-white/60 text-[11px] font-medium mt-0.5 ">
                                     {{ __zero($this->allAssignmentsCounter) }}
                                     affectation{{ $this->allAssignmentsCounter > 1 ? 's' : '' }}
                                     concernée{{ $this->allAssignmentsCounter > 1 ? 's' : '' }}

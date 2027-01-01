@@ -6,6 +6,7 @@ namespace App\Livewire\Tenants\Students;
 use App\Models\SchoolYear;
 use App\Services\MarksServices\MarkPrintColumns;
 use App\Services\MarksServices\MarkPrintQuery;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -45,31 +46,36 @@ class MarksPrintableListComponent extends Component
 
     public function mount(): void
     {
-        $devoirsType = tenant()->devoirs_type ?? 'devoir1-devoir2';
+        $devoirsType = $this->activeYear->devoirs_type ?? 'devoir1-devoir2';
 
         $this->tableColumns = MarkPrintColumns::resolve(null, $devoirsType);
     }
 
+    #[Computed]
+    public function activeYear()
+    {
+        return SchoolYear::current()->first();
+    }
+
     public function render()
     {
-        $schoolYear = SchoolYear::current()->first();
         $period = $this->periodFromSession();
         $subjectId = $this->subjectIdFromSession();
         $config = $this->filterConfigFromSession();
 
-        $rows = ($schoolYear && $period)
+        $rows = ($this->activeYear && $period)
             ? MarkPrintQuery::getFormattedRows(
                 $config,
-                $schoolYear->id,
+                $this->activeYear->id,
                 $period,
                 $this->tableColumns,
-                tenant()->devoirs_type ?? 'devoir1-devoir2',
+                $this->activeYear->devoirs_type ?? 'devoir1-devoir2',
                 $subjectId
             )
             : [];
 
-        $pdf_title = ($schoolYear && $period)
-            ? MarkPrintQuery::resolveDocTitle($config, $subjectId, $period, $schoolYear->id)
+        $pdf_title = ($this->activeYear && $period)
+            ? MarkPrintQuery::resolveDocTitle($config, $subjectId, $period, $this->activeYear->id)
             : 'Liste des notes';
 
         return view('livewire.tenants.students.marks-printable-list-component', [
@@ -79,7 +85,7 @@ class MarksPrintableListComponent extends Component
             'pdf_title'    => $pdf_title,
             'tableColumns' => $this->tableColumns,
             'period'       => $period,
-            'schoolYear'   => $schoolYear,
+            'schoolYear'   => $this->activeYear,
             'repeatHeader'  => 0,
             'isPdf'    => 0,
         ]);

@@ -165,12 +165,12 @@ class StudentsPrintableListComponent extends Component
 
     public function render()
     {
-        $schoolYearId = SchoolYear::current()->first()?->id;
+        $schoolYear = SchoolYear::current()->first();
 
         $columns = $this->tableColumns ?: $this->defaultColumns;
 
-        $rows = $schoolYearId
-            ? StudentPrintQuery::getFormattedRows(StudentPrintSessionConfig::filterConfig(), $schoolYearId, $columns)
+        $rows = $schoolYear
+            ? StudentPrintQuery::getFormattedRows(StudentPrintSessionConfig::filterConfig(), $schoolYear->id, $columns)
             : [];
 
         return view('livewire.tenants.students.students-printable-list-component', [
@@ -179,6 +179,7 @@ class StudentsPrintableListComponent extends Component
             'allStudents'  => count($rows),
             'tableColumns' => $columns,
             'repeatHeader'  => 0,
+            'schoolYear'    => $schoolYear,
             'isPdf'    => 0,
         ]);
     }

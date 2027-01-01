@@ -114,10 +114,10 @@ class MarksDiagnosticManagerComponent extends Component
     #[Computed]
     public function availableMarkTypes(): array
     {
-        $devoirsType = tenant()->devoirs_type ?? 'devoir1-devoir2';
+        $devoirsType = $this->activeYear->devoirs_type ?? 'devoir1-devoir2';
 
         return array_merge(
-            ['interro1' => 'Interro 1', 'interro2' => 'Interro 2', 'interro3' => 'Interro 3', 'interro4' => 'Interro 4'],
+            ['interro1' => 'Interro 1', 'interro2' => 'Interro 2'],
             MarkPrintQuery::devoirColumns($devoirsType)
         );
     }

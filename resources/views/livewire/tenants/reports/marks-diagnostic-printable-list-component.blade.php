@@ -10,6 +10,7 @@
         </div>
     @endunless
     <div class="official-banner">
+        <h5 class="school_year">Année scolaire : {{ $schoolYear->slug }}</h5>
         <div class="official-banner-content">
             <span class="official-flag">
                 <span class="flag-green"></span><span class="flag-yellow"></span><span class="flag-red"></span>
@@ -23,9 +24,6 @@
                 <h4 class="doc-title">{{ $pdf_title }}</h4>
             </div>
         @endif
-        <div class="doc-counter">
-            <h4>Total: {{ __zero($allRows) }} Affectation(s)</h4>
-        </div>
     </header>
 
     <main class="doc-body">
@@ -39,7 +37,7 @@
                 $widths = \App\Services\MarksServices\MarksDiagnosticFormatter::normalizedWidths($columns);
             @endphp
 
-            <table class="students-table">
+            <table class="the-table">
                 <colgroup>
                     <col style="width:4%">
                     @foreach ($columns as $col)
@@ -93,7 +91,8 @@
         --red-border: #FCA5A5;
         --font-serif: 'Georgia', serif;
         --font-sans: 'Inter', sans-serif;
-        --font-mono: 'DM Mono', monospace;
+        --font-mono: 'DM Mono', 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+        --font-tr: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
     }
 
     *,
@@ -105,11 +104,20 @@
     }
 
     body {
-        font-family: var(--font-sans);
+        font-family: var(--font-tr);
         color: var(--text);
         background: var(--white);
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
+    }
+
+    .school_year {
+        text-align: center !important;
+        font-size: 1.2rem;
+        color: black;
+        font-family: var(--font-tr);
+        text-transform: uppercase;
+        padding: 10px;
     }
 
     .print-wrapper {
@@ -143,7 +151,6 @@
     .official-banner {
         width: 100%;
         margin: 0 auto 1rem;
-        padding: 0.6rem 1.25rem;
         text-align: center;
     }
 
@@ -193,103 +200,6 @@
         background: #DC2626;
     }
 
-    .header-band {
-        display: flex;
-        align-items: flex-start;
-        gap: 1.5rem;
-        padding-bottom: 1.25rem;
-    }
-
-    .school-logo {
-        flex-shrink: 0;
-        position: relative;
-        width: 72px;
-        height: 72px;
-    }
-
-    .logo-initials {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 72px;
-        height: 72px;
-        background: var(--navy);
-        border-radius: 50%;
-        color: var(--gold);
-        font-family: var(--font-serif);
-        font-size: 1.6rem;
-        font-weight: 700;
-        border: 3px solid var(--gold);
-    }
-
-    .logo-dot {
-        position: absolute;
-        bottom: 2px;
-        right: 2px;
-        width: 14px;
-        height: 14px;
-        background: var(--gold);
-        border-radius: 50%;
-        border: 2px solid var(--white);
-    }
-
-    .school-identity {
-        flex: 1;
-    }
-
-    .school-name {
-        font-family: var(--font-mono);
-        font-size: 1.6rem;
-        font-weight: 700;
-        color: var(--navy);
-        text-transform: uppercase;
-    }
-
-    .school-subtitle {
-        font-size: 0.8rem;
-        color: var(--gold);
-        text-transform: uppercase;
-        letter-spacing: 0.12em;
-        margin-top: 2px;
-        font-weight: 600;
-    }
-
-    .school-meta {
-        margin-top: 8px;
-        font-size: 0.82rem;
-        color: var(--text-muted);
-        line-height: 1.5;
-    }
-
-    .doc-stamp {
-        flex-shrink: 0;
-        text-align: right;
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-    }
-
-    .stamp-label {
-        font-size: 0.65rem;
-        text-transform: uppercase;
-        letter-spacing: 0.15em;
-        color: var(--gold);
-        font-weight: 700;
-    }
-
-    .stamp-date {
-        font-size: 0.78rem;
-        color: var(--text-muted);
-    }
-
-    .header-rule {
-        display: flex;
-        height: 6px;
-        border-radius: 3px;
-        overflow: hidden;
-        margin-bottom: 1.25rem;
-    }
-
     .rule-navy {
         flex: 4;
         background: var(--navy);
@@ -312,44 +222,33 @@
         text-align: left;
     }
 
-    .doc-counter h4 {
-        text-align: right;
-        padding: 7px 10px;
-        font-size: 1.5em;
-        font-family: monospace;
-        border: thin solid gray;
-        display: inline-flex;
-        float: right;
-        margin: 5px 0;
-        border-radius: 10px;
-    }
-
     .doc-title {
         font-size: 1rem;
         font-weight: 700;
         color: var(--navy);
         text-transform: uppercase;
         letter-spacing: 0.08em;
+        font-family: var(--font-tr);
     }
 
     .doc-body {
         margin-top: 1.25rem;
     }
 
-    .students-table {
+    .the-table {
         width: 100%;
         border-collapse: collapse;
         font-size: 0.8rem;
         table-layout: fixed;
     }
 
-    .students-table thead tr {
-        background: var(--navy);
+    .the-table thead tr {
+        background: #3973f181;
     }
 
-    .students-table thead th {
+    .the-table thead th {
         padding: 9px 4px;
-        color: var(--white);
+        color: var(--color-black);
         font-weight: 600;
         font-size: 0.66rem;
         text-transform: uppercase;
@@ -361,25 +260,24 @@
         line-height: 1.25;
     }
 
-    .students-table thead tr:hover {
-        background: #09001bfd !important;
+    .the-table thead tr:hover {
+        background: #1615164d !important;
     }
 
-    .students-table tbody tr.row-odd {
+    .the-table tbody tr.row-odd {
         background: var(--white);
     }
 
-    .students-table tbody tr.row-even {
+    .the-table tbody tr.row-even {
         background: var(--slate-mid);
     }
 
-    .students-table tbody td {
+    .the-table tbody td {
         padding: 7px 6px;
         border: 1px solid var(--border);
         color: var(--text);
         line-height: 1.4;
         word-break: break-word;
-        text-align: center;
     }
 
     .td-center {
@@ -446,11 +344,11 @@
             padding: 0;
         }
 
-        .students-table tbody tr {
+        .the-table tbody tr {
             page-break-inside: avoid;
         }
 
-        .students-table thead {
+        .the-table thead {
             display: table-header-group;
         }
     }

@@ -192,6 +192,8 @@ class JobToGeneratePrintableStudentsDataForThePrintViewComponent implements Shou
 
         $rows = StudentPrintQuery::getFormattedRows($this->config, $this->school_year_id, $tableColumns);
 
+        $schoolYear = $this->schoolYear;
+
         $printed_at = now()->isoFormat('dddd D MMMM YYYY [à] HH:mm');
 
         $pdf_title = StudentPrintQuery::resolveDocTitle($this->config ? $this->config :  StudentPrintSessionConfig::filterConfig());
@@ -207,6 +209,7 @@ class JobToGeneratePrintableStudentsDataForThePrintViewComponent implements Shou
             'tableColumns'    => $tableColumns,
             'isPdf'           => true,
             'repeatHeader'    => false,
+            'schoolYear'      => $schoolYear
         ];
 
         PDFFactory::dispatch(

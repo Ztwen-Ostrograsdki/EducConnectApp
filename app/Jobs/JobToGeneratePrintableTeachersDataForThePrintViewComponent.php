@@ -134,6 +134,7 @@ class JobToGeneratePrintableTeachersDataForThePrintViewComponent implements Shou
             'target'          => 'teachers',
             'eventName'       => 'TeachersPDFCompletedSuccessfullyLiveEvent',
             'tableColumns'    => $tableColumns,
+            'schoolYear'      => $this->schoolYear,
             'isPdf'           => true,
             'repeatHeader'    => false,
         ];

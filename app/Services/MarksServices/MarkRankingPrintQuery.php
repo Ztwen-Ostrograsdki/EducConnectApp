@@ -4,9 +4,9 @@ namespace App\Services\MarksServices;
 
 use App\Models\Classe;
 use App\Models\ClasseSubjectOfSchoolYear;
-use App\Models\SchoolYear;
 use App\Models\Student;
 use App\Models\Subject;
+use App\Services\MarksServices\MarkRankingPrintColumns;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -67,12 +67,17 @@ class MarkRankingPrintQuery
         return $query->orderBy('name')->orderBy('prenames');
     }
 
-    protected static function subjectsForClasse(Classe $classe, ?int $subjectId, int $schoolYearId): Collection
+    protected static function subjectsForClasse(Classe $classe, ?int $subjectId, int $schoolYearId, int $period): Collection
     {
         $query = ClasseSubjectOfSchoolYear::with('subject')
             ->where('classe_id', $classe->id)
             ->where('school_year_id', $schoolYearId)
             ->where('is_active', true)
+            ->when($period, function($q) use ($period){
+                $q->where(function($qq) use($period){
+                    $qq->where('period', $period)->orWhereNull('period');
+                });
+            })
             ->whereNull('ended_at');
 
         if ($subjectId) $query->where('subject_id', $subjectId);
@@ -133,7 +138,7 @@ class MarkRankingPrintQuery
         $bucket = []; // group_key => ['label' => ..., 'sortBy' => ..., 'students' => []]
 
         foreach (self::classesQuery($config, $schoolYearId)->cursor() as $classe) {
-            $subjects = self::subjectsForClasse($classe, $subjectId, $schoolYearId);
+            $subjects = self::subjectsForClasse($classe, $subjectId, $schoolYearId, $period);
 
             if ($subjects->isEmpty()) {
                 unset($classe);
@@ -155,7 +160,7 @@ class MarkRankingPrintQuery
                     $marksData = $cacheService->get($classe->id, $cs->subject_id, $period, $schoolYearId);
                     $studentMarks = $marksData[$student->id] ?? [];
 
-                    $computed = MarkPrintQuery::computeSubjectMoy($studentMarks, $devoirColumns, (float) $coef);
+                    $computed = MarkPrintQuery::computeSubjectMoy($studentMarks, $devoirColumns, (float) $coef, $classe);
                     $average = $computed['moy'];
                 } else {
 
@@ -170,7 +175,7 @@ class MarkRankingPrintQuery
                         $marksData = $cacheService->get($classe->id, $cs->subject_id, $period, $schoolYearId);
                         $studentMarks = $marksData[$student->id] ?? [];
 
-                        $computed = MarkPrintQuery::computeSubjectMoy($studentMarks, $devoirColumns, (float) $coef);
+                        $computed = MarkPrintQuery::computeSubjectMoy($studentMarks, $devoirColumns, (float) $coef, $classe);
 
                         if (! is_null($computed['moyCoef'])) {
                             $sumMoyCoef += $computed['moyCoef'];
@@ -244,7 +249,7 @@ class MarkRankingPrintQuery
             $subject = Subject::find($subjectId);
             if ($subject) $doc_title .= " en {$subject->name}";
         } else {
-            $doc_title .= " (moyenne semestrielle)";
+            $doc_title .= " (moyenne " . MarkRankingPrintColumns::periodLabel() . ")";
         }
 
         $groupLabel = match ($groupedBy) {

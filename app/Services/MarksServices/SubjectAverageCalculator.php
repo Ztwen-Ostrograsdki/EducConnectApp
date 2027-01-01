@@ -52,6 +52,7 @@ class SubjectAverageCalculator
     public static function moy(array $studentMarks, ?array $devoirColumns = null): ?float
     {
         $moyInterro = self::moyInterro($studentMarks);
+
         $moyDevoirs = self::moyDevoirs($studentMarks, $devoirColumns);
 
         if (!is_null($moyInterro) && !is_null($moyDevoirs)) {
@@ -69,7 +70,7 @@ class SubjectAverageCalculator
     {
         $moyInterro = self::moyInterro($studentMarks);
         
-        $moyDevoirs = self::moyDevoirsForNewSystem($studentMarks, $devoirColumns);
+        $moyDevoirs = self::moyDevoirsForNewSystem($studentMarks, $devoirColumns, $classe);
 
         if (!is_null($moyInterro) && !is_null($moyDevoirs)) {
 
@@ -89,50 +90,22 @@ class SubjectAverageCalculator
 
     public static function moyDevoirsForNewSystem(array $studentMarks, ?array $devoirColumns = null, ?Classe $classe = null): ?float
     {
-        $moyDev = null;
+        [$examColumn, $rattrapColumn] = $devoirColumns ?? ['devoir1', 'devoir2'];
 
-        $devoirColumns ??= self::devoirColumns();
+        $exam = $studentMarks[$examColumn]['value'] ?? null;
+        $rattrap = $studentMarks[$rattrapColumn]['value'] ?? null;
 
-        $values = collect($devoirColumns)
-            ->map(fn ($type) => $studentMarks[$type]['value'] ?? null)
-            ->filter(fn ($v) => !is_null($v));
+        // Pas de note d'évaluation : pas de moyenne de devoir
+        if (is_null($exam)) return null;
 
-        $exam = $values->count() > 0 ? (float)$values->get(0) : null;
+        // Pas de reprise, ou reprise moins bonne : on garde l'évaluation
+        if (is_null($rattrap) || $exam >= $rattrap) return (float) $exam;
 
-        $rattrap = $values->count() > 1 ? (float)$values->get(1) : null;
+        // Reprise meilleure : on applique la limite (même règle qu'avant)
+        $limit = self::activeSchoolYear($classe)?->rattrap_exam_limit_value
+        ?: config('metier.rattrap_exam_limit_value');
 
-        if($values->count() < 1 || $values->isEmpty() || is_null($exam)) return null;
-
-        if(!is_null($exam)){
-
-            if(is_null($rattrap)){
-
-                $moyDev = (float)$exam;
-            }
-            else{
-
-                if($exam >= $rattrap){
-
-                    $moyDev = (float)$exam; 
-                }
-                else{
-
-                    $r = self::activeSchoolYear($classe)?->rattrap_exam_limit_value;
-
-                    if($r){
-
-                        $moyDev = $r;
-                    }
-                    else{
-
-                        $moyDev = config('metier.rattrap_exam_limit_value') ? (float)config('metier.rattrap_exam_limit_value') : $rattrap;
-                    }
-                }
-
-            }
-        }
-
-        return $moyDev;
+        return $limit ? max((float) $exam, min((float) $rattrap, (float) $limit)) : (float) $rattrap;
     }
 
 

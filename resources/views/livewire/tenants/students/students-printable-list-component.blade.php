@@ -10,6 +10,7 @@
         </div>
     @endunless
     <div class="official-banner">
+        <h5 class="school_year">Année scolaire : {{ $schoolYear->slug }}</h5>
         <div class="official-banner-content">
             <span class="official-flag">
                 <span class="flag-green"></span>
@@ -124,6 +125,7 @@
         --font-serif: 'Georgia', 'Times New Roman', serif;
         --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
         --font-mono: 'DM Mono', 'Courier New', monospace;
+        --font-tr: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
     }
 
     *,
@@ -135,7 +137,7 @@
     }
 
     body {
-        font-family: var(--font-sans);
+        font-family: var(--font-tr);
         color: var(--text);
         background: var(--white);
         -webkit-print-color-adjust: exact;
@@ -175,8 +177,16 @@
     .official-banner {
         width: 100%;
         margin: 0 auto 1rem;
-        padding: 0.6rem 1.25rem;
         text-align: center;
+    }
+
+    .school_year {
+        text-align: center !important;
+        font-size: 1.2rem;
+        color: black;
+        padding: 10px;
+        font-family: var(--font-tr);
+        text-transform: uppercase;
     }
 
     .official-banner-content {
@@ -184,19 +194,6 @@
         flex-direction: column;
         align-items: center;
         gap: 3px;
-    }
-
-    .official-country {
-        font-weight: 700;
-        text-transform: uppercase;
-        color: #EA580C;
-        font-size: 0.85rem;
-        letter-spacing: 0.05em;
-    }
-
-    .official-ministry {
-        font-size: 0.78rem;
-        color: var(--text);
     }
 
     .official-flag {
@@ -233,102 +230,6 @@
         padding-bottom: 1.25rem;
     }
 
-    .school-logo {
-        flex-shrink: 0;
-        position: relative;
-        width: 72px;
-        height: 72px;
-    }
-
-    .logo-initials {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 72px;
-        height: 72px;
-        background: var(--navy);
-        border-radius: 50%;
-        color: var(--gold);
-        font-family: var(--font-serif);
-        font-size: 1.6rem;
-        font-weight: 700;
-        letter-spacing: 0.05em;
-        border: 3px solid var(--gold);
-    }
-
-    .logo-dot {
-        position: absolute;
-        bottom: 2px;
-        right: 2px;
-        width: 14px;
-        height: 14px;
-        background: var(--gold);
-        border-radius: 50%;
-        border: 2px solid var(--white);
-    }
-
-    .school-identity {
-        flex: 1;
-    }
-
-    .school-name {
-        font-family: var(--font-mono);
-        font-size: 1.6rem;
-        font-weight: 700;
-        color: var(--navy);
-        letter-spacing: 0.02em;
-        line-height: 1.2;
-        text-transform: uppercase;
-    }
-
-    .school-subtitle {
-        font-size: 0.8rem;
-        color: var(--gold);
-        text-transform: uppercase;
-        letter-spacing: 0.12em;
-        margin-top: 2px;
-        font-weight: 600;
-    }
-
-    .school-meta {
-        margin-top: 8px;
-        font-size: 0.82rem;
-        color: var(--text-muted);
-        line-height: 1.5;
-    }
-
-    .doc-stamp {
-        flex-shrink: 0;
-        text-align: right;
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-    }
-
-    .stamp-label {
-        font-size: 0.65rem;
-        text-transform: uppercase;
-        letter-spacing: 0.15em;
-        color: var(--gold);
-        font-weight: 700;
-    }
-
-    .stamp-date {
-        font-size: 0.78rem;
-        color: var(--text-muted);
-    }
-
-    .stamp-ref {
-        font-family: var(--font-mono);
-        font-size: 0.7rem;
-        color: var(--slate);
-        background: var(--slate-mid);
-        padding: 2px 8px;
-        border-radius: 3px;
-        border: 1px solid var(--border);
-        margin-top: 4px;
-    }
-
     .header-rule {
         display: flex;
         height: 6px;
@@ -363,7 +264,7 @@
         text-align: right;
         padding: 7px 10px;
         font-size: 1.5em;
-        font-family: monospace;
+        font-family: var(--font-tr);
         border: thin solid gray;
         display: inline-flex;
         float: right;
@@ -393,12 +294,12 @@
     }
 
     .students-table thead tr {
-        background: var(--navy);
+        background: rgba(128, 128, 128, 0.582);
     }
 
     .students-table thead th {
         padding: 9px 6px;
-        color: var(--white);
+        color: black;
         font-weight: 600;
         font-size: 0.72rem;
         text-transform: uppercase;
@@ -410,12 +311,11 @@
 
     .students-table thead th {
         padding: 9px 4px;
-        color: var(--white);
         font-weight: 600;
         font-size: 0.66rem;
         text-transform: uppercase;
         letter-spacing: 0.03em;
-        border: 1px solid var(--navy-mid);
+        border: 1px solid black;
         vertical-align: middle;
         text-align: center;
         white-space: normal;
@@ -425,7 +325,7 @@
     }
 
     .students-table thead tr:hover {
-        background: #000;
+        background: rgba(128, 128, 128, 0.808);
     }
 
     .students-table tbody tr.row-odd {
@@ -438,7 +338,7 @@
 
     .students-table tbody td {
         padding: 7px 6px;
-        border: 1px solid var(--border);
+        border: 1px solid black;
         vertical-align: middle;
         color: var(--text);
         line-height: 1.4;
@@ -474,7 +374,7 @@
     }
 
     .name-sub {
-        font-family: var(--font-mono);
+        font-family: var(--font-tr);
         font-size: 0.68rem;
         font-weight: 400;
         color: var(--text-muted);
@@ -555,10 +455,6 @@
         border: 1px dashed var(--border);
         border-radius: 6px;
         margin-top: 1rem;
-    }
-
-    .students-table thead tr:hover {
-        background: #09001bfd !important;
     }
 
     @media print {

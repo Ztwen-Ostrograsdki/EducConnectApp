@@ -46,8 +46,8 @@ class MarksDiagnosticFormatter
     protected static function statusBadge(mixed $hasMarks): string
     {
         return $hasMarks
-            ? '<span class="statut-badge statut-badge--actif">Notes saisies</span>'
-            : '<span class="statut-badge statut-badge--inactif">Sans notes</span>';
+            ? '<span class="statut-badge statut-badge--actif">Notes renseignées</span>'
+            : '<span class="statut-badge statut-badge--inactif">Notes manquantes</span>';
     }
 
     public static function normalizedWidths(array $tableColumns): array

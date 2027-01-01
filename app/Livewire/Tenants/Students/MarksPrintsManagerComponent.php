@@ -59,13 +59,16 @@ class MarksPrintsManagerComponent extends Component
 
         if (session()->has('print_marks_classe_selected'))    $this->classe_id = session('print_marks_classe_selected');
         if (session()->has('print_marks_filiar_selected'))    $this->filiar_id = session('print_marks_filiar_selected');
-        if (session()->has('print_marks_serial_selected'))     $this->serial_id = session('print_marks_serial_selected');
+        if (session()->has('print_marks_serial_selected'))    $this->serial_id = session('print_marks_serial_selected');
         if (session()->has('print_marks_promotion_selected'))  $this->promotion_id = session('print_marks_promotion_selected');
         if (session()->has('print_marks_promotions_grouped_selected')) $this->promotionInGroups = session('print_marks_promotions_grouped_selected');
         if (session()->has('print_marks_level_selected'))      $this->level = session('print_marks_level_selected');
         if (session()->has('print_marks_subject_selected'))    $this->subject_id = session('print_marks_subject_selected');
         if (session()->has('print_marks_period_selected'))     $this->period = session('print_marks_period_selected');
+        else $this->period = null;
+        
         if (session()->has('print_marks_leaves_status'))       $this->leavesStatus = session('print_marks_leaves_status');
+
     }
 
     public function loadActivePeriod()
@@ -80,6 +83,8 @@ class MarksPrintsManagerComponent extends Component
     {
         $this->selectedColumns = [];
         session()->put($this->sessionKey, []);
+
+        if(!$this->period) $this->period = $this->activeYear->active_period;
     }
 
     public function toggleColumn(string $key): void
@@ -115,7 +120,7 @@ class MarksPrintsManagerComponent extends Component
     #[Computed]
     public function devoirsType(): string
     {
-        return tenant()->devoirs_type ?? 'devoir1-devoir2';
+        return $this->activeYear->devoirs_type ?? 'devoir1-devoir2';
     }
 
     #[Computed]
@@ -173,7 +178,12 @@ class MarksPrintsManagerComponent extends Component
         );
     }
 
-    public function updatedSubjectId(?string $value): void { session()->put('print_marks_subject_selected', $value); }
+    public function updatedSubjectId(?string $value): void 
+    { 
+        session()->put('print_marks_subject_selected', $value); 
+
+        if(!$this->subject_id) $this->reset('selectedColumns');
+    }
     public function updatedPeriod(?string $value): void { session()->put('print_marks_period_selected', $value); }
     public function updatedLeavesStatus(?string $value): void { session()->put('print_marks_leaves_status', $value); }
     public function updatedLevel(?string $value): void { session()->put('print_marks_level_selected', $value); }
@@ -184,6 +194,7 @@ class MarksPrintsManagerComponent extends Component
             $this->reset(['filiar_id', 'serial_id', 'promotion_id', 'promotionInGroups']);
             session()->forget(['print_marks_filiar_selected', 'print_marks_serial_selected', 'print_marks_promotion_selected', 'print_marks_promotions_grouped_selected']);
         }
+
         session()->put('print_marks_classe_selected', $value);
     }
 
@@ -237,6 +248,8 @@ class MarksPrintsManagerComponent extends Component
         );
 
         $this->leavesStatus = 'onlyActives';
+
+        $this->period = $this->activeYear->active_period;
     }
 
     public function initPrintProcess()

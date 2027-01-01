@@ -2,6 +2,8 @@
 
 namespace App\Services\MarksServices;
 
+use App\Models\SchoolYear;
+
 class MarkPrintColumns
 {
     public static array $columns = [
@@ -67,7 +69,7 @@ class MarkPrintColumns
         if (! empty($explicit)) {
             return $explicit;
         }
-
+        
         $sessionSelection = session()->get(self::$sessionKey, []);
 
         return self::build($sessionSelection, $devoirsType, $subjectTargeted);
@@ -76,5 +78,17 @@ class MarkPrintColumns
     public static function sessionKey(): string
     {
         return self::$sessionKey;
+    }
+
+    public static function periodLabel($gender = "F") : string
+    {
+        $schoolYear = SchoolYear::current()->first();
+
+        if($schoolYear){
+
+            return $schoolYear->periodLabeliel($gender);
+        }
+
+        return "Semestrielle";
     }
 }

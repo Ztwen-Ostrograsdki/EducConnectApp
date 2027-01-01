@@ -10,6 +10,7 @@
         </div>
     @endunless
     <div class="official-banner">
+        <h5 class="school_year">Année scolaire : {{ $schoolYear->slug }}</h5>
         <div class="official-banner-content">
             <span class="official-flag">
                 <span class="flag-green"></span>
@@ -43,7 +44,7 @@
                 $widths = \App\Livewire\Tenants\Teachers\TeachersPrintableListComponent::normalizedWidths($columns);
             @endphp
 
-            <table class="students-table">
+            <table class="teachers-table">
                 <colgroup>
                     <col style="width:4%">
                     @foreach ($columns as $col)
@@ -123,6 +124,7 @@
         --font-serif: 'Georgia', 'Times New Roman', serif;
         --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
         --font-mono: 'DM Mono', 'Courier New', monospace;
+        --font-tr: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
     }
 
     *,
@@ -134,7 +136,7 @@
     }
 
     body {
-        font-family: var(--font-sans);
+        font-family: var(--font-tr);
         color: var(--text);
         background: var(--white);
         -webkit-print-color-adjust: exact;
@@ -173,7 +175,6 @@
     .official-banner {
         width: 100%;
         margin: 0 auto 1rem;
-        padding: 0.6rem 1.25rem;
         text-align: center;
     }
 
@@ -184,17 +185,13 @@
         gap: 3px;
     }
 
-    .official-country {
-        font-weight: 700;
+    .school_year {
+        text-align: center !important;
+        font-size: 1.2rem;
+        color: black;
+        padding: 10px;
+        font-family: var(--font-tr);
         text-transform: uppercase;
-        color: #EA580C;
-        font-size: 0.85rem;
-        letter-spacing: 0.05em;
-    }
-
-    .official-ministry {
-        font-size: 0.78rem;
-        color: var(--text);
     }
 
     .official-flag {
@@ -221,109 +218,6 @@
 
     .flag-red {
         background: #DC2626;
-    }
-
-    .header-band {
-        display: flex;
-        align-items: flex-start;
-        gap: 1.5rem;
-        padding-bottom: 1.25rem;
-    }
-
-    .school-logo {
-        flex-shrink: 0;
-        position: relative;
-        width: 72px;
-        height: 72px;
-    }
-
-    .logo-initials {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 72px;
-        height: 72px;
-        background: var(--navy);
-        border-radius: 50%;
-        color: var(--gold);
-        font-family: var(--font-serif);
-        font-size: 1.6rem;
-        font-weight: 700;
-        letter-spacing: 0.05em;
-        border: 3px solid var(--gold);
-    }
-
-    .logo-dot {
-        position: absolute;
-        bottom: 2px;
-        right: 2px;
-        width: 14px;
-        height: 14px;
-        background: var(--gold);
-        border-radius: 50%;
-        border: 2px solid var(--white);
-    }
-
-    .school-identity {
-        flex: 1;
-    }
-
-    .school-name {
-        font-family: var(--font-mono);
-        font-size: 1.6rem;
-        font-weight: 700;
-        color: var(--navy);
-        letter-spacing: 0.02em;
-        line-height: 1.2;
-        text-transform: uppercase;
-    }
-
-    .school-subtitle {
-        font-size: 0.8rem;
-        color: var(--gold);
-        text-transform: uppercase;
-        letter-spacing: 0.12em;
-        margin-top: 2px;
-        font-weight: 600;
-    }
-
-    .school-meta {
-        margin-top: 8px;
-        font-size: 0.82rem;
-        color: var(--text-muted);
-        line-height: 1.5;
-    }
-
-    .doc-stamp {
-        flex-shrink: 0;
-        text-align: right;
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-    }
-
-    .stamp-label {
-        font-size: 0.65rem;
-        text-transform: uppercase;
-        letter-spacing: 0.15em;
-        color: var(--gold);
-        font-weight: 700;
-    }
-
-    .stamp-date {
-        font-size: 0.78rem;
-        color: var(--text-muted);
-    }
-
-    .stamp-ref {
-        font-family: var(--font-mono);
-        font-size: 0.7rem;
-        color: var(--slate);
-        background: var(--slate-mid);
-        padding: 2px 8px;
-        border-radius: 3px;
-        border: 1px solid var(--border);
-        margin-top: 4px;
     }
 
     .header-rule {
@@ -368,39 +262,39 @@
 
     .doc-counter h4 {
         text-align: right;
-        padding: 7px 10px;
+        padding: 7px 20px;
         font-size: 1.5em;
-        font-family: monospace;
+        font-family: var(--font-tr);
         border: thin solid gray;
         display: inline-flex;
         float: right;
         margin: 5px 0 5px 0;
-        border-radius: 10px;
+        border-radius: 1px;
     }
 
     .doc-body {
         margin-top: 1.25rem;
     }
 
-    .students-table {
+    .teachers-table {
         width: 100%;
         border-collapse: collapse;
         font-size: 0.8rem;
         table-layout: fixed;
     }
 
-    .students-table thead tr {
-        background: var(--navy);
+    .teachers-table thead tr {
+        background: gray;
     }
 
-    .students-table thead th {
-        padding: 9px 4px;
-        color: var(--white);
+    .teachers-table thead th {
+        padding: 12px 4px;
+        color: black;
         font-weight: 600;
-        font-size: 0.68rem;
+        font-size: 0.88rem;
         text-transform: uppercase;
         letter-spacing: 0.03em;
-        border: 1px solid var(--navy-mid);
+        border: 1px solid black;
         vertical-align: middle;
         text-align: center;
         white-space: normal;
@@ -409,17 +303,17 @@
         line-height: 1.25;
     }
 
-    .students-table tbody tr.row-odd {
+    .teachers-table tbody tr.row-odd {
         background: var(--white);
     }
 
-    .students-table tbody tr.row-even {
+    .teachers-table tbody tr.row-even {
         background: var(--slate-mid);
     }
 
-    .students-table tbody td {
+    .teachers-table tbody td {
         padding: 7px 6px;
-        border: 1px solid var(--border);
+        border: 1px solid black;
         vertical-align: middle;
         color: var(--text);
         line-height: 1.4;
@@ -452,9 +346,9 @@
     }
 
     .name-main {
-        font-weight: 600;
+        font-weight: 500;
         color: var(--text);
-        font-size: 0.8rem;
+        font-size: 0.94rem;
     }
 
     .name-sub {
@@ -472,14 +366,14 @@
     }
 
     .cell-contact {
-        font-size: 0.76rem;
+        font-size: 0.9rem;
         line-height: 1.35;
         word-break: break-all;
     }
 
     .contact-email {
-        color: var(--navy-mid);
-        font-size: 0.7rem;
+        color: black;
+        font-size: 0.8rem;
         margin-top: 2px;
     }
 
@@ -539,8 +433,8 @@
         margin-top: 1rem;
     }
 
-    .students-table .tr-head:hover {
-        background: #000 !important;
+    .teachers-table .tr-head:hover {
+        background: rgba(43, 41, 41, 0.596) !important;
     }
 
     @media print {
@@ -558,11 +452,11 @@
             padding: 0;
         }
 
-        .students-table tbody tr {
+        .teachers-table tbody tr {
             page-break-inside: avoid;
         }
 
-        .students-table thead {
+        .teachers-table thead {
             display: table-header-group;
         }
 

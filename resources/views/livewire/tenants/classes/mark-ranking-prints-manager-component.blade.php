@@ -430,7 +430,7 @@
                         class="relative flex items-center justify-center gap-2.5 text-white font-semibold text-sm tracking-wide">
                         <span wire:loading.remove wire:target="initPrintProcess"
                             class="inline-flex items-center gap-2.5">
-                            <x-lucide-send class="w-5 h-5" />
+                            <x-lucide-printer class="w-5 h-5" />
                             Lancer la procédure d’impression
                         </span>
                         <span wire:loading wire:target="initPrintProcess" class="inline-flex items-center gap-2.5">

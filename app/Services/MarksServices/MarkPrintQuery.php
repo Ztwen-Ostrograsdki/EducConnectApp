@@ -12,6 +12,7 @@ use App\Models\Student;
 use App\Models\Subject;
 use App\Services\MarksServices\ClasseSubjectMarksCacheService;
 use App\Services\MarksServices\MarksPrintFormatter;
+use App\Services\MarksServices\SubjectAverageCalculator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
@@ -119,30 +120,52 @@ class MarkPrintQuery
      * Calcule moy/moy_coef d'un élève pour UNE matière, à partir du cache de notes déjà
      * chargé pour cette (classe, matière, période).
      */
-    public static function computeSubjectMoy(array $studentMarks, array $devoirColumns, float $coefficient): array
+    // public static function computeSubjectMoy(array $studentMarks, array $devoirColumns, float $coefficient): array
+    // {
+    //     $values = [];
+
+    //     foreach (array_merge(self::INTERRO_TYPES, $devoirColumns) as $type) {
+    //         $values[$type] = $studentMarks['marks'][$type]['value'] ?? null;
+    //     }
+
+    //     $interroValues = array_filter(array_intersect_key($values, array_flip(self::INTERRO_TYPES)), fn ($v) => ! is_null($v));
+    //     $moyInterro = ! empty($interroValues) ? round(array_sum($interroValues) / count($interroValues), 2) : null;
+
+    //     $devoirValues = array_filter(array_intersect_key($values, array_flip($devoirColumns)), fn ($v) => ! is_null($v));
+    //     $moyDevoirs = ! empty($devoirValues) ? round(array_sum($devoirValues) / count($devoirValues), 2) : null;
+
+    //     $moy = match (true) {
+    //         ! is_null($moyInterro) && ! is_null($moyDevoirs) => round(($moyInterro + $moyDevoirs) / 2, 2),
+    //         ! is_null($moyInterro) => $moyInterro,
+    //         ! is_null($moyDevoirs) => $moyDevoirs,
+    //         default => null,
+    //     };
+
+    //     $moyCoef = ! is_null($moy) ? round($moy * $coefficient, 2) : null;
+
+    //     return compact('values', 'moyInterro', 'moy', 'moyCoef');
+    // }
+    public static function computeSubjectMoy(array $studentMarks, array $devoirColumns, float $coefficient, Classe $classe): array
     {
-        
+        $marks = $studentMarks['marks'] ?? [];
+        $isNewSystem = (bool) $classe->is_new_system;
+
+        // Nouveau système : devoir1 = évaluation semestrielle, devoir2 = reprise (jamais "compo")
+        $calcColumns = $isNewSystem ? ['devoir1', 'devoir2'] : $devoirColumns;
 
         $values = [];
 
-        foreach (array_merge(self::INTERRO_TYPES, $devoirColumns) as $type) {
-            $values[$type] = $studentMarks['marks'][$type]['value'] ?? null;
+        foreach (array_unique(array_merge(self::INTERRO_TYPES, $devoirColumns, $calcColumns)) as $type) {
+            $values[$type] = $marks[$type]['value'] ?? null;
         }
 
-        $interroValues = array_filter(array_intersect_key($values, array_flip(self::INTERRO_TYPES)), fn ($v) => ! is_null($v));
-        $moyInterro = ! empty($interroValues) ? round(array_sum($interroValues) / count($interroValues), 2) : null;
+        $moyInterro = SubjectAverageCalculator::moyInterro($marks);
 
-        $devoirValues = array_filter(array_intersect_key($values, array_flip($devoirColumns)), fn ($v) => ! is_null($v));
-        $moyDevoirs = ! empty($devoirValues) ? round(array_sum($devoirValues) / count($devoirValues), 2) : null;
+        $moy = $isNewSystem
+            ? SubjectAverageCalculator::moyForNewSystem($marks, $calcColumns, $classe)
+            : SubjectAverageCalculator::moy($marks, $calcColumns);
 
-        $moy = match (true) {
-            ! is_null($moyInterro) && ! is_null($moyDevoirs) => round(($moyInterro + $moyDevoirs) / 2, 2),
-            ! is_null($moyInterro) => $moyInterro,
-            ! is_null($moyDevoirs) => $moyDevoirs,
-            default => null,
-        };
-
-        $moyCoef = ! is_null($moy) ? round($moy * $coefficient, 2) : null;
+        $moyCoef = SubjectAverageCalculator::moyCoef($moy, $coefficient);
 
         return compact('values', 'moyInterro', 'moy', 'moyCoef');
     }
@@ -213,10 +236,7 @@ class MarkPrintQuery
 
                     $coef = $classe->getCoefValueOfSubject($cs->subject_id);
 
-                    $computed = self::computeSubjectMoy($studentMarks, $devoirColumns, (float) $coef);
-
-                    // dd($marksData, $computed);
-
+                    $computed = self::computeSubjectMoy($studentMarks, $devoirColumns, (float) $coef, $classe);
 
                     $classeRows[] = [
                         'student'          => $student,
@@ -236,15 +256,16 @@ class MarkPrintQuery
 
                     foreach ($subjects as $cs) {
                         $marksData = $cacheService->get($classe->id, $cs->subject_id, $period, $schoolYearId);
+
                         $studentMarks = $marksData[$student->id] ?? [];
 
                         $coef = $classe->getCoefValueOfSubject($cs->subject_id);
 
-                        $computed = self::computeSubjectMoy($studentMarks, $devoirColumns, (float) $coef);
+                        $computed = self::computeSubjectMoy($studentMarks, $devoirColumns, (float) $coef, $classe);
 
                         if (! is_null($computed['moyCoef'])) {
                             $sumMoyCoef += $computed['moyCoef'];
-                            $sumCoef += (float) $cs->coefficient;
+                            $sumCoef += (float) $coef;
                             $hasAnyMark = true;
                         }
                     }

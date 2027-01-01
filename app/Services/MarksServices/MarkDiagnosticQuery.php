@@ -4,7 +4,12 @@ namespace App\Services\MarksServices;
 
 use App\Models\Classe;
 use App\Models\ClasseSubjectOfSchoolYear;
+use App\Models\Filiar;
+use App\Models\Promotion;
+use App\Models\SchoolYear;
 use App\Models\Student;
+use App\Models\Subject;
+use App\Services\MarksServices\ClasseSubjectMarksCacheService;
 use App\Services\MarksServices\MarksDiagnosticFormatter;
 
 class MarkDiagnosticQuery
@@ -45,7 +50,7 @@ class MarkDiagnosticQuery
      */
     protected static function activeStudentIds(int $classeId, int $schoolYearId): array
     {
-        return Student::whereHas('yearlyClasseStudents', fn ($q) =>
+        $studentsIds = Student::whereHas('yearlyClasseStudents', fn ($q) =>
             $q->where('classe_id', $classeId)->where('school_year_id', $schoolYearId)->where('is_active', true)
         )
         ->whereDoesntHave('yearlyStudentsLeaves', fn ($q) =>
@@ -53,6 +58,9 @@ class MarkDiagnosticQuery
         )
         ->pluck('id', 'id')
         ->toArray();
+
+
+		return $studentsIds;
     }
 
 	// MarkDiagnosticQuery
@@ -117,9 +125,10 @@ class MarkDiagnosticQuery
 			foreach ($checkedMarkTypes as $type) {
 				$count = 0;
 				foreach ($studentIds as $studentId) {
-					if (isset($marksData[$studentId][$type]['value'])) $count++;
+					if (isset($marksData[$studentId]['marks'][$type]['value'])) $count++;
 				}
 				$completionByType[$type] = $count / $totalStudents;
+
 			}
 
 			// Statut global : TOUS les types cochés doivent atteindre le seuil de 95%
@@ -133,7 +142,7 @@ class MarkDiagnosticQuery
 			if ($needsCount) {
 				foreach ($studentIds as $studentId) {
 					foreach ($checkedMarkTypes as $type) {
-						if (! isset($marksData[$studentId][$type]['value'])) {
+						if (! isset($marksData[$studentId]['marks'][$type]['value'])) {
 							$missingStudentIds[] = $studentId;
 							break;
 						}
@@ -179,7 +188,7 @@ class MarkDiagnosticQuery
         return collect($markTypes)->map(fn ($t) => $labels[$t] ?? $t)->implode(', ');
     }
 
-    public static function resolveDocTitle(array $config, int $period, ?\App\Models\SchoolYear $schoolYear, string $statusFilter): string
+    public static function resolveDocTitle(array $config, int $period, ?SchoolYear $schoolYear, string $statusFilter): string
     {
         $statusLabel = match ($statusFilter) {
             'hasMarks'   => 'ayant déjà des notes saisies',
@@ -189,10 +198,15 @@ class MarkDiagnosticQuery
 
         $doc_title = "Diagnostic des notes — Enseignants {$statusLabel}";
 
-        if ($schoolYear) $doc_title .= " - {$schoolYear->periodLabel()} {$period}";
+        if ($schoolYear){
+
+			if($period) $doc_title .= " - {$schoolYear->periodLabel()} {$period}";
+
+			else $doc_title .= " - " . str_replace('tre', 'trielle', $schoolYear->periodLabel());
+		} 
 
         if (! empty($config['subject_id'])) {
-            $subject = \App\Models\Subject::find($config['subject_id']);
+            $subject = Subject::find($config['subject_id']);
             if ($subject) $doc_title .= " en {$subject->name}";
         }
 
@@ -202,12 +216,12 @@ class MarkDiagnosticQuery
         }
 
         if (! empty($config['filiar_id'])) {
-            $filiar = \App\Models\Filiar::find($config['filiar_id']);
+            $filiar = Filiar::find($config['filiar_id']);
             if ($filiar) $doc_title .= " de la filière {$filiar->name}";
         }
 
         if (! empty($config['promotion_id'])) {
-            $promo = \App\Models\Promotion::find($config['promotion_id']);
+            $promo = Promotion::find($config['promotion_id']);
             if ($promo) $doc_title .= " de la promotion {$promo->name}";
         }
 

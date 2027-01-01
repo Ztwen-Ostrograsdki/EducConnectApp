@@ -8,9 +8,9 @@ class MarkDiagnosticColumns
         'teacher'                    => ['label' => 'Enseignant',              'type' => 'text'],
         'classe'                     => ['label' => 'Classe',                  'type' => 'text'],
         'subject'                    => ['label' => 'Matière',                 'type' => 'text'],
-        'checked_types'              => ['label' => 'Types vérifiés',          'type' => 'text'],
+        'checked_types'              => ['label' => 'Types de notes',          'type' => 'text'],
         'status'                     => ['label' => 'Statut',                  'type' => 'badge'],
-        'students_without_count'    => ['label' => 'Nb. sans notes',          'type' => 'text'],
+        'students_without_count'     => ['label' => 'Nb. Appr. sans notes',    'type' => 'text'],
         'students_without_list'      => ['label' => 'Apprenants sans notes',   'type' => 'text'],
     ];
 

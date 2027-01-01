@@ -109,22 +109,6 @@
                             @endif
                         @endif
 
-                        <select wire:model.live="department"
-                            class="h-11 rounded-xl bg-[#070b14] border border-white/10 px-3 text-xs text-slate-300 focus:outline-none focus:border-violet-500/40 transition-all">
-                            <option value="">Département</option>
-                            @foreach ($this->departments as $dp => $dpv)
-                                <option value="{{ $dpv }}">{{ $dpv }}</option>
-                            @endforeach
-                        </select>
-
-                        <select wire:model.live="city"
-                            class="h-11 rounded-xl bg-[#070b14] border border-white/10 px-3 text-xs text-slate-300 focus:outline-none focus:border-violet-500/40 transition-all">
-                            <option value="">Ville</option>
-                            @foreach ($this->cities as $ct => $ctv)
-                                <option value="{{ $ctv }}">{{ $ctv }}</option>
-                            @endforeach
-                        </select>
-
                         <select wire:model.live="gender"
                             class="h-11 rounded-xl bg-[#070b14] border border-white/10 px-3 text-xs text-slate-300 focus:outline-none focus:border-violet-500/40 transition-all">
                             <option value="">Sexe</option>

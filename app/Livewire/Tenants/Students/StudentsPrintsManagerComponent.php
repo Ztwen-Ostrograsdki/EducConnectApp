@@ -36,11 +36,7 @@ class StudentsPrintsManagerComponent extends Component
 
     public string $trashedStatus = 'withoutTrashed';
 
-    public ?string $city = null;
-
     public ?string $gender = null;
-
-    public ?string $department = null;
 
     public ?string $status = null;
 
@@ -150,16 +146,6 @@ class StudentsPrintsManagerComponent extends Component
             $this->gender = session('print_students_gender_selected');
         }
 
-        if(session()->has('print_students_city_selected')){
-
-            $this->city = session('print_students_city_selected');
-        }
-
-        if(session()->has('print_students_department_selected')){
-
-            $this->department = session('print_students_department_selected');
-        }
-
         if(session()->has('print_students_serial_selected')){
 
             $this->serial_id = session('print_students_serial_selected');
@@ -209,8 +195,6 @@ class StudentsPrintsManagerComponent extends Component
     {
         session()->forget(
             [
-                'print_students_city_selected', 
-                'print_students_department_selected', 
                 'print_students_gender_selected', 
                 'print_students_promotion_selected', 
                 'print_students_promotions_grouped_selected', 
@@ -225,7 +209,7 @@ class StudentsPrintsManagerComponent extends Component
             ]
         );
 
-        $this->reset('city', 'gender', 'department', 'classe_id', 'promotion_id', 'promotionInGroups', 'filiar_id', 'serial_id', 'trashedStatus', 'studentsTypesWithOrWithoutClasses', 'studentTypesActivesOrNotTargeted');
+        $this->reset('gender', 'classe_id', 'promotion_id', 'promotionInGroups', 'filiar_id', 'serial_id', 'trashedStatus', 'studentsTypesWithOrWithoutClasses', 'studentTypesActivesOrNotTargeted');
     }
 
 
@@ -261,19 +245,6 @@ class StudentsPrintsManagerComponent extends Component
     }
 
     #[Computed]
-    public function departments() : ?array 
-    {
-        return BeninData::getDepartments();
-
-    }
-
-    #[Computed]
-    public function cities() : ?array
-    {
-        return array_values(array_unique(array_merge(...BeninData::getCities())));
-    }
-
-    #[Computed]
     public function promotions()
     {
         return Promotion::where('is_active', true)->orderBy('name', 'desc')->get();
@@ -298,18 +269,6 @@ class StudentsPrintsManagerComponent extends Component
     public function updatedStudentsTypesWithOrWithoutClasses(?string $value): void
     {
         session()->put('print_students_has_classe_status', $value);
-    }
-
-
-    public function updatedDepartment(?string $value): void
-    {
-        session()->put('print_students_department_selected', $value);
-    }
-
-
-    public function updatedCity(?string $value): void
-    {
-        session()->put('print_students_city_selected', $value);
     }
 
 
@@ -490,8 +449,6 @@ class StudentsPrintsManagerComponent extends Component
             "promotion_id"      => $this->promotion_id,
             "promotionInGroups" => $this->promotionInGroups,
             "gender"            => $this->gender,
-            "city"              => $this->city,
-            "department"        => $this->department,
         ];
     }
 
